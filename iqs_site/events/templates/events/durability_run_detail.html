@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load photos %}
 
 {% block title %}Durability Run – {{ durability_run.team.team_name }}{% endblock %}
 
@@ -109,7 +110,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
       {% for photo in photos %}
         <div style="border: 1px solid #c4c6d0; border-radius: 0.5rem; overflow: hidden; background: #ffffff;">
-          <img src="/media/{{ photo.link }}" alt="{{ photo.caption|default:'Durability photo' }}" style="width: 100%; height: 200px; object-fit: cover; display: block;">
+          <img loading="lazy" src="{{ photo.link|photo_thumb }}" alt="{{ photo.caption|default:'Durability photo' }}" style="width: 100%; height: 200px; object-fit: cover; display: block;">
           {% if photo.caption %}
             <div style="padding: 0.5rem 0.75rem; font-size: 0.85rem; color: #43474f;">{{ photo.caption }}</div>
           {% endif %}

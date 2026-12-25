@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load photos %}
 
 {% block title %}{{ team.team_name }} – {{ event.event_name }}{% endblock %}
 
@@ -282,7 +283,7 @@
   {% if hero_photo %}
     <section class="mb-4">
       <div class="relative w-full rounded-xl overflow-hidden shadow-sm bg-navy-deep aspect-[16/9] md:aspect-[21/9]">
-        <img src="/media/{{ hero_photo.photo_path }}" alt="{{ team.team_name }}" class="w-full h-full object-cover">
+        <img src="{{ hero_photo.photo_path|photo_large }}" alt="{{ team.team_name }}" class="w-full h-full object-cover">
         {% if hero_photo.caption %}
           <div class="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/10 to-transparent"></div>
           <p class="absolute bottom-3 left-3 right-3 font-body-sm text-body-sm text-white drop-shadow-sm">{{ hero_photo.caption }}</p>
@@ -328,7 +329,7 @@
         {% for award in event_awards %}
           <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col items-center text-center w-36 gap-2">
             {% if award.team_photo_path %}
-              <img src="/media/{{ award.team_photo_path }}" alt="{{ team.team_name }}" class="w-20 h-20 object-cover rounded">
+              <img loading="lazy" src="{{ award.team_photo_path|photo_thumb }}" alt="{{ team.team_name }}" class="w-20 h-20 object-cover rounded">
             {% else %}
               <div class="w-20 h-20 rounded bg-surface-container flex items-center justify-center text-3xl">🏆</div>
             {% endif %}
@@ -531,7 +532,7 @@
           <div class="event-photo-grid">
             {% for photo in event_photos %}
               <figure data-photo-index="{{ forloop.counter0 }}">
-                <img src="/media/{{photo.photo_path}}" alt="{{ photo.caption|default:team.team_name }}">
+                <img loading="lazy" src="{{ photo.photo_path|photo_thumb }}" data-full="/media/{{ photo.photo_path }}" alt="{{ photo.caption|default:team.team_name }}">
                 {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
               </figure>
             {% endfor %}
@@ -737,7 +738,7 @@
         const img = fig.querySelector('img');
         const caption = fig.querySelector('figcaption');
         return {
-          src: img.getAttribute('src'),
+          src: img.dataset.full,
           alt: img.getAttribute('alt') || '',
           caption: caption ? caption.innerText.trim() : ''
         };

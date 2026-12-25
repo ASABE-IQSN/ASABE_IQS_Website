@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load photos %}
 
 {% block title %}Edit – {{ team.team_name }} – {{ event.event_name }}{% endblock %}
 
@@ -97,7 +98,7 @@
                       Awaiting Approval
                     </span>
                   {% endif %}
-                  <img src="/media/{{ photo.photo_path }}" alt="{{ photo.caption|default:'Event photo' }}"
+                  <img loading="lazy" src="{{ photo.photo_path|photo_thumb }}" alt="{{ photo.caption|default:'Event photo' }}"
                        style="width: 100%; height: 120px; object-fit: cover; border-radius: 0.25rem; display: block;">
                   <input type="text" name="caption_{{ photo.event_team_photo_id }}"
                          value="{{ photo.caption|default:'' }}" maxlength="255" placeholder="Add caption..."

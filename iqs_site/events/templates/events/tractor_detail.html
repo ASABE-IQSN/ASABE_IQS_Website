@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load photos %}
 
 {% block title %}{{ tractor.display_name|default:tractor.tractor_name|default:"Tractor" }} – IQS Connect{% endblock %}
 {% block og_title %}{{ tractor.display_name|default:tractor.tractor_name|default:"Tractor" }} – IQS Connect{% endblock %}
@@ -180,7 +181,7 @@
   {% if tractor.primary_photo and tractor.primary_photo.link %}
     <section class="mb-4">
       <div class="relative w-full rounded-xl overflow-hidden shadow-sm bg-surface-container-highest aspect-[16/10]">
-        <img src="/media/{{ tractor.primary_photo.link }}" alt="{{ tractor.display_name }}" class="w-full h-full object-cover">
+        <img src="{{ tractor.primary_photo.link|photo_large }}" alt="{{ tractor.display_name }}" class="w-full h-full object-cover">
         {% if tractor.primary_photo.caption %}
           <div class="absolute inset-0 bg-gradient-to-t from-navy-deep/80 via-transparent to-transparent"></div>
           <p class="absolute bottom-3 left-3 right-3 font-body-sm text-body-sm text-white drop-shadow-sm">
@@ -376,7 +377,7 @@
       <div class="tractor-photo-grid">
         {% for media in tractor_media %}
           <figure data-photo-index="{{ forloop.counter0 }}">
-            <img src="/media/{{media.link}}"
+            <img loading="lazy" src="{{ media.link|photo_thumb }}" data-full="/media/{{ media.link }}"
                  alt="{% if media.caption %}{{ media.caption }}{% else %}{{ tractor.tractor_name }}{% endif %}">
             {% if media.caption %}
               <figcaption>{{ media.caption }}</figcaption>
@@ -394,7 +395,7 @@
       <div class="tractor-photo-grid" id="eventPhotosGrid">
         {% for photo in tractor_photos %}
           <figure data-photo-index="{{ forloop.counter0 }}" data-photo-section="event">
-            <img src="/media/{{photo.photo_path}}"
+            <img loading="lazy" src="{{ photo.photo_path|photo_thumb }}" data-full="/media/{{ photo.photo_path }}"
                  alt="{% if photo.caption %}{{ photo.caption }}{% else %}{{ tractor.tractor_name }}{% endif %}">
             <figcaption>
               {% if photo.caption %}
@@ -469,7 +470,7 @@
         const img = fig.querySelector('img');
         const caption = fig.querySelector('figcaption');
         return {
-          src: img.getAttribute('src'),
+          src: img.dataset.full,
           alt: img.getAttribute('alt') || '',
           caption: caption ? caption.innerText.trim() : ''
         };

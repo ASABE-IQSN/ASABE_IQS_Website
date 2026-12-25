@@ -236,7 +236,7 @@
     <div class="photo-grid">
       {% for photo in photos %}
         <figure data-photo-index="{{ forloop.counter0 }}">
-          <img src="{{ photo.src }}"
+          <img src="{{ photo.thumb }}"
                alt="{{ photo.caption|default:photo.source_name }}"
                loading="lazy">
           <div class="photo-info">

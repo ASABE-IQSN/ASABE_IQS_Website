@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
-from .models import Pull
+from .models import EventTeamPhoto, PerformanceEventMedia, Pull, TractorMedia
 from .run_states import ACTIVE, DONE, SCRATCHED
 
 _TRIGGER_STATES = ACTIVE | DONE | {SCRATCHED}
@@ -52,3 +52,28 @@ def _pull_state_changed(sender, instance, created, **kwargs):
 
     hook_id = instance.hook_id
     transaction.on_commit(lambda: recompute_pull_etas.delay(hook_id))
+
+
+@receiver(post_save, sender=EventTeamPhoto)
+@receiver(post_save, sender=TractorMedia)
+@receiver(post_save, sender=PerformanceEventMedia)
+def _photo_created(sender, instance, created, **kwargs):
+    if not created:
+        return
+    if sender is EventTeamPhoto:
+        path = instance.photo_path
+    elif instance.media_type == sender.MediaTypes.IMAGE:
+        path = instance.link
+    else:
+        return
+    if not path:
+        return
+
+    from .tasks import generate_photo_thumbnails
+
+    # refresh: uploads overwrite an existing file of the same name.
+    # robust: a queue outage must not fail the upload; pages fall back to the
+    # original and queue the job again.
+    transaction.on_commit(
+        lambda: generate_photo_thumbnails.delay(path, refresh=True), robust=True
+    )

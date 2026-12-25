@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load photos %}
 
 {% block title %}Awards History – IQS Connect{% endblock %}
 {% block meta_description %}Complete history of awards given at ASABE IQS competition events.{% endblock %}
@@ -130,7 +131,7 @@
         {% for award in awards %}
           <div class="award-card">
             {% if award.team_photo_path %}
-              <img src="/media/{{ award.team_photo_path }}" alt="{{ award.event_team.team.team_name }}" style="object-fit: cover;">
+              <img loading="lazy" src="{{ award.team_photo_path|photo_thumb }}" alt="{{ award.event_team.team.team_name }}" style="object-fit: cover;">
             {% else %}
               <div class="award-placeholder">🏆</div>
             {% endif %}
