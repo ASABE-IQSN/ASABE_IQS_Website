@@ -418,7 +418,7 @@
                 <td>
                   {% if r.state == "RUNNING" %}<span class="badge badge-green">Running</span>
                   {% elif r.state == "COMPLETED" %}<span class="badge badge-gray">Completed</span>
-                  {% else %}<span class="badge badge-yellow">{{ r.state|title }}</span>
+                  {% else %}<span class="badge badge-yellow">{{ r.state_label }}</span>
                   {% endif %}
                 </td>
               </tr>
@@ -459,7 +459,7 @@
                 <td>
                   {% if r.state == "RUNNING" %}<span class="badge badge-green">Running</span>
                   {% elif r.state == "COMPLETED" %}<span class="badge badge-gray">Completed</span>
-                  {% else %}<span class="badge badge-yellow">{{ r.state|title }}</span>
+                  {% else %}<span class="badge badge-yellow">{{ r.state_label }}</span>
                   {% endif %}
                 </td>
               </tr>

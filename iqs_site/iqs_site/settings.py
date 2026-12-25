@@ -264,6 +264,10 @@ LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
 
+# Where the event happens. Schedule rows hold local wall-clock times, so "today"
+# has to be worked out in this zone rather than UTC.
+EVENT_TIME_ZONE = os.environ.get("EVENT_TIME_ZONE", "America/Chicago")
+
 USE_I18N = True
 
 USE_TZ = True
@@ -410,6 +414,9 @@ TECHIN_TEAM_DICT_PATH = os.environ.get(
 ).strip().strip('"').strip()
 
 APIURL=os.environ["APIURL"]
+# Server-to-server address and shared key for the live ingest service.
+INGEST_URL = os.environ.get("INGEST_URL", "http://ingest:8000").rstrip("/")
+INGEST_KEY = os.environ.get("INGEST_KEY", "").strip()
 
 # Base URL of the video ingest/distribution service (the nginx-rtmp instance,
 # fronted at video.iqsconnect.org). Override for local dev to point at the dev

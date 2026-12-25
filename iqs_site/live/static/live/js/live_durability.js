@@ -97,6 +97,12 @@ function initChart() {
 function pushPoint(timestamp, speed, pressure, power) {
   if (!chart) return;
 
+  // Time went backwards: a staged run started and its clock reset to zero.
+  const prev = chart.data.datasets[0].data.at(-1);
+  if (prev && timestamp < prev.x) {
+    chart.data.datasets.forEach((ds) => (ds.data.length = 0));
+  }
+
   chart.data.datasets[0].data.push({ x: timestamp, y: speed });
   chart.data.datasets[1].data.push({ x: timestamp, y: pressure });
   chart.data.datasets[2].data.push({ x: timestamp, y: power });
@@ -202,7 +208,7 @@ function startSSE() {
     setField("team_name", info.team_name || "Unknown");
     setField("team_number", info.team_number || "-");
     setField("tractor_name", info.tractor_name || "None");
-    setField("event", info.event || "-");
+    setField("event", info.event_name || info.event || "-");
 
     renderUpNext(info.up_next);
   });

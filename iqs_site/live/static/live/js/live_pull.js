@@ -87,7 +87,7 @@ function initChart() {
     data: {
       datasets: [
         {
-          label: "Speed (ft/s)",
+          label: "Speed (mph)",
           data: [],
           yAxisID: "ySpeed",
         },
@@ -105,7 +105,7 @@ function initChart() {
         x: { type: "linear", title: { text: "Distance (ft)", display: true } },
         ySpeed: {
           position: "left",
-          title: { text: "Speed (ft/s)", display: true },
+          title: { text: "Speed (mph)", display: true },
         },
         yForce: {
           position: "right",
@@ -171,7 +171,7 @@ function startSSE() {
 
     const data = JSON.parse(e.data);
 
-    const speed = Number(data.speed);
+    const speed = Number(data.speed_mph); // converted from ft/s by the ingest API
     const force = Number(data.force);
     const distance = Number(data.distance);
 

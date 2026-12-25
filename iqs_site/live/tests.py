@@ -1,3 +1,159 @@
-from django.test import TestCase
+import datetime
+import json
+from unittest import mock
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.utils import timezone
+
+from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team
+from events.tasks import recompute_pull_etas
+from live import views
+
+
+class FakeRedis:
+    def __init__(self):
+        self.kv, self.published = {}, []
+
+    def get(self, k):
+        return self.kv.get(k)
+
+    def set(self, k, v, **kw):
+        self.kv[k] = v
+
+    def publish(self, ch, v):
+        self.published.append((ch, json.loads(v)))
+
+
+class LiveTestCase(TestCase):
+    def setUp(self):
+        self.redis = FakeRedis()
+        p = mock.patch("redis.Redis.from_url", return_value=self.redis)
+        p.start()
+        self.addCleanup(p.stop)
+        self.event = Event.objects.create(event_name="2027 IQS", event_active=True)
+        self.teams = [Team.objects.create(team_name=f"Team {i}", team_number=str(i))
+                      for i in range(1, 24)]
+
+    def feed(self, kind, run_id, status=1, ts=None):
+        key, id_field = views._LIVE_STATUS[kind]
+        self.redis.kv[key] = json.dumps(
+            {id_field: run_id, "status": status, "ts": ts or timezone.now().timestamp()})
+
+    def runs(self, model, states):
+        return [model.objects.create(event=self.event, team=t, run_order=i, state=s,
+                                     updated_at=timezone.now())
+                for i, (t, s) in enumerate(zip(self.teams, states), 1)]
+
+
+class RunSummaryTests(LiveTestCase):
+    def test_live_run_shown_first_among_stale_started_runs(self):
+        runs = self.runs(ManeuverabilityRun, ["STARTED"] * 15 + ["ON_DECK", "CHECKED_IN"] + ["SCHEDULED"] * 6)
+        self.feed("man", runs[14].pk)
+        rows = self.client.get("/live/api/runs.json").json()["maneuverability"]
+        self.assertEqual(len(rows), views.RUNS_LIMIT)
+        self.assertEqual((rows[0]["run_order"], rows[0]["state"]), (15, "RUNNING"))
+        self.assertEqual([r["state"] for r in rows].count("RUNNING"), 1)
+        self.assertEqual([r["run_order"] for r in rows[1:4]], [16, 17, 18])
+        self.assertEqual(rows[1]["state_label"], "On deck")
+        self.assertEqual([r["run_order"] for r in rows[4:]], [14, 13, 12, 11])
+
+    def test_fills_table_at_start_and_end_of_event(self):
+        self.runs(DurabilityRun, ["SCHEDULED"] * 23)
+        self.assertEqual([r["run_order"] for r in views._durability_summary(self.event)], list(range(1, 9)))
+        DurabilityRun.objects.update(state="FINISHED")
+        self.assertEqual([r["run_order"] for r in views._durability_summary(self.event)],
+                         list(range(23, 15, -1)))
+
+    def test_nothing_live_when_feed_idle_stale_or_missing(self):
+        runs = self.runs(DurabilityRun, ["STARTED"])
+        self.assertIsNone(views._live_run_id("dur"))
+        self.feed("dur", runs[0].pk, status=0)
+        self.assertIsNone(views._live_run_id("dur"))
+        self.feed("dur", runs[0].pk, ts=timezone.now().timestamp() - 3 * 3600)
+        self.assertIsNone(views._live_run_id("dur"))
+
+
+class LandingTests(LiveTestCase):
+    def test_current_pull_and_page_render(self):
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        pull = Pull.objects.create(event=self.event, hook=hook, team=self.teams[0],
+                                   run_order=1, state="STARTED")
+        self.assertIsNone(self.client.get("/live/api/leaderboard.json").json()["current_pull"])
+        self.feed("pull", pull.pk)
+        self.assertEqual(self.client.get("/live/api/leaderboard.json").json()["current_pull"],
+                         {"team_name": "Team 1", "hook_name": "Hook 1"})
+        self.assertContains(self.client.get("/live/"), "Now: Team 1 on Hook 1")
+
+    def test_today_follows_event_time_zone(self):
+        # 8:30 PM Friday in Chicago is already Saturday in UTC.
+        now = datetime.datetime(2026, 5, 30, 1, 30, tzinfo=datetime.timezone.utc)
+        with mock.patch("django.utils.timezone.now", return_value=now):
+            self.assertEqual(views._event_now().date(), datetime.date(2026, 5, 29))
+
+
+class PullEtaTests(LiveTestCase):
+    def test_event_side_states(self):
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        def pull(i, state, **kw):
+            return Pull.objects.create(event=self.event, hook=hook, team=self.teams[i],
+                                       run_order=i, state=state, **kw)
+        pull(1, "STARTED")  # left behind, never closed out
+        pull(2, "COMPLETED", start_time=1000, end_time=1040, final_distance=100)
+        pull(3, "STARTED", start_time=1100)
+        deck, checked, sched = pull(4, "ON_DECK"), pull(5, "CHECKED_IN"), pull(6, "SCHEDULED")
+        etas = recompute_pull_etas.apply(args=[hook.pk]).get()
+        self.assertEqual(etas, {deck.pk: 1170, checked.pk: 1240, sched.pk: 1310})
+
+
+class OverlayCardTests(LiveTestCase):
+    URL = "/api/v1/overlay/card/"
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+
+    def post(self, **data):
+        return self.client.post(self.URL, data, content_type="application/json")
+
+    def test_single_image(self):
+        r = self.post(layout="image", question="Photo?", answer="", image_url="https://x/y.jpg")
+        self.assertEqual(r.status_code, 200)
+        card = self.redis.published[-1][1]
+        self.assertEqual((card["layout"], card["image_url"], card["fields"]),
+                         ("image", "https://x/y.jpg", {}))
+
+    def test_empty_layouts_still_rejected(self):
+        self.assertEqual(self.post(layout="image").status_code, 400)
+        self.assertEqual(self.post(layout="profile", image_url="https://x/y.jpg").status_code, 400)
+
+
+class ProducerPullSendTests(LiveTestCase):
+    URL = "/live/producer/pull/send"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+
+    def test_relays_with_key(self):
+        self.login()
+        with self.settings(INGEST_KEY="k", INGEST_URL="http://ingest"), \
+                mock.patch("live.views.requests.post") as post:
+            post.return_value.ok = True
+            r = self.client.post(self.URL, {"pull_id": 5, "status": 1})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(post.call_args.kwargs["headers"], {"X-Ingest-Key": "k"})
+        self.assertEqual(post.call_args.kwargs["json"], {"pull_id": 5, "status": 1})
+
+    def test_staff_only_and_validated(self):
+        with mock.patch("live.views.requests.post") as post:
+            self.assertEqual(self.client.post(self.URL, {"pull_id": 5, "status": 1}).status_code, 302)
+            self.login()
+            self.assertEqual(self.client.post(self.URL, {"pull_id": 5, "status": 9}).status_code, 400)
+        post.assert_not_called()
+
+    def test_page_renders_without_exposing_key(self):
+        self.login()
+        with self.settings(INGEST_KEY="super-secret-key"):
+            r = self.client.get("/live/producer/pull")
+        self.assertContains(r, self.URL)
+        self.assertNotContains(r, "super-secret-key")

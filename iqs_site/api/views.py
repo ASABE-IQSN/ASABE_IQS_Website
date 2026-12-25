@@ -1093,13 +1093,17 @@ def overlay_card_trigger(request):
 
     if layout in ("profile", "image"):
         fields = request.data.get("fields")
-        if not fields:
+        image_url = request.data.get("image_url", "")
+        # A single image answer has no layout fields, just its URL.
+        if not fields and not (layout == "image" and image_url):
             return Response({"error": "fields required for layout cards"}, status=status.HTTP_400_BAD_REQUEST)
         payload = {
             "layout": layout,
             "layout_name": request.data.get("layout_name", ""),
             "group_name": request.data.get("group_name", ""),
-            "fields": fields,
+            "fields": fields or {},
+            "image_url": image_url,
+            "answer": request.data.get("answer") or "",
             "form_name": form_name,
             "team_name": team_name,
             "ts": time_lib.time(),
