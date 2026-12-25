@@ -4,9 +4,9 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.25rem; }
-.page-header .back { font-size: 0.8rem; color: #6b7280; }
-.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0.3rem 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.88rem; }
+.page-header .back { font-size: 0.8rem; color: #43474f; }
+.page-header h1 { margin: 0.3rem 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.88rem; }
 
 .messages { margin-bottom: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .msg {
@@ -15,77 +15,71 @@
   font-size: 0.88rem;
   border: 1px solid transparent;
 }
-.msg-success { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: #4ade80; }
-.msg-error   { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #f87171; }
-.msg-info    { background: rgba(102,135,252,0.1); border-color: rgba(102,135,252,0.3); color: #93aaff; }
-.msg-warning { background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.3); color: #facc15; }
+.msg-success { background: rgba(21,128,61,0.1); border-color: rgba(21,128,61,0.3); color: #166534; }
+.msg-error   { background: rgba(186,26,26,0.1); border-color: rgba(186,26,26,0.3); color: #ba1a1a; }
+.msg-info    { background: rgba(45,90,240,0.1); border-color: rgba(45,90,240,0.3); color: #2D5AF0; }
+.msg-warning { background: rgba(240,173,78,0.1); border-color: rgba(240,173,78,0.3); color: #8a5300; }
 
 .section-title {
   font-size: 0.75rem;
   font-weight: 600;
+  font-family: 'Work Sans', sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #9ca3af;
-  border-bottom: 1px solid #1f2937;
+  color: #43474f;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.4rem;
   margin: 1.75rem 0 0.9rem;
 }
 
 .card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.15rem;
   margin-bottom: 0.7rem;
 }
 
-/* Form controls */
-select, input[type="text"], input[type="number"] {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
-  border-radius: 0.5rem;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.86rem;
-  font-family: inherit;
-  min-width: 0;
-}
-select:focus, input:focus { outline: none; border-color: #6687fc; }
-select { cursor: pointer; }
+/* Form controls (base look comes from base.html) */
+.row-form select, .row-form input { border: 1px solid #c4c6d0; border-radius: 0.25rem; background-color: #ffffff; padding: 0.4rem 0.6rem; font-size: 0.86rem; min-width: 0; }
+.row-form select { padding-right: 2.25rem; cursor: pointer; }
+.row-form select:focus, .row-form input:focus { outline: none; border-color: #2D5AF0; }
 
 .row-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.row-form[hidden] { display: none; }
 .row-form .grow { flex: 1; min-width: 180px; }
 
 .btn {
-  background: #1f2937;
-  border: 1px solid #374151;
-  color: #e5e7eb;
-  border-radius: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
+  border-radius: 0.25rem;
   padding: 0.4rem 0.9rem;
   font-size: 0.85rem;
-  font-family: inherit;
+  font-family: 'Work Sans', sans-serif;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.btn:hover { border-color: #6687fc; color: #93aaff; }
-.btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
-.btn-primary:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn:hover { border-color: #2D5AF0; color: #2D5AF0; }
+.btn-primary { background: #2D5AF0; border-color: #2D5AF0; color: #ffffff; }
+.btn-primary:hover { background: #0037b9; border-color: #2D5AF0; color: #ffffff; }
 .btn-link {
   background: none;
   border: none;
-  color: #6b7280;
+  color: #43474f;
   font-size: 0.8rem;
   font-family: inherit;
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
 }
-.btn-link:hover { color: #93aaff; }
+.btn-link:hover { color: #2D5AF0; }
 .btn-x {
   background: none;
-  border: 1px solid #374151;
-  color: #6b7280;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   border-radius: 0.35rem;
   width: 24px; height: 24px;
   line-height: 1;
@@ -93,9 +87,9 @@ select { cursor: pointer; }
   cursor: pointer;
   flex-shrink: 0;
 }
-.btn-x:hover { border-color: #ef4444; color: #ef4444; }
+.btn-x:hover { border-color: #ba1a1a; color: #ba1a1a; }
 
-.toggle-form { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #1f2937; }
+.toggle-form { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #c4c6d0; }
 .toggle-form[hidden] { display: none; }
 
 /* Enrolled team cards */
@@ -106,14 +100,15 @@ select { cursor: pointer; }
   gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
-.team-name { font-weight: 600; color: #f3f6e7; font-size: 0.97rem; }
-.team-meta { color: #6b7280; font-size: 0.78rem; margin-top: 0.15rem; }
+.team-name { font-weight: 600; color: #001430; font-size: 0.97rem; }
+.team-meta { color: #43474f; font-size: 0.78rem; margin-top: 0.15rem; }
 .class-badge {
   font-size: 0.68rem;
+  font-family: 'Work Sans', sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #93aaff;
-  border: 1px solid rgba(102,135,252,0.35);
+  color: #2D5AF0;
+  border: 1px solid rgba(45,90,240,0.35);
   border-radius: 0.3rem;
   padding: 0.1rem 0.35rem;
   margin-left: 0.4rem;
@@ -125,15 +120,15 @@ select { cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  background: #111827;
-  border: 1px solid #1f2937;
+  background: #ffffff;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
   padding: 0.35rem 0.5rem 0.35rem 0.7rem;
   font-size: 0.85rem;
 }
-.tractor-chip a { color: #cbd5e1; }
-.no-tractors { color: #9ca3af; font-size: 0.82rem; margin-bottom: 0.7rem; }
-.empty { color: #6b7280; font-size: 0.88rem; }
+.tractor-chip a { color: #43474f; }
+.no-tractors { color: #43474f; font-size: 0.82rem; margin-bottom: 0.7rem; }
+.empty { color: #43474f; font-size: 0.88rem; }
 {% endblock %}
 
 {% block content %}
