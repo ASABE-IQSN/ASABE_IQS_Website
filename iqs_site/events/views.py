@@ -41,6 +41,7 @@ from .models import Tractor, TractorInfo
 from .forms import TractorProfileEditForm
 from .permissions import can_edit_tractor, editable_team_ids
 from .tractorinfo_utils import TRACTOR_INFO_MAP
+from .photos import LARGE_WIDTH, photo_url
 from .tasks import generate_pull_export_zip
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
@@ -130,7 +131,7 @@ def landing(request):
     )
     slideshow_data = [
         {
-            "src": f"/media/{p.photo_path}",
+            "src": photo_url(p.photo_path, LARGE_WIDTH),
             "caption": p.caption or "",
             "team": p.event_team.team.team_name if p.event_team and p.event_team.team else "",
             "event": p.event_team.event.event_name if p.event_team and p.event_team.event else "",
@@ -1879,6 +1880,7 @@ def all_photos(request):
     for photo in event_team_photos:
         all_photos_list.append({
             "src": f"/media/{photo.photo_path}",
+            "thumb": photo_url(photo.photo_path),
             "caption": photo.caption or "",
             "source_type": "Event Team",
             "source_name": f"{photo.event_team.team.team_name} at {photo.event_team.event.event_name}" if photo.event_team and photo.event_team.team and photo.event_team.event else "Unknown",
@@ -1897,6 +1899,7 @@ def all_photos(request):
     for photo in tractor_photos:
         all_photos_list.append({
             "src": f"/media/{photo.link}",
+            "thumb": photo_url(photo.link),
             "caption": photo.caption or "",
             "source_type": "Tractor",
             "source_name": photo.tractor.tractor_name if photo.tractor else "Unknown Tractor",
@@ -1915,6 +1918,7 @@ def all_photos(request):
         event_type_name = dict(PerformanceEventMedia.EventTypes.choices).get(photo.performance_event_type, "Unknown")
         all_photos_list.append({
             "src": f"/media/{photo.link}",
+            "thumb": photo_url(photo.link),
             "caption": photo.caption or "",
             "source_type": "Performance Event",
             "source_name": f"{event_type_name} Event",

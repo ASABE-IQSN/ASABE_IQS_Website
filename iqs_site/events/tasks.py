@@ -426,3 +426,10 @@ def render_step_file(self, media_id: int) -> dict:
 
     logger.info("Step render complete: media_id=%s → %s", media_id, png_key)
     return {"media_id": media_id, "png_key": png_key}
+
+
+@shared_task
+def generate_photo_thumbnails(path: str, refresh: bool = False) -> bool:
+    from .photos import create_thumbnails
+
+    return create_thumbnails(path, refresh=refresh)
