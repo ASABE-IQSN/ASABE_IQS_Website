@@ -27,10 +27,10 @@
           </td>
           <td class="right">
             <div class="progress-bar">
-              <div class="progress-fill" style="width:{{ row.percent }}%; background: hsl({{ row.percent }},70%,45%);"></div>
+              <div class="progress-fill" style="width:{{ row.percent }}%; background: hsl({{ row.percent }},65%,38%);"></div>
             </div>
           </td>
-          <td class="right pct-label" style="color: hsl({{ row.percent }},70%,55%);">
+          <td class="right pct-label" style="color: hsl({{ row.percent }},75%,30%);">
             {{ row.percent }}% ({{ row.completed }}/{{ row.total }})
           </td>
         </tr>
@@ -44,9 +44,9 @@
 <style>
   .judge-container { max-width: 900px; margin: 1.5rem auto; }
   .team-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-  .team-table th, .team-table td { border-bottom: 1px solid #374151; padding: 0.5rem 0.6rem; }
+  .team-table th, .team-table td { border-bottom: 1px solid #c4c6d0; padding: 0.5rem 0.6rem; }
   .team-table th.right, .team-table td.right { text-align: right; }
-  .progress-bar { display: inline-block; width: 140px; height: 10px; background: #1f2937; border-radius: 5px; vertical-align: middle; }
+  .progress-bar { display: inline-block; width: 140px; height: 10px; background: #f0eded; border-radius: 5px; vertical-align: middle; }
   .progress-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
   .pct-label { font-weight: 600; white-space: nowrap; }
 </style>

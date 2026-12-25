@@ -4,13 +4,13 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header h1 { margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 .form-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.9rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1.5rem 1.75rem;
   margin-bottom: 1.5rem;
 }
@@ -29,15 +29,15 @@
   flex: 1;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: #1b1c1c;
 }
 
 .question-type-badge {
   display: inline-block;
   font-size: 0.7rem;
-  color: #6b7280;
-  background: #111827;
-  border: 1px solid #1f2937;
+  color: #43474f;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.35rem;
   padding: 0.1rem 0.45rem;
   margin-left: 0.5rem;
@@ -47,10 +47,10 @@
 
 .question-mock-input {
   width: 100%;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
-  color: #4b5563;
+  color: #747780;
   padding: 0.5rem 0.75rem;
   font-size: 0.9rem;
   font-style: italic;
@@ -69,7 +69,7 @@
 
 .q-action-btn {
   background: transparent;
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
   border-radius: 0.4rem;
   font-size: 0.73rem;
   padding: 0.15rem 0.55rem;
@@ -77,17 +77,17 @@
   font-family: inherit;
   white-space: nowrap;
 }
-.q-action-btn.edit  { color: #6687fc; border-color: #2d3a5f; }
-.q-action-btn.edit:hover  { background: #0f1a38; }
-.q-action-btn.delete { color: #f87171; border-color: #4b1515; }
-.q-action-btn.delete:hover { background: #1a0808; }
+.q-action-btn.edit  { color: #2D5AF0; border-color: #b8c4ff; }
+.q-action-btn.edit:hover  { background: #dde1ff; }
+.q-action-btn.delete { color: #ba1a1a; border-color: #e7a49f; }
+.q-action-btn.delete:hover { background: #ffffff; }
 
 /* Inline edit form (shared between flat + group) */
 .inline-edit-form {
   margin-top: 0.65rem;
-  background: #060d1c;
-  border: 1px solid #2d3a5f;
-  border-radius: 0.6rem;
+  background: #ffffff;
+  border: 1px solid #b8c4ff;
+  border-radius: 0.5rem;
   padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
@@ -95,17 +95,17 @@
 }
 .inline-edit-form label {
   font-size: 0.78rem;
-  color: #9ca3af;
+  color: #43474f;
   display: block;
   margin-bottom: 0.2rem;
 }
 .inline-edit-form textarea,
 .inline-edit-form select {
   width: 100%;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.45rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.4rem 0.65rem;
   font-size: 0.87rem;
   font-family: inherit;
@@ -113,14 +113,14 @@
   resize: vertical;
 }
 .inline-edit-form textarea:focus,
-.inline-edit-form select:focus { outline: none; border-color: #6687fc; }
+.inline-edit-form select:focus { outline: none; border-color: #2D5AF0; }
 .inline-edit-actions {
   display: flex;
   gap: 0.5rem;
 }
 .save-btn {
-  background: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  color: #ffffff;
   border: none;
   border-radius: 0.45rem;
   padding: 0.4rem 1rem;
@@ -129,31 +129,31 @@
   cursor: pointer;
   font-family: inherit;
 }
-.save-btn:hover { background: #7c9dfd; }
+.save-btn:hover { background: #0037b9; }
 .cancel-btn {
   background: transparent;
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
   border-radius: 0.45rem;
-  color: #6b7280;
+  color: #43474f;
   padding: 0.4rem 0.85rem;
   font-size: 0.83rem;
   cursor: pointer;
   font-family: inherit;
 }
-.cancel-btn:hover { color: #9ca3af; }
+.cancel-btn:hover { color: #43474f; }
 
 /* Group blocks */
 .group-card {
-  background: #060d1c;
-  border: 1px solid #1e3a5f;
-  border-radius: 0.85rem;
+  background: #ffffff;
+  border: 1px solid #b8c4ff;
+  border-radius: 0.5rem;
   margin-bottom: 1.5rem;
   overflow: hidden;
 }
 
 .group-card-header {
-  background: #0d1f38;
-  border-bottom: 1px solid #1e3a5f;
+  background: #dde1ff;
+  border-bottom: 1px solid #b8c4ff;
   padding: 0.85rem 1.25rem;
   display: flex;
   align-items: baseline;
@@ -164,18 +164,18 @@
 .group-card-header h3 {
   font-size: 1rem;
   font-weight: 700;
-  color: #93c5fd;
+  color: #2D5AF0;
   margin: 0;
 }
 
-.group-meta { font-size: 0.8rem; color: #6b7280; }
+.group-meta { font-size: 0.8rem; color: #43474f; }
 
 .shown-badge {
   font-size: 0.78rem;
   font-weight: 600;
-  background: #0f2a48;
-  color: #60a5fa;
-  border: 1px solid #1e4060;
+  background: #dde1ff;
+  color: #2D5AF0;
+  border: 1px solid #b8c4ff;
   border-radius: 999px;
   padding: 0.15rem 0.65rem;
   margin-left: auto;
@@ -191,25 +191,25 @@
 .num-assigned-form.open { display: flex; }
 .num-assigned-input {
   width: 4rem;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.4rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.2rem 0.45rem;
   font-size: 0.82rem;
   font-family: inherit;
   text-align: center;
 }
-.num-assigned-input:focus { outline: none; border-color: #6687fc; }
+.num-assigned-input:focus { outline: none; border-color: #2D5AF0; }
 .num-assigned-hint {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #43474f;
   white-space: nowrap;
 }
 
 .group-description {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: #43474f;
   padding: 0.6rem 1.25rem 0;
 }
 
@@ -218,7 +218,7 @@
 }
 
 .group-question-item {
-  border-bottom: 1px solid #111827;
+  border-bottom: 1px solid #c4c6d0;
   padding: 0.5rem 0;
 }
 .group-question-item:last-child { border-bottom: none; }
@@ -231,7 +231,7 @@
 
 .gq-order {
   font-size: 0.78rem;
-  color: #374151;
+  color: #747780;
   min-width: 1.5rem;
   padding-top: 0.15rem;
   flex-shrink: 0;
@@ -240,18 +240,18 @@
 .gq-text {
   flex: 1;
   font-size: 0.9rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
 }
 
-.gq-required { color: #f87171; margin-left: 0.25rem; font-size: 0.85rem; }
+.gq-required { color: #ba1a1a; margin-left: 0.25rem; font-size: 0.85rem; }
 
 .skip-badge {
   display: inline-block;
   font-size: 0.68rem;
   font-weight: 600;
-  background: #1a0808;
-  color: #f87171;
-  border: 1px solid #4b1515;
+  background: #ffffff;
+  color: #ba1a1a;
+  border: 1px solid #e7a49f;
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
   margin-left: 0.5rem;
@@ -259,21 +259,21 @@
   white-space: nowrap;
 }
 .skip-badge.zero {
-  background: #0b1120;
-  color: #374151;
-  border-color: #1f2937;
+  background: #f6f3f2;
+  color: #747780;
+  border-color: #c4c6d0;
 }
 
 /* Add question section */
 .add-question-section {
-  border-top: 1px solid #1e3a5f;
+  border-top: 1px solid #b8c4ff;
   padding: 1rem 1.25rem;
 }
 
 .add-question-section > details > summary {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #6687fc;
+  color: #2D5AF0;
   cursor: pointer;
   user-select: none;
   list-style: none;
@@ -290,17 +290,17 @@
 }
 .add-question-form label {
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: #43474f;
   display: block;
   margin-bottom: 0.2rem;
 }
 .add-question-form textarea,
 .add-question-form select {
   width: 100%;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.45rem 0.7rem;
   font-size: 0.88rem;
   font-family: inherit;
@@ -308,11 +308,11 @@
   resize: vertical;
 }
 .add-question-form textarea:focus,
-.add-question-form select:focus { outline: none; border-color: #6687fc; }
+.add-question-form select:focus { outline: none; border-color: #2D5AF0; }
 .add-btn {
   align-self: flex-start;
-  background: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  color: #ffffff;
   border: none;
   border-radius: 0.5rem;
   padding: 0.5rem 1.1rem;
@@ -320,33 +320,33 @@
   font-weight: 700;
   cursor: pointer;
 }
-.add-btn:hover { background: #7c9dfd; }
+.add-btn:hover { background: #0037b9; }
 
 .empty-group {
   padding: 0.75rem 1.25rem;
-  color: #374151;
+  color: #747780;
   font-size: 0.85rem;
   font-style: italic;
 }
 
 .notice {
-  background: #0f2235;
-  border: 1px solid #1e4060;
-  border-radius: 0.6rem;
+  background: #f0eded;
+  border: 1px solid #b8c4ff;
+  border-radius: 0.5rem;
   padding: 0.65rem 1rem;
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: #93c5fd;
+  color: #2D5AF0;
 }
-.notice.error   { background: #1a0a0a; border-color: #4b1515; color: #fca5a5; }
-.notice.success { background: #0a1a0f; border-color: #15402a; color: #6ee7b7; }
+.notice.error   { background: #ffffff; border-color: #e7a49f; color: #ba1a1a; }
+.notice.success { background: #ffffff; border-color: #9bd3ae; color: #166534; }
 
 /* Radio options management */
 .radio-options-block {
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: #060d1c;
-  border: 1px solid #1e3a5f;
+  background: #ffffff;
+  border: 1px solid #b8c4ff;
   border-radius: 0.5rem;
 }
 .radio-option-row {
@@ -354,13 +354,13 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0;
-  border-bottom: 1px solid #111827;
+  border-bottom: 1px solid #c4c6d0;
 }
 .radio-option-row:last-of-type { border-bottom: none; }
 .radio-option-text {
   flex: 1;
   font-size: 0.85rem;
-  color: #c7d2e0;
+  color: #43474f;
 }
 .add-option-form {
   display: flex;
@@ -370,15 +370,15 @@
 }
 .option-text-input {
   flex: 1;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.4rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.3rem 0.6rem;
   font-size: 0.83rem;
   font-family: inherit;
 }
-.option-text-input:focus { outline: none; border-color: #6687fc; }
+.option-text-input:focus { outline: none; border-color: #2D5AF0; }
 {% endblock %}
 
 {% block content %}
@@ -388,7 +388,7 @@
 </div>
 
 {% if form.description %}
-  <p style="color:#9ca3af; margin-top:-0.5rem; margin-bottom:1.25rem;">{{ form.description }}</p>
+  <p style="color:#43474f; margin-top:-0.5rem; margin-bottom:1.25rem;">{{ form.description }}</p>
 {% endif %}
 
 {% for message in messages %}
@@ -405,7 +405,7 @@
           <div class="question-header">
             <span class="question-label">
               {{ fq.order }}. {{ fq.question.question_text }}
-              {% if fq.required %}<span style="color:#f87171;">*</span>{% endif %}
+              {% if fq.required %}<span style="color:#ba1a1a;">*</span>{% endif %}
               <span class="question-type-badge">{{ fq.question.get_question_type_display }}</span>
             </span>
             <div class="q-actions">
@@ -426,15 +426,15 @@
           {% elif fq.question.question_type == 'RADIO' or fq.question.question_type == 'MULTI_SELECT' %}
             <div class="question-mock-input">
               {% for opt in fq.question.options.all %}
-                <label style="display:block;color:#6b7280;font-size:0.85rem;margin-bottom:0.2rem;">
+                <label style="display:block;color:#43474f;font-size:0.85rem;margin-bottom:0.2rem;">
                   <input type="{% if fq.question.question_type == 'MULTI_SELECT' %}checkbox{% else %}radio{% endif %}" disabled style="margin-right:0.4rem;">{{ opt.option_text }}
                 </label>
               {% empty %}
-                <span style="color:#4b5563;font-style:italic;">No options yet</span>
+                <span style="color:#747780;font-style:italic;">No options yet</span>
               {% endfor %}
             </div>
           {% elif fq.question.question_type == 'TRACTOR_SELECT' %}
-            <div class="question-mock-input" style="color:#6b7280;font-style:italic;font-size:0.85rem;">
+            <div class="question-mock-input" style="color:#43474f;font-style:italic;font-size:0.85rem;">
               Options are populated from the team's registered tractors for this event.
             </div>
           {% else %}
@@ -658,7 +658,7 @@
 
     {% endfor %}
   {% else %}
-    <p style="color:#6b7280;">This form has no questions yet.</p>
+    <p style="color:#43474f;">This form has no questions yet.</p>
   {% endif %}
 </div>
 

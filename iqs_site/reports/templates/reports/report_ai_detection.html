@@ -11,7 +11,7 @@
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -27,10 +27,10 @@
   .page-header h1 { margin: 0; }
 
   .btn-sm {
-    background: #6687fc;
-    border: 1px solid #6687fc;
-    color: #020617;
-    border-radius: 999px;
+    background: #2D5AF0;
+    border: 1px solid #2D5AF0;
+    color: #ffffff;
+    border-radius: 0.25rem;
     padding: 0.25rem 0.7rem;
     font-weight: 600;
     text-decoration: none;
@@ -40,9 +40,9 @@
 
   .btn-sm-ghost {
     background: transparent;
-    border: 1px solid #334155;
-    color: #9ca3af;
-    border-radius: 999px;
+    border: 1px solid #c4c6d0;
+    color: #43474f;
+    border-radius: 0.25rem;
     padding: 0.25rem 0.7rem;
     font-weight: 500;
     text-decoration: none;
@@ -50,7 +50,7 @@
     white-space: nowrap;
   }
 
-  .btn-sm-ghost:hover { border-color: #6687fc; color: #6687fc; }
+  .btn-sm-ghost:hover { border-color: #2D5AF0; color: #2D5AF0; }
 
   /* ── Stats bar ─────────────────────────────────────────────── */
 
@@ -58,9 +58,9 @@
     display: flex;
     gap: 1.5rem;
     flex-wrap: wrap;
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 0.7rem 1.2rem;
     margin-bottom: 0.9rem;
     font-size: 0.88rem;
@@ -70,16 +70,16 @@
 
   .stat-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #6b7280;
+    color: #43474f;
   }
 
-  .stat-value { font-size: 1rem; font-weight: 600; color: #f3f6e7; }
+  .stat-value { font-size: 1rem; font-weight: 600; color: #1b1c1c; }
 
-  .pct-low  { color: #22c55e; }
-  .pct-mid  { color: #f59e0b; }
-  .pct-high { color: #ef4444; }
+  .pct-low  { color: #166534; }
+  .pct-mid  { color: #8a5300; }
+  .pct-high { color: #ba1a1a; }
 
   /* ── Main two-column layout ─────────────────────────────────── */
 
@@ -98,15 +98,15 @@
   /* ── PDF viewer (left) ──────────────────────────────────────── */
 
   #pdf-loading {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.85rem;
     margin-bottom: 0.75rem;
   }
 
   .pdf-page-wrap {
     position: relative;
-    background: #1e293b;
-    border: 1px solid #1f2937;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     overflow: hidden;
     line-height: 0;
@@ -120,8 +120,8 @@
     top: 0.35rem;
     left: 0.5rem;
     font-size: 0.68rem;
-    color: rgba(255,255,255,0.45);
-    background: rgba(0,0,0,0.35);
+    color: #43474f;
+    background: rgba(0,40,85,0.07);
     padding: 0.1rem 0.45rem;
     border-radius: 3px;
     pointer-events: none;
@@ -140,14 +140,14 @@
   .chunk-overlay.flagged {
     pointer-events: auto;
     cursor: help;
-    background: rgba(245,158,11,0.18);
-    border: 1.5px solid rgba(245,158,11,0.5);
+    background: rgba(240,173,78,0.18);
+    border: 1.5px solid rgba(240,173,78,0.5);
     transition: background 0.1s, border-color 0.1s;
   }
 
   .chunk-overlay.flagged:hover {
-    background: rgba(245,158,11,0.38);
-    border-color: rgba(245,158,11,0.9);
+    background: rgba(240,173,78,0.38);
+    border-color: rgba(240,173,78,0.9);
   }
 
   /* ── Tooltip ────────────────────────────────────────────────── */
@@ -157,15 +157,15 @@
     z-index: 9999;
     display: none;
     max-width: 360px;
-    background: #0f172a;
-    border: 1px solid rgba(245,158,11,0.45);
+    background: #f6f3f2;
+    border: 1px solid rgba(240,173,78,0.45);
     border-radius: 0.5rem;
     padding: 0.55rem 0.75rem;
     font-size: 0.79rem;
     line-height: 1.5;
-    color: #f3f6e7;
+    color: #1b1c1c;
     pointer-events: none;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    box-shadow: 0 1px 3px rgba(0,40,85,0.12);
   }
 
   #chunk-tooltip .tooltip-sentence { margin-bottom: 0.3rem; }
@@ -182,24 +182,24 @@
     flex-direction: column;
     gap: 0.4rem;
     scrollbar-width: thin;
-    scrollbar-color: #1f2937 transparent;
+    scrollbar-color: #f0eded transparent;
   }
 
   .score-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.6rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 0.6rem 0.8rem;
     cursor: pointer;
     transition: border-color 0.15s;
     font-size: 0.82rem;
   }
 
-  .score-card:hover { border-color: #334155; }
+  .score-card:hover { border-color: #c4c6d0; }
 
   .score-card.active {
-    border-color: rgba(245,158,11,0.6);
-    background: rgba(245,158,11,0.05);
+    border-color: rgba(240,173,78,0.6);
+    background: rgba(240,173,78,0.05);
   }
 
   .score-card-header {
@@ -212,9 +212,9 @@
 
   .score-page-label {
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #6b7280;
+    color: #43474f;
   }
 
   .pct-chip {
@@ -228,13 +228,13 @@
 
   .score-word-row {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: #43474f;
     margin-bottom: 0.25rem;
   }
 
   .score-feedback {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: #43474f;
     font-style: italic;
     margin-bottom: 0.3rem;
   }
@@ -243,7 +243,7 @@
     margin: 0.35rem 0 0;
     padding: 0 0 0 1rem;
     font-size: 0.75rem;
-    color: #d1d5db;
+    color: #43474f;
     line-height: 1.5;
   }
 
@@ -253,31 +253,31 @@
     cursor: default;
   }
 
-  .score-card.not-analyzed .score-page-label { color: #4b5563; }
+  .score-card.not-analyzed .score-page-label { color: #747780; }
 
-  .empty-note { color: #9ca3af; font-size: 0.85rem; font-style: italic; }
+  .empty-note { color: #43474f; font-size: 0.85rem; font-style: italic; }
 
   .messages { margin-bottom: 0.75rem; }
   .messages .success {
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.85rem;
-    background: rgba(16,185,129,0.12);
-    border: 1px solid rgba(16,185,129,0.3);
-    color: #34d399;
+    background: rgba(21,128,61,0.12);
+    border: 1px solid rgba(21,128,61,0.3);
+    color: #166534;
   }
   .messages .error {
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
     font-size: 0.85rem;
-    background: rgba(239,68,68,0.12);
-    border: 1px solid rgba(239,68,68,0.3);
-    color: #ef4444;
+    background: rgba(186,26,26,0.12);
+    border: 1px solid rgba(186,26,26,0.3);
+    color: #ba1a1a;
   }
 
   .legend {
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 0.75rem;
     display: flex;
     align-items: center;
@@ -310,16 +310,16 @@
       <form method="post" action="{% url 'reports:retrigger_ai_detection' report.report_id %}" style="display:inline-flex;align-items:flex-start;gap:0.5rem;flex-wrap:wrap;">
         {% csrf_token %}
         <div style="display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start;">
-          <button type="submit" class="btn-sm-ghost" style="border-color:#f59e0b;color:#f59e0b;cursor:pointer;">
+          <button type="submit" class="btn-sm-ghost" style="border-color:#F0AD4E;color:#8a5300;cursor:pointer;">
             Re-run AI Detection
           </button>
-          <div style="display:flex;gap:0.6rem;font-size:0.75rem;color:#9ca3af;flex-wrap:wrap;padding:0 0.1rem;">
+          <div style="display:flex;gap:0.6rem;font-size:0.75rem;color:#43474f;flex-wrap:wrap;padding:0 0.1rem;">
             {% for det_value, det_label, det_configured in detector_info %}
               <label style="display:flex;align-items:center;gap:0.25rem;cursor:{% if det_configured %}pointer{% else %}not-allowed{% endif %};opacity:{% if det_configured %}1{% else %}0.4{% endif %};"
                      title="{% if not det_configured %}{{ det_label }} API key not configured{% endif %}">
                 <input type="checkbox" name="detectors" value="{{ det_value }}"
                        {% if det_configured %}checked{% else %}disabled{% endif %}
-                       style="accent-color:#f59e0b;">
+                       style="accent-color:#F0AD4E;">
                 {{ det_label }}
               </label>
             {% endfor %}
@@ -331,13 +331,13 @@
   </div>
 
   <div style="
-    background: rgba(245,158,11,0.08);
-    border: 1px solid rgba(245,158,11,0.35);
-    border-radius: 0.6rem;
+    background: rgba(240,173,78,0.08);
+    border: 1px solid rgba(240,173,78,0.35);
+    border-radius: 0.5rem;
     padding: 0.65rem 1rem;
     margin-bottom: 1rem;
     font-size: 0.82rem;
-    color: #fbbf24;
+    color: #8a5300;
     display: flex;
     align-items: flex-start;
     gap: 0.6rem;
@@ -358,8 +358,8 @@
       {% endfor %}
     </div>
   {% endif %}
-  <p style="color:#9ca3af;margin:0 0 0.75rem;font-size:0.9rem;">
-    <strong style="color:#f3f6e7;">{{ report.event_team.team.team_name }}</strong>
+  <p style="color:#43474f;margin:0 0 0.75rem;font-size:0.9rem;">
+    <strong style="color:#1b1c1c;">{{ report.event_team.team.team_name }}</strong>
     &mdash; {{ report_type_label }}
     ({{ report.event_team.event.event_name }})
   </p>
@@ -375,16 +375,16 @@
           <a href="?{% if selected_job %}job={{ selected_job }}&{% endif %}detector={{ det_value }}"
             style="display:inline-block;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.8rem;font-weight:600;text-decoration:none;
             {% if selected_detector == det_value %}
-              background:#6687fc;color:#020617;border:1px solid #6687fc;
+              background:#2D5AF0;color:#ffffff;border:1px solid #2D5AF0;
             {% else %}
-              background:transparent;color:#9ca3af;border:1px solid #334155;
+              background:transparent;color:#43474f;border:1px solid #c4c6d0;
             {% endif %}">
             {{ det_label }}
           </a>
         {% else %}
           <span title="{{ det_label }} API key not configured"
             style="display:inline-block;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.8rem;font-weight:600;
-              background:transparent;color:#4b5563;border:1px solid #1f2937;cursor:not-allowed;opacity:0.5;">
+              background:transparent;color:#747780;border:1px solid #c4c6d0;cursor:not-allowed;opacity:0.5;">
             {{ det_label }}
           </span>
         {% endif %}
@@ -393,48 +393,48 @@
   </div>
 
   {% if comparison_rows %}
-    <div style="background:#0b1120;border:1px solid #1f2937;border-radius:0.9rem;padding:0.75rem 1rem;margin-bottom:0.9rem;overflow-x:auto;">
+    <div style="background:#f6f3f2;border:1px solid #c4c6d0;border-radius:0.5rem;padding:0.75rem 1rem;margin-bottom:0.9rem;overflow-x:auto;">
       <table style="width:100%;border-collapse:collapse;font-size:0.82rem;white-space:nowrap;">
         <thead>
           <tr>
-            <th style="text-align:left;color:#6b7280;font-weight:500;padding:0.3rem 0.6rem 0.3rem 0;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Page</th>
+            <th style="text-align:left;color:#43474f;font-weight:500;padding:0.3rem 0.6rem 0.3rem 0;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Page</th>
             {% for det_val, det_label in active_detectors %}
-              <th style="text-align:right;color:#6b7280;font-weight:500;padding:0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">{{ det_label }}</th>
+              <th style="text-align:right;color:#43474f;font-weight:500;padding:0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">{{ det_label }}</th>
             {% endfor %}
             {% if active_detectors|length > 1 %}
-              <th style="text-align:right;color:#6b7280;font-weight:500;padding:0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Avg</th>
-              <th style="text-align:right;color:#6b7280;font-weight:500;padding:0.3rem 0 0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Median</th>
+              <th style="text-align:right;color:#43474f;font-weight:500;padding:0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Avg</th>
+              <th style="text-align:right;color:#43474f;font-weight:500;padding:0.3rem 0 0.3rem 0.6rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">Median</th>
             {% endif %}
           </tr>
         </thead>
         <tbody>
           {% for row in comparison_rows %}
-            <tr style="border-top:1px solid #1f2937;">
-              <td style="padding:0.3rem 0.6rem 0.3rem 0;color:#9ca3af;">
-                <a href="#score-card-{{ row.page_number }}" style="color:#9ca3af;text-decoration:none;">p.{{ row.page_number }}</a>
+            <tr style="border-top:1px solid #c4c6d0;">
+              <td style="padding:0.3rem 0.6rem 0.3rem 0;color:#43474f;">
+                <a href="#score-card-{{ row.page_number }}" style="color:#43474f;text-decoration:none;">p.{{ row.page_number }}</a>
               </td>
               {% for det_val, det_label, pct in row.pcts %}
                 <td style="text-align:right;padding:0.3rem 0.6rem;font-weight:600;
-                  {% if pct is None %}color:#4b5563;
-                  {% elif pct < 20 %}color:#22c55e;
-                  {% elif pct < 60 %}color:#f59e0b;
-                  {% else %}color:#ef4444;{% endif %}">
+                  {% if pct is None %}color:#747780;
+                  {% elif pct < 20 %}color:#166534;
+                  {% elif pct < 60 %}color:#8a5300;
+                  {% else %}color:#ba1a1a;{% endif %}">
                   {% if pct is not None %}{{ pct|floatformat:0 }}%{% else %}—{% endif %}
                 </td>
               {% endfor %}
               {% if active_detectors|length > 1 %}
                 <td style="text-align:right;padding:0.3rem 0.6rem;font-weight:700;
-                  {% if row.avg is None %}color:#4b5563;
-                  {% elif row.avg < 20 %}color:#22c55e;
-                  {% elif row.avg < 60 %}color:#f59e0b;
-                  {% else %}color:#ef4444;{% endif %}">
+                  {% if row.avg is None %}color:#747780;
+                  {% elif row.avg < 20 %}color:#166534;
+                  {% elif row.avg < 60 %}color:#8a5300;
+                  {% else %}color:#ba1a1a;{% endif %}">
                   {% if row.avg is not None %}{{ row.avg|floatformat:0 }}%{% else %}—{% endif %}
                 </td>
                 <td style="text-align:right;padding:0.3rem 0 0.3rem 0.6rem;font-weight:700;
-                  {% if row.median is None %}color:#4b5563;
-                  {% elif row.median < 20 %}color:#22c55e;
-                  {% elif row.median < 60 %}color:#f59e0b;
-                  {% else %}color:#ef4444;{% endif %}">
+                  {% if row.median is None %}color:#747780;
+                  {% elif row.median < 20 %}color:#166534;
+                  {% elif row.median < 60 %}color:#8a5300;
+                  {% else %}color:#ba1a1a;{% endif %}">
                   {% if row.median is not None %}{{ row.median|floatformat:0 }}%{% else %}—{% endif %}
                 </td>
               {% endif %}
@@ -470,13 +470,13 @@
     </div>
 
     <div class="legend">
-      <span class="legend-dot" style="background:rgba(245,158,11,0.5);border:1px solid rgba(245,158,11,0.7);"></span>
+      <span class="legend-dot" style="background:rgba(240,173,78,0.5);border:1px solid rgba(240,173,78,0.7);"></span>
       AI-flagged sentence &mdash; hover for details
     </div>
   {% else %}
-    <p style="color:#9ca3af;margin-bottom:1rem;font-size:0.9rem;">
+    <p style="color:#43474f;margin-bottom:1rem;font-size:0.9rem;">
       No AI detection results yet. Queue an AI detection job from the
-      <a href="{% url 'reports:analysis_dashboard' %}" style="color:#f59e0b;">dashboard</a>.
+      <a href="{% url 'reports:analysis_dashboard' %}" style="color:#8a5300;">dashboard</a>.
     </p>
   {% endif %}
 
@@ -501,7 +501,7 @@
                 {{ pd.result.fake_percentage|floatformat:1 }}% AI
               </span>
             {% else %}
-              <span style="font-size:0.72rem;color:#4b5563;">not analyzed</span>
+              <span style="font-size:0.72rem;color:#747780;">not analyzed</span>
             {% endif %}
           </div>
           {% if pd.result %}

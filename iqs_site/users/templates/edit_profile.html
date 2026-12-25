@@ -17,7 +17,7 @@
           <td>
             {{ field }}
             {% if field.errors %}
-              <br><span style="color: #ef4444;">{{ field.errors|join:", " }}</span>
+              <br><span style="color: #ba1a1a;">{{ field.errors|join:", " }}</span>
             {% endif %}
           </td>
         </tr>
@@ -36,7 +36,7 @@
               <td>
                 {{ user_profile_form.graduation_year }}
                 {% if user_profile_form.graduation_year.errors %}
-                  <br><span style="color: #ef4444;">{{ user_profile_form.graduation_year.errors|join:", " }}</span>
+                  <br><span style="color: #ba1a1a;">{{ user_profile_form.graduation_year.errors|join:", " }}</span>
                 {% endif %}
               </td>
             </tr>
@@ -51,7 +51,7 @@
               <td>
                 {{ user_profile_form.company_name }}
                 {% if user_profile_form.company_name.errors %}
-                  <br><span style="color: #ef4444;">{{ user_profile_form.company_name.errors|join:", " }}</span>
+                  <br><span style="color: #ba1a1a;">{{ user_profile_form.company_name.errors|join:", " }}</span>
                 {% endif %}
               </td>
             </tr>
@@ -66,7 +66,7 @@
               <td>
                 {{ user_profile_form.alumni_graduation_year }}
                 {% if user_profile_form.alumni_graduation_year.errors %}
-                  <br><span style="color: #ef4444;">{{ user_profile_form.alumni_graduation_year.errors|join:", " }}</span>
+                  <br><span style="color: #ba1a1a;">{{ user_profile_form.alumni_graduation_year.errors|join:", " }}</span>
                 {% endif %}
               </td>
             </tr>
@@ -77,7 +77,7 @@
               <td>
                 {{ user_profile_form.years_participated }}
                 {% if user_profile_form.years_participated.errors %}
-                  <br><span style="color: #ef4444;">{{ user_profile_form.years_participated.errors|join:", " }}</span>
+                  <br><span style="color: #ba1a1a;">{{ user_profile_form.years_participated.errors|join:", " }}</span>
                 {% endif %}
               </td>
             </tr>

@@ -5,22 +5,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Session Expired – IQS Connect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #020617;
-      color: #f3f6e7;
+      font-family: 'Open Sans', system-ui, sans-serif;
+      background: #fcf9f8;
+      color: #1b1c1c;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
-    a { color: #6687fc; text-decoration: none; }
+    a { color: #2D5AF0; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
     header {
       padding: 1rem 1.5rem;
-      border-bottom: 1px solid #111827;
+      border-bottom: 1px solid #c4c6d0;
       display: flex;
       align-items: center;
     }
@@ -43,7 +44,7 @@
       font-size: 5rem;
       font-weight: 700;
       line-height: 1;
-      background: linear-gradient(135deg, #6687FC, #0ea5e9);
+      background: #2D5AF0;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -51,23 +52,24 @@
     }
 
     .error-title {
+      font-family: 'Newsreader', Georgia, serif;
       font-size: 1.6rem;
       font-weight: 700;
-      color: #f3f6e7;
+      color: #001430;
       margin: 0 0 0.75rem;
     }
 
     .error-desc {
-      color: #9ca3af;
+      color: #43474f;
       font-size: 0.95rem;
       line-height: 1.65;
       margin: 0 0 2rem;
     }
 
     .error-card {
-      background: #0f172a;
-      border: 1px solid #1f2937;
-      border-radius: 1rem;
+      background: #f6f3f2;
+      border: 1px solid #c4c6d0;
+      border-radius: 0.5rem;
       padding: 1.5rem 1.75rem;
       text-align: left;
       margin-bottom: 2rem;
@@ -77,7 +79,7 @@
       font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #6687fc;
+      color: #2D5AF0;
       font-weight: 600;
       margin-bottom: 1rem;
     }
@@ -87,7 +89,7 @@
       gap: 0.75rem;
       align-items: flex-start;
       padding: 0.75rem 0;
-      border-bottom: 1px solid #1f2937;
+      border-bottom: 1px solid #c4c6d0;
     }
 
     .error-option:last-child {
@@ -102,12 +104,12 @@
 
     .error-option-text {
       font-size: 0.9rem;
-      color: #d1d5db;
+      color: #43474f;
       line-height: 1.5;
     }
 
     .error-option-text strong {
-      color: #f3f6e7;
+      color: #1b1c1c;
       display: block;
       margin-bottom: 0.15rem;
     }
@@ -120,28 +122,28 @@
     }
 
     .btn {
-      border-radius: 999px;
+      border-radius: 0.25rem;
       padding: 0.6rem 1.2rem;
       font-size: 0.9rem;
       font-weight: 600;
-      border: 1px solid #1f2937;
-      background: #0f172a;
-      color: #f3f6e7;
+      border: 1px solid #c4c6d0;
+      background: #f6f3f2;
+      color: #1b1c1c;
       text-decoration: none;
       cursor: pointer;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #6687FC, #0ea5e9);
-      color: #0b1120;
+      background: #2D5AF0;
+      color: #ffffff;
       border-color: transparent;
     }
 
     footer {
       padding: 1rem 1.5rem;
-      border-top: 1px solid #111827;
+      border-top: 1px solid #c4c6d0;
       font-size: 0.8rem;
-      color: #6b7280;
+      color: #43474f;
       text-align: center;
     }
   </style>
@@ -150,7 +152,7 @@
   <header>
     <a href="/">
       <img
-        src="{% static 'events/images/ASABE-IQS-logo-white.png' %}"
+        src="{% static 'events/images/ASABE-IQS-logo-navy.png' %}"
         alt="International Quarter Scale"
         style="max-height: 60px; width: auto;"
       >

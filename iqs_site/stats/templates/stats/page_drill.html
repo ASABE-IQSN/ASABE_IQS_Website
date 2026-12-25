@@ -12,27 +12,24 @@
 }
 .dashboard-header h1 {
   margin: 0.25rem 0 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #f3f6e7;
   font-family: monospace;
   word-break: break-all;
 }
-.back-link { font-size: 0.85rem; color: #6b7280; }
-.back-link:hover { color: #9ca3af; }
+.back-link { font-size: 0.85rem; color: #43474f; }
+.back-link:hover { color: #43474f; }
 
 .days-nav { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
 .days-nav a {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #9ca3af;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   padding: 0.3rem 0.75rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
   text-decoration: none;
 }
-.days-nav a.active { background: #1e3a5f; color: #6687fc; border-color: #1e3a5f; }
-.days-nav a:hover { background: #1f2937; color: #f3f6e7; text-decoration: none; }
+.days-nav a.active { background: #dde1ff; color: #2D5AF0; border-color: #b8c4ff; }
+.days-nav a:hover { background: #f0eded; color: #1b1c1c; text-decoration: none; }
 
 .summary-grid {
   display: grid;
@@ -41,14 +38,14 @@
   margin-bottom: 2rem;
 }
 .stat-card {
-  background: #0f172a;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   text-align: center;
 }
-.stat-card .num { font-size: 2rem; font-weight: 700; color: #6687fc; line-height: 1; }
-.stat-card .label { font-size: 0.75rem; color: #9ca3af; margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card .num { font-size: 2rem; font-weight: 700; color: #2D5AF0; line-height: 1; }
+.stat-card .label { font-size: 0.75rem; color: #43474f; margin-top: 0.35rem; font-family: 'Work Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
 
 .section { margin-bottom: 2.5rem; }
 .section-header {
@@ -56,32 +53,32 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
-.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #e5e7eb; }
-.badge { background: #1f2937; color: #9ca3af; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
-.badge.highlight { background: #1e3a5f; color: #6687fc; }
+.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #001430; }
+.badge { background: #f0eded; color: #43474f; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
+.badge.highlight { background: #dde1ff; color: #2D5AF0; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-th { text-align: left; color: #6b7280; font-weight: 600; padding: 0.4rem 0.6rem; border-bottom: 1px solid #1f2937; white-space: nowrap; }
-td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #111827; color: #d1d5db; vertical-align: top; }
-tr:hover td { background: #0f172a; }
+th { text-align: left; color: #43474f; font-weight: 600; padding: 0.4rem 0.6rem; border-bottom: 1px solid #c4c6d0; white-space: nowrap; }
+td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #c4c6d0; color: #43474f; vertical-align: top; }
+tr:hover td { background: #f6f3f2; }
 .mono { font-family: monospace; font-size: 0.78rem; }
-.ts { color: #6b7280; white-space: nowrap; }
+.ts { color: #43474f; white-space: nowrap; }
 .pill { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
-.pill-green  { background: #052e16; color: #4ade80; }
-.pill-red    { background: #450a0a; color: #f87171; }
-.pill-yellow { background: #422006; color: #fbbf24; }
-.empty-note { color: #4b5563; font-size: 0.85rem; padding: 0.5rem 0; }
+.pill-green  { background: #dcfce7; color: #166534; }
+.pill-red    { background: #ffdad6; color: #ba1a1a; }
+.pill-yellow { background: #fff1d6; color: #8a5300; }
+.empty-note { color: #747780; font-size: 0.85rem; padding: 0.5rem 0; }
 .overflow-x { overflow-x: auto; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
 @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
-.ip-link { color: #6687fc; text-decoration: none; font-family: monospace; font-size: 0.78rem; }
+.ip-link { color: #2D5AF0; text-decoration: none; font-family: monospace; font-size: 0.78rem; }
 .ip-link:hover { text-decoration: underline; }
 
-.bar-bg { background: #1f2937; border-radius: 3px; height: 6px; overflow: hidden; margin-top: 3px; }
-.bar-fill { background: #6687fc; height: 100%; }
+.bar-bg { background: #f0eded; border-radius: 3px; height: 6px; overflow: hidden; margin-top: 3px; }
+.bar-fill { background: #2D5AF0; height: 100%; }
 
 /* History chart */
 .history-chart {
@@ -104,16 +101,16 @@ tr:hover td { background: #0f172a; }
 .history-bar-wrap:hover .history-tooltip { display: block; }
 .history-bar {
   width: 100%;
-  background: #6687fc;
+  background: #2D5AF0;
   border-radius: 2px 2px 0 0;
   min-height: 2px;
 }
-.history-bar-wrap:hover .history-bar { background: #93c5fd; }
+.history-bar-wrap:hover .history-bar { background: #0037b9; }
 .history-axis {
   display: flex;
   justify-content: space-between;
   font-size: 0.65rem;
-  color: #4b5563;
+  color: #747780;
   margin-top: 0.25rem;
 }
 .history-tooltip {
@@ -122,17 +119,17 @@ tr:hover td { background: #0f172a; }
   bottom: 110%;
   left: 50%;
   transform: translateX(-50%);
-  background: #1f2937;
-  border: 1px solid #374151;
+  background: #f0eded;
+  border: 1px solid #c4c6d0;
   border-radius: 0.35rem;
   padding: 0.3rem 0.5rem;
   font-size: 0.7rem;
   white-space: nowrap;
-  color: #f3f6e7;
+  color: #1b1c1c;
   z-index: 10;
   pointer-events: none;
 }
-.window-note { font-size: 0.78rem; color: #4b5563; margin-bottom: 1.5rem; }
+.window-note { font-size: 0.78rem; color: #747780; margin-bottom: 1.5rem; }
 {% endblock %}
 
 {% block extra_head %}
@@ -215,7 +212,7 @@ tr:hover td { background: #0f172a; }
 <div class="section">
   <div class="section-header">
     <h2>Daily Bytes Served</h2>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">from Nginx logs</span>
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">from Nginx logs</span>
   </div>
   <div class="history-chart">
     {% for row in bytes_history %}
@@ -223,7 +220,7 @@ tr:hover td { background: #0f172a; }
       <div class="history-tooltip">
         {{ row.day|date:"M j" }}<br>{{ row.bytes_fmt }}
       </div>
-      <div class="history-bar" style="height:{% widthratio row.bytes bytes_history_max 100 %}%;background:#0ea5e9;"></div>
+      <div class="history-bar" style="height:{% widthratio row.bytes bytes_history_max 100 %}%;background:#2D5AF0;"></div>
     </div>
     {% endfor %}
   </div>
@@ -249,7 +246,7 @@ tr:hover td { background: #0f172a; }
         {% for row in geo_by_country %}
         <tr>
           <td>
-            <a href="{% url 'stats:location_drill' %}?country={{ row.name|urlencode }}" style="color:#d1d5db;text-decoration:none;">
+            <a href="{% url 'stats:location_drill' %}?country={{ row.name|urlencode }}" style="color:#43474f;text-decoration:none;">
               {{ row.name }}
             </a>
           </td>
@@ -280,7 +277,7 @@ tr:hover td { background: #0f172a; }
         {% for row in geo_by_city %}
         <tr>
           <td>
-            <a href="{% url 'stats:location_drill' %}?city={{ row.city|urlencode }}&country_code={{ row.country_code|urlencode }}" style="color:#d1d5db;text-decoration:none;">
+            <a href="{% url 'stats:location_drill' %}?city={{ row.city|urlencode }}&country_code={{ row.country_code|urlencode }}" style="color:#43474f;text-decoration:none;">
               {{ row.name }}
             </a>
           </td>
@@ -318,7 +315,7 @@ tr:hover td { background: #0f172a; }
           <a class="ip-link" href="{% url 'stats:ip_drill' %}?ip={{ row.ip|urlencode }}&days={{ days }}">{{ row.ip }}</a>
         </td>
         <td>{{ row.location|default:"—" }}</td>
-        <td style="color:#6b7280;font-size:0.78rem;">{{ row.isp|default:"—" }}</td>
+        <td style="color:#43474f;font-size:0.78rem;">{{ row.isp|default:"—" }}</td>
         <td><span class="badge highlight">{{ row.count }}</span></td>
       </tr>
       {% endfor %}
@@ -349,7 +346,7 @@ tr:hover td { background: #0f172a; }
         <td>
           <a class="ip-link" href="{% url 'stats:ip_drill' %}?ip={{ v.ip|urlencode }}&days={{ days }}">{{ v.ip }}</a>
         </td>
-        <td style="font-size:0.78rem;color:#9ca3af;">{{ v.location|default:"—" }}</td>
+        <td style="font-size:0.78rem;color:#43474f;">{{ v.location|default:"—" }}</td>
         <td>{{ v.user__username|default:"—" }}</td>
         <td>
           {% if v.response_code >= 400 %}<span class="pill pill-red">{{ v.response_code }}</span>

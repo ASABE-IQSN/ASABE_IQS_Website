@@ -4,31 +4,31 @@
 {% block title %}Fan Vote – IQS Live{% endblock %}
 
 {% block extra_styles %}
-h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.5rem; }
-.sub { color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem; }
-.category-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+h1 { margin-bottom: 0.5rem; }
+.sub { color: #43474f; font-size: 0.9rem; margin-bottom: 1.5rem; }
+.category-card { background: #f6f3f2; border: 1px solid #c4c6d0; border-radius: 0.5rem;
   padding: 1.2rem; margin-bottom: 1.2rem; }
-.cat-name { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.3rem; }
-.cat-desc { font-size: 0.85rem; color: #9ca3af; margin-bottom: 1rem; }
+.cat-name { font-size: 1.05rem; font-weight: 700; color: #001430; margin-bottom: 0.3rem; }
+.cat-desc { font-size: 0.85rem; color: #43474f; margin-bottom: 1rem; }
 .nominee-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
-.nominee-btn { padding: 0.4rem 0.9rem; border-radius: 8px; border: 1px solid #1e293b;
-  background: #020617; color: #9ca3af; font-size: 0.85rem; cursor: pointer; transition: all .2s; }
-.nominee-btn:hover { border-color: rgba(96,165,250,.5); color: #60a5fa; }
-.nominee-btn.selected { background: rgba(96,165,250,.15); border-color: rgba(96,165,250,.5); color: #60a5fa; }
+.nominee-btn { padding: 0.4rem 0.9rem; border-radius: 8px; border: 1px solid #c4c6d0;
+  background: #ffffff; color: #43474f; font-size: 0.85rem; cursor: pointer; transition: all .2s; }
+.nominee-btn:hover { border-color: rgba(45,90,240,.5); color: #2D5AF0; }
+.nominee-btn.selected { background: rgba(45,90,240,.15); border-color: rgba(45,90,240,.5); color: #2D5AF0; }
 .voted-badge { display: inline-block; padding: 4px 10px; border-radius: 6px;
-  background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25);
-  color: #4ade80; font-size: 0.85rem; font-weight: 600; }
+  background: rgba(21,128,61,.1); border: 1px solid rgba(21,128,61,.25);
+  color: #166534; font-size: 0.85rem; font-weight: 600; }
 .btn-vote { padding: 0.45rem 1.1rem; border-radius: 8px; border: none;
-  background: rgba(96,165,250,.85); color: #fff; font-size: 0.9rem; font-weight: 600;
+  background: rgba(45,90,240,.85); color: #ffffff; font-size: 0.9rem; font-weight: 600;
   cursor: pointer; display: none; }
-.vote-msg { font-size: 0.82rem; color: #9ca3af; margin-top: 0.4rem; }
+.vote-msg { font-size: 0.82rem; color: #43474f; margin-top: 0.4rem; }
 {% endblock %}
 
 {% block content %}
 <h1>Fan Vote</h1>
 <p class="sub">Cast your vote for each category. One vote per category.</p>
 
-<a href="{% url 'engagement:fan_vote_results' %}" style="font-size:0.85rem;color:#9ca3af;display:block;margin-bottom:1.2rem;">View Results →</a>
+<a href="{% url 'engagement:fan_vote_results' %}" style="font-size:0.85rem;color:#43474f;display:block;margin-bottom:1.2rem;">View Results →</a>
 
 {% for item in categories_data %}
 {% with item.category as cat %}
@@ -50,7 +50,7 @@ h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.5rem;
           {{ et.team.team_name }} <span style="opacity:.6;font-size:0.8em">#{{ et.team.team_number }}</span>
         </button>
       {% empty %}
-        <p style="color:#6b7280;font-size:0.85rem;">No nominees yet.</p>
+        <p style="color:#43474f;font-size:0.85rem;">No nominees yet.</p>
       {% endfor %}
     </div>
     <button class="btn-vote" id="vote-btn-{{ cat.category_id }}"
@@ -62,7 +62,7 @@ h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.5rem;
 </div>
 {% endwith %}
 {% empty %}
-  <p style="color:#9ca3af;">No active vote categories at this time.</p>
+  <p style="color:#43474f;">No active vote categories at this time.</p>
 {% endfor %}
 
 <script>
@@ -108,13 +108,13 @@ function castVote(catId) {
       btn.style.display = 'none';
     } else {
       msg.textContent = data.error || 'Error casting vote.';
-      msg.style.color = '#f87171';
+      msg.style.color = '#ba1a1a';
       btn.disabled = false;
     }
   })
   .catch(() => {
     msg.textContent = 'Network error. Please try again.';
-    msg.style.color = '#f87171';
+    msg.style.color = '#ba1a1a';
     btn.disabled = false;
   });
 }

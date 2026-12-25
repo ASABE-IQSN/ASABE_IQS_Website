@@ -8,15 +8,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:     #0b1120;
-      --panel:  #111827;
-      --panel2: #0f172a;
-      --border: rgba(148,163,184,.15);
-      --text:   #e2e8f0;
-      --muted:  rgba(148,163,184,.8);
-      --accent: #60a5fa;
-      --good:   #34d399;
-      --danger: #f87171;
+      --bg:     #f6f3f2;
+      --panel:  #f6f3f2;
+      --panel2: #f6f3f2;
+      --border: rgba(0,40,85,.15);
+      --text:   #1b1c1c;
+      --muted:  #43474f;
+      --accent: #2D5AF0;
+      --good:   #166534;
+      --danger: #ba1a1a;
     }
 
     html, body { height: 100%; background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; overflow: hidden; }
@@ -47,11 +47,11 @@
 
     .toolbar-btn {
       padding: .35rem .9rem; border-radius: 7px; border: 1px solid var(--border);
-      background: rgba(255,255,255,.04); color: var(--text);
+      background: rgba(0,40,85,.04); color: var(--text);
       cursor: pointer; font-size: .85rem; font-weight: 600;
     }
-    .toolbar-btn:hover { background: rgba(255,255,255,.08); }
-    .toolbar-btn.primary { background: var(--accent); border-color: var(--accent); color: #0f172a; }
+    .toolbar-btn:hover { background: rgba(0,40,85,.08); }
+    .toolbar-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     .toolbar-btn.primary:hover { opacity: .9; }
     #saveStatus { font-size: .78rem; color: var(--muted); min-width: 60px; }
 
@@ -70,10 +70,10 @@
     .add-btn {
       display: block; width: 100%; text-align: left;
       padding: .4rem .6rem; margin-bottom: .3rem; border-radius: 7px;
-      border: 1px solid var(--border); background: rgba(255,255,255,.03);
+      border: 1px solid var(--border); background: rgba(0,40,85,.03);
       color: var(--text); cursor: pointer; font-size: .85rem;
     }
-    .add-btn:hover { background: rgba(96,165,250,.1); border-color: rgba(96,165,250,.3); }
+    .add-btn:hover { background: rgba(45,90,240,.1); border-color: rgba(45,90,240,.3); }
 
     .layer-list { flex: 1; overflow-y: auto; padding: .5rem; }
 
@@ -83,16 +83,16 @@
       border: 1px solid transparent; margin-bottom: .25rem;
       font-size: .82rem;
     }
-    .layer-item:hover { background: rgba(255,255,255,.04); }
-    .layer-item.selected { background: rgba(96,165,250,.12); border-color: rgba(96,165,250,.3); }
+    .layer-item:hover { background: rgba(0,40,85,.04); }
+    .layer-item.selected { background: rgba(45,90,240,.12); border-color: rgba(45,90,240,.3); }
 
     .layer-type-badge {
       font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
       padding: 1px 5px; border-radius: 4px;
     }
-    .badge-text { background: rgba(96,165,250,.2); color: #93c5fd; }
-    .badge-image { background: rgba(52,211,153,.2); color: #6ee7b7; }
-    .badge-rect { background: rgba(148,163,184,.15); color: #94a3b8; }
+    .badge-text { background: rgba(45,90,240,.2); color: #2D5AF0; }
+    .badge-image { background: rgba(21,128,61,.2); color: #166534; }
+    .badge-rect { background: rgba(0,40,85,.15); color: #43474f; }
 
     .layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -103,27 +103,27 @@
     .left-bottom { padding: .65rem .75rem; border-top: 1px solid var(--border); }
     .delete-btn {
       width: 100%; padding: .4rem; border-radius: 7px;
-      border: 1px solid rgba(248,113,113,.3); background: rgba(248,113,113,.08);
+      border: 1px solid rgba(186,26,26,.3); background: rgba(186,26,26,.08);
       color: var(--danger); cursor: pointer; font-size: .85rem; font-weight: 600;
     }
-    .delete-btn:hover { background: rgba(248,113,113,.18); }
+    .delete-btn:hover { background: rgba(186,26,26,.18); }
     .delete-btn:disabled { opacity: .3; cursor: default; }
 
     /* ── Canvas area ── */
     .canvas-area {
-      background: #050a14;
+      background: #ffffff;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; position: relative;
     }
 
     .canvas-outer {
       position: relative;
-      box-shadow: 0 0 0 1px rgba(148,163,184,.2), 0 20px 60px rgba(0,0,0,.6);
+      box-shadow: 0 0 0 1px rgba(0,40,85,0.07), 0 20px 60px rgba(0,40,85,0.21);
     }
 
     #editorCanvas {
       position: relative;
-      background: rgba(10,15,26,.85);
+      background: rgba(255,255,255,.85);
       overflow: hidden;
       cursor: default;
       user-select: none;
@@ -134,7 +134,7 @@
       content: 'Click + buttons on the left to add elements';
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
-      color: rgba(148,163,184,.3); font-size: 1rem; pointer-events: none;
+      color: rgba(0,40,85,.3); font-size: 1rem; pointer-events: none;
     }
 
     /* ── Scene elements on canvas ── */
@@ -152,13 +152,13 @@
     .scene-el .el-label {
       position: absolute; top: -20px; left: 0;
       font-size: 10px; color: var(--accent); white-space: nowrap;
-      pointer-events: none; background: rgba(10,15,26,.8); padding: 1px 4px; border-radius: 3px;
+      pointer-events: none; background: rgba(255,255,255,.8); padding: 1px 4px; border-radius: 3px;
     }
 
     /* ── Resize handles ── */
     .resize-handle {
       position: absolute; width: 10px; height: 10px;
-      background: #fff; border: 2px solid var(--accent);
+      background: #ffffff; border: 2px solid var(--accent);
       border-radius: 2px;
       z-index: 10;
     }
@@ -191,7 +191,7 @@
 
     .prop-input {
       width: 100%; padding: .3rem .4rem; border-radius: 6px;
-      border: 1px solid var(--border); background: rgba(255,255,255,.04);
+      border: 1px solid var(--border); background: rgba(0,40,85,.04);
       color: var(--text); font-size: .82rem; outline: none;
     }
     .prop-input:focus { border-color: var(--accent); }

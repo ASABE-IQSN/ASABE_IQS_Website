@@ -10,7 +10,7 @@
   <style>
     .wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
     .title { margin: 0 0 0.25rem 0; font-size: 1.6rem; font-weight: 650; }
-    .subtitle { margin: 0 0 1rem 0; color: #94a3b8; }
+    .subtitle { margin: 0 0 1rem 0; color: #43474f; }
 
     .controls {
       display: flex;
@@ -18,51 +18,51 @@
       gap: 1rem;
       align-items: end;
       padding: 1rem;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 0.5rem;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,40,85,0.18);
       margin-bottom: 0.75rem;
     }
 
     .control { display:flex; flex-direction:column; gap:0.35rem; min-width: 220px; }
-    .control label { font-size: 0.85rem; color: #cbd5e1; }
-    .control small { font-size: 0.75rem; color: #94a3b8; }
+    .control label { font-size: 0.85rem; color: #43474f; }
+    .control small { font-size: 0.75rem; color: #43474f; }
 
     select, input {
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(2, 6, 23, 0.65);
-      color: #e2e8f0;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(0,40,85,0.25);
+      background: rgba(255,255,255,0.65);
+      color: #1b1c1c;
       padding: 0.55rem 0.65rem;
       outline: none;
     }
-    select:focus, input:focus { border-color: rgba(56, 189, 248, 0.6); }
+    select:focus, input:focus { border-color: rgba(45,90,240,0.6); }
 
     .btn {
       border: 0;
-      border-radius: 10px;
+      border-radius: 0.5rem;
       padding: 0.6rem 1rem;
       cursor: pointer;
       font-weight: 600;
-      background: #2563eb;
+      background: #2D5AF0;
       color: white;
       transition: transform 0.03s ease, opacity 0.15s ease;
       height: 40px;
     }
     .btn:active { transform: translateY(1px); }
     .btn.secondary {
-      background: rgba(148, 163, 184, 0.15);
-      color: #e2e8f0;
-      border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(0,40,85,0.15);
+      color: #1b1c1c;
+      border: 1px solid rgba(0,40,85,0.25);
     }
 
     .row { display:flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
-    .status { font-size: 0.9rem; color: #94a3b8; margin: 0.25rem 0 0.75rem 0.25rem; min-height: 1.2rem; }
+    .status { font-size: 0.9rem; color: #43474f; margin: 0.25rem 0 0.75rem 0.25rem; min-height: 1.2rem; }
 
     .plot-card {
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 0.5rem;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(0,40,85,0.18);
       padding: 0.75rem;
     }
 
@@ -135,7 +135,7 @@
       yaxis: { title: "Value" },
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
-      font: { color: "#e2e8f0" }
+      font: { color: "#1b1c1c" }
     }, {
       responsive: true,
       displaylogo: false,
@@ -155,7 +155,7 @@
       margin: { t: 55, l: 60, r: 30, b: 55 },
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
-      font: { color: "#e2e8f0" }
+      font: { color: "#1b1c1c" }
     };
   }
 

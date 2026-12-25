@@ -9,7 +9,7 @@
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -22,9 +22,9 @@
   }
 
   .toolbar select {
-    background: #020617;
-    color: #f3f6e7;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    color: #1b1c1c;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.4rem 0.6rem;
     font-size: 0.88rem;
@@ -32,8 +32,8 @@
 
   .table-wrap {
     overflow-x: auto;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
   }
 
   table {
@@ -43,30 +43,30 @@
 
   th, td {
     padding: 0.45rem 0.6rem;
-    border-bottom: 1px solid #1f2937;
-    border-right: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
+    border-right: 1px solid #c4c6d0;
     font-size: 0.82rem;
     text-align: center;
   }
 
   th {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    background: #0b1120;
+    background: #f6f3f2;
   }
 
   td:first-child, th:first-child {
     text-align: center;
     font-weight: 600;
-    color: #9ca3af;
-    background: #0b1120;
+    color: #43474f;
+    background: #f6f3f2;
     position: sticky;
     left: 0;
     z-index: 1;
     min-width: 3.5rem;
-    border-right: 2px solid #1f2937;
+    border-right: 2px solid #c4c6d0;
   }
 
   th:first-child {
@@ -74,17 +74,17 @@
   }
 
   .th-team a {
-    color: #f3f6e7;
+    color: #1b1c1c;
     text-decoration: none;
   }
   .th-team a:hover {
     text-decoration: underline;
-    color: #6687fc;
+    color: #2D5AF0;
   }
 
   .th-stats {
     font-size: 0.68rem;
-    color: #6b7280;
+    color: #43474f;
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -113,11 +113,11 @@
   }
 
   .text-half {
-    border-right: 1px solid #1f2937;
+    border-right: 1px solid #c4c6d0;
   }
 
   .img-half {
-    border-right: 1px solid #1f2937;
+    border-right: 1px solid #c4c6d0;
   }
 
   .text-half, .img-half, .ai-third {
@@ -130,11 +130,11 @@
   }
 
   .no-page {
-    color: #374151;
+    color: #747780;
   }
 
   .empty-msg {
-    color: #9ca3af;
+    color: #43474f;
     margin-top: 1rem;
     font-size: 0.9rem;
   }
@@ -144,7 +144,7 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-top: 0.75rem;
   }
 
@@ -152,19 +152,19 @@
     height: 10px;
     width: 80px;
     border-radius: 3px;
-    border: 1px solid #1f2937;
+    border: 1px solid #c4c6d0;
   }
 
   .legend-bar.text-bar {
-    background: linear-gradient(to right, rgba(239,68,68,0.05), rgba(239,68,68,1));
+    background: linear-gradient(to right, rgba(186,26,26,0.05), rgba(186,26,26,1));
   }
 
   .legend-bar.img-bar {
-    background: linear-gradient(to right, rgba(102,135,252,0.05), rgba(102,135,252,1));
+    background: linear-gradient(to right, rgba(45,90,240,0.05), rgba(45,90,240,1));
   }
 
   .legend-bar.ai-bar {
-    background: linear-gradient(to right, rgba(245,158,11,0.05), rgba(245,158,11,1));
+    background: linear-gradient(to right, rgba(240,173,78,0.05), rgba(240,173,78,1));
   }
 {% endblock %}
 
@@ -174,10 +174,10 @@
   </div>
 
   <h1 style="margin:0 0 0.2rem;">Event Analysis</h1>
-  <p style="color:#9ca3af;margin:0 0 1rem;font-size:0.9rem;">{{ event.event_name }}</p>
+  <p style="color:#43474f;margin:0 0 1rem;font-size:0.9rem;">{{ event.event_name }}</p>
 
   <form class="toolbar" method="get">
-    <label style="color:#9ca3af;font-size:0.85rem;">Report type</label>
+    <label style="color:#43474f;font-size:0.85rem;">Report type</label>
     <select name="report_type" onchange="this.form.submit()">
       {% for rt, label in report_type_choices %}
         <option value="{{ rt }}" {% if rt == report_type %}selected{% endif %}>{{ label }}</option>
@@ -251,7 +251,7 @@
       <span>Image similarity</span>
       <div class="legend-bar ai-bar" style="margin-left:0.75rem;"></div>
       <span>AI detection %</span>
-      <span style="margin-left:0.5rem;color:#4b5563;">(low → high)</span>
+      <span style="margin-left:0.5rem;color:#747780;">(low → high)</span>
     </div>
   {% endif %}
 {% endblock %}
@@ -263,7 +263,7 @@
     if (v > 0) {
       const alpha = Math.min((v / 80) * 0.9 + 0.05, 1.0);
       el.style.background = `rgba(239,68,68,${alpha.toFixed(2)})`;
-      if (v >= 50) el.style.color = '#fff';
+      if (v >= 50) el.style.color = '#1b1c1c';
     }
   });
 
@@ -272,7 +272,7 @@
     if (v > 0) {
       const alpha = Math.min((v / 80) * 0.9 + 0.05, 1.0);
       el.style.background = `rgba(102,135,252,${alpha.toFixed(2)})`;
-      if (v >= 50) el.style.color = '#020617';
+      if (v >= 50) el.style.color = '#e5e2e1';
     }
   });
 
@@ -281,7 +281,7 @@
     if (v > 0) {
       const alpha = Math.min((v / 80) * 0.9 + 0.05, 1.0);
       el.style.background = `rgba(245,158,11,${alpha.toFixed(2)})`;
-      if (v >= 50) el.style.color = '#020617';
+      if (v >= 50) el.style.color = '#e5e2e1';
     }
   });
 </script>

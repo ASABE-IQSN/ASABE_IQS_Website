@@ -11,7 +11,7 @@
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -23,15 +23,15 @@
     flex-wrap: wrap;
   }
 
-  .page-header h1 { margin: 0; font-size: 1.1rem; }
+  .page-header h1 { margin: 0; }
 
   .badge {
-    background: rgba(102,135,252,0.15);
-    border: 1px solid rgba(102,135,252,0.4);
+    background: rgba(45,90,240,0.15);
+    border: 1px solid rgba(45,90,240,0.4);
     border-radius: 999px;
     padding: 0.2rem 0.65rem;
     font-size: 0.8rem;
-    color: #6687fc;
+    color: #2D5AF0;
   }
 
   /* ── PDF Viewer ─────────────────────────────────────────── */
@@ -42,8 +42,8 @@
 
   .pdf-page-wrap {
     position: relative;
-    background: #1e293b;
-    border: 1px solid #1f2937;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     overflow: hidden;
     line-height: 0;
@@ -56,8 +56,8 @@
   }
 
   @keyframes page-flash {
-    0%   { box-shadow: 0 0 0 3px rgba(102,135,252,0.85); }
-    100% { box-shadow: 0 0 0 3px rgba(102,135,252,0); }
+    0%   { box-shadow: 0 0 0 3px rgba(0,40,85,0.3); }
+    100% { box-shadow: 0 0 0 3px rgba(0,40,85,0.); }
   }
 
   .pdf-page-wrap canvas {
@@ -70,8 +70,8 @@
     top: 0.35rem;
     left: 0.5rem;
     font-size: 0.68rem;
-    color: rgba(255,255,255,0.45);
-    background: rgba(0,0,0,0.35);
+    color: #43474f;
+    background: rgba(0,40,85,0.07);
     padding: 0.1rem 0.45rem;
     border-radius: 3px;
     pointer-events: none;
@@ -79,7 +79,7 @@
   }
 
   #pdf-loading {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.85rem;
     margin-bottom: 1rem;
   }
@@ -92,23 +92,23 @@
     cursor: pointer;
     border-radius: 2px;
     box-sizing: border-box;
-    background: rgba(102,135,252,0.1);
-    border: 1.5px solid rgba(102,135,252,0.3);
+    background: rgba(45,90,240,0.1);
+    border: 1.5px solid rgba(45,90,240,0.3);
     transition: background 0.1s, border-color 0.1s;
   }
 
   .chunk-overlay:hover,
   .chunk-overlay.active {
-    background: rgba(102,135,252,0.32);
-    border-color: rgba(102,135,252,0.85);
+    background: rgba(45,90,240,0.32);
+    border-color: rgba(45,90,240,0.85);
   }
 
   /* ── Cards ──────────────────────────────────────────────── */
 
   .card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
     margin-bottom: 1.5rem;
   }
@@ -124,9 +124,9 @@
   .count-chip {
     font-size: 0.72rem;
     font-weight: normal;
-    color: #9ca3af;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid #1f2937;
+    color: #43474f;
+    background: rgba(0,40,85,0.06);
+    border: 1px solid #c4c6d0;
     border-radius: 999px;
     padding: 0.1rem 0.5rem;
   }
@@ -144,7 +144,7 @@
 
   .chunk-item {
     padding: 0.55rem 0.75rem;
-    border: 1px solid #1f2937;
+    border: 1px solid #c4c6d0;
     border-radius: 0.4rem;
     font-size: 0.82rem;
     line-height: 1.45;
@@ -156,27 +156,27 @@
   }
 
   .chunk-item.clickable:hover {
-    background: rgba(102,135,252,0.08);
-    border-color: rgba(102,135,252,0.3);
+    background: rgba(45,90,240,0.08);
+    border-color: rgba(45,90,240,0.3);
   }
 
   .chunk-item.active {
-    background: rgba(102,135,252,0.18);
-    border-color: rgba(102,135,252,0.65);
-    color: #f3f6e7;
+    background: rgba(45,90,240,0.18);
+    border-color: rgba(45,90,240,0.65);
+    color: #1b1c1c;
   }
 
   .chunk-meta {
     font-size: 0.7rem;
-    color: #9ca3af;
-    text-transform: uppercase;
+    color: #43474f;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.25rem;
   }
 
   .chunk-text {
     margin: 0;
-    color: #d1d5db;
+    color: #43474f;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -191,39 +191,39 @@
 
   .image-card {
     cursor: pointer;
-    border: 2px solid #1f2937;
+    border: 2px solid #c4c6d0;
     border-radius: 0.5rem;
     overflow: hidden;
-    background: #0b1120;
+    background: #f6f3f2;
     transition: border-color 0.15s;
   }
 
   .image-card:hover {
-    border-color: rgba(102,135,252,0.4);
+    border-color: rgba(45,90,240,0.4);
   }
 
   .image-card.selected {
-    border-color: #6687fc;
+    border-color: #2D5AF0;
   }
 
   .image-card img {
     width: 100%;
     height: 130px;
     object-fit: contain;
-    background: #1e293b;
+    background: #f0eded;
     display: block;
   }
 
   .image-card-footer {
     padding: 0.35rem 0.5rem;
     font-size: 0.7rem;
-    color: #9ca3af;
+    color: #43474f;
     display: flex;
     justify-content: space-between;
   }
 
   .empty-note {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.85rem;
     font-style: italic;
   }

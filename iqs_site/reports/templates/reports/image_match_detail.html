@@ -13,7 +13,7 @@
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -28,9 +28,9 @@
   }
 
   .img-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
   }
 
@@ -41,13 +41,13 @@
 
   .img-card .meta {
     font-size: 0.82rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 0.75rem;
   }
 
   .img-wrap {
-    background: #020617;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     display: flex;
     align-items: center;
@@ -65,22 +65,22 @@
 
   .section-divider {
     border: none;
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid #c4c6d0;
     margin: 1rem 0 0.75rem;
   }
 
   .page-label {
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.07em;
-    color: #6b7280;
+    color: #43474f;
     margin: 0 0 0.5rem;
   }
 
   .pdf-wrap {
     position: relative;
-    background: #1e293b;
-    border: 1px solid #1f2937;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     overflow: hidden;
     line-height: 0;
@@ -98,7 +98,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     pointer-events: none;
     min-height: 200px;
   }
@@ -106,14 +106,14 @@
   .verdict {
     text-align: center;
     padding: 0.8rem;
-    border-radius: 0.7rem;
+    border-radius: 0.5rem;
     margin-bottom: 1.25rem;
     font-size: 0.95rem;
   }
 
-  .verdict.identical  { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.4);  color: #ef4444; }
-  .verdict.very-close { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.35); color: #f97316; }
-  .verdict.similar    { background: rgba(234,179,8,0.10);  border: 1px solid rgba(234,179,8,0.3);  color: #eab308; }
+  .verdict.identical  { background: rgba(186,26,26,0.15);  border: 1px solid rgba(186,26,26,0.4);  color: #ba1a1a; }
+  .verdict.very-close { background: rgba(240,173,78,0.12); border: 1px solid rgba(240,173,78,0.35); color: #8a5300; }
+  .verdict.similar    { background: rgba(240,173,78,0.10);  border: 1px solid rgba(240,173,78,0.3);  color: #8a5300; }
 
   .dist-badge {
     display: inline-block;
@@ -125,9 +125,9 @@
   .btn-report {
     display: inline-block;
     background: transparent;
-    border: 1px solid #334155;
-    color: #9ca3af;
-    border-radius: 999px;
+    border: 1px solid #c4c6d0;
+    color: #43474f;
+    border-radius: 0.25rem;
     padding: 0.2rem 0.6rem;
     font-weight: 500;
     text-decoration: none;
@@ -137,8 +137,8 @@
   }
 
   .btn-report:hover {
-    border-color: #6687fc;
-    color: #6687fc;
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
 {% endblock %}
 
@@ -148,10 +148,10 @@
   </div>
 
   <h1 style="margin:0 0 0.2rem;">Image Comparison</h1>
-  <p style="color:#9ca3af;margin:0 0 1rem;font-size:0.9rem;">
-    <strong style="color:#f3f6e7;">{{ team_a }}</strong>
+  <p style="color:#43474f;margin:0 0 1rem;font-size:0.9rem;">
+    <strong style="color:#1b1c1c;">{{ team_a }}</strong>
     vs
-    <strong style="color:#f3f6e7;">{{ team_b }}</strong>
+    <strong style="color:#1b1c1c;">{{ team_b }}</strong>
   </p>
 
   <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
@@ -222,8 +222,8 @@
   </div>
 
   {% if last_page_a or last_page_b %}
-    <h2 style="margin:1.75rem 0 0.25rem;font-size:1rem;color:#9ca3af;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;">Citations (last page)</h2>
-    <p style="font-size:0.8rem;color:#4b5563;margin:0 0 0.75rem;">The final page of each report — check whether the matched content is cited.</p>
+    <h2 style="margin:1.75rem 0 0.25rem;font-size:1rem;color:#43474f;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;">Citations (last page)</h2>
+    <p style="font-size:0.8rem;color:#747780;margin:0 0 0.75rem;">The final page of each report — check whether the matched content is cited.</p>
     <div class="compare-grid">
       {% if last_page_a %}
         <div class="img-card">

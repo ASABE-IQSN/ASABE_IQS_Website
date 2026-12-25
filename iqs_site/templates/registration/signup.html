@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="auth-card">
   <h1>Create an Account</h1>
 
   <form method="post">
@@ -46,9 +47,10 @@
       <p>{{ form.years_participated.label_tag }} {{ form.years_participated }}
          {% for error in form.years_participated.errors %}<br><span class="error">{{ error }}</span>{% endfor %}</p>
     </div>
-    Note: Depending on your role on a team,you may require approval by a team admin to become a member of the team.
-    <p/><button type="submit">Sign up</button>
+    <p>Note: Depending on your role on a team, you may require approval by a team admin to become a member of the team.</p>
+    <button type="submit">Sign up</button>
   </form>
+</div>
 
   <script>
     (function() {

@@ -13,19 +13,16 @@
   margin-bottom: 1.5rem;
 }
 .page-header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
   margin: 0 0 0.25rem;
-  color: #f3f6e7;
 }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 #schedule-map {
   width: 100%;
   height: 340px;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   margin-bottom: 1.5rem;
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
 }
 
 .filter-row {
@@ -35,11 +32,11 @@
   margin-bottom: 1rem;
   align-items: center;
 }
-.filter-row label { font-size: 0.85rem; color: #9ca3af; }
+.filter-row label { font-size: 0.85rem; color: #43474f; }
 .filter-row select {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   border-radius: 0.5rem;
   padding: 0.35rem 0.65rem;
   font-size: 0.85rem;
@@ -53,28 +50,28 @@
 .schedule-table th {
   text-align: left;
   padding: 0.5rem 0.75rem;
-  color: #9ca3af;
+  color: #43474f;
   font-weight: 600;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   font-size: 0.8rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .schedule-table td {
   padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid #111827;
-  color: #d1d5db;
+  border-bottom: 1px solid #c4c6d0;
+  color: #43474f;
   vertical-align: top;
 }
-.schedule-table tr:hover td { background: #0d1220; }
+.schedule-table tr:hover td { background: #f6f3f2; }
 .type-badge {
   display: inline-block;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: #1f2937;
-  color: #9ca3af;
+  background: #f0eded;
+  color: #43474f;
 }
 {% endblock %}
 
@@ -113,10 +110,10 @@
     <tr data-type="{{ item.type.name }}" data-team="{{ item.team.team_name }}">
       <td style="white-space:nowrap;">{{ item.datetime|date:"D M j" }}<br><strong>{{ item.datetime|time:"g:i A" }}</strong></td>
       <td>{{ item.name }}</td>
-      <td><a href="{% url 'events:team_detail' item.team.pk %}" style="color:#6687fc;">{{ item.team.team_name }}</a></td>
+      <td><a href="{% url 'events:team_detail' item.team.pk %}" style="color:#2D5AF0;">{{ item.team.team_name }}</a></td>
       <td><span class="type-badge">{{ item.type.name }}</span></td>
       <td>
-        {% if item.location %}{{ item.location.name }}{% else %}<span style="color:#6b7280;">TBD</span>{% endif %}
+        {% if item.location %}{{ item.location.name }}{% else %}<span style="color:#43474f;">TBD</span>{% endif %}
       </td>
     </tr>
     {% endfor %}
@@ -133,18 +130,18 @@ const LOCATIONS = {{ locations_json|safe }};
 
 // ── Map ───────────────────────────────────────────────────────────────────────
 const ICON_COLORS = {
-  pull_track:      "#ef4444",
-  durability:      "#f97316",
-  maneuverability: "#eab308",
-  registration:    "#22c55e",
-  camping:         "#3b82f6",
-  other:           "#8b5cf6",
+  pull_track:      "#ba1a1a",
+  durability:      "#8a5300",
+  maneuverability: "#8a5300",
+  registration:    "#166534",
+  camping:         "#2D5AF0",
+  other:           "#6d28d9",
 };
 
 function makeMarkerIcon(color) {
   return L.divIcon({
     className: "",
-    html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);"></div>`,
+    html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid #747780;box-shadow:0 1px 3px rgba(0,40,85,0.12);"></div>`,
     iconSize: [14, 14],
     iconAnchor: [7, 7],
     popupAnchor: [0, -10],
@@ -164,7 +161,7 @@ if (LOCATIONS.length > 0) {
   LOCATIONS.forEach(loc => {
     const color = ICON_COLORS[loc.icon_category] || ICON_COLORS.other;
     const marker = L.marker([loc.lat, loc.lng], { icon: makeMarkerIcon(color) }).addTo(map);
-    const desc = loc.description ? `<br><small style="color:#9ca3af;">${loc.description}</small>` : "";
+    const desc = loc.description ? `<br><small style="color:#43474f;">${loc.description}</small>` : "";
     marker.bindPopup(`<strong>${loc.name}</strong><br><em>${loc.icon_label}</em>${desc}`);
     bounds.push([loc.lat, loc.lng]);
   });

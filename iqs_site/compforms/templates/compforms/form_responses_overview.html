@@ -4,24 +4,24 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header h1 { margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 .stats-bar {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.7rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 0.75rem 1.25rem;
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: #9ca3af;
+  color: #43474f;
 }
-.stats-bar strong { color: #e2e8f0; }
+.stats-bar strong { color: #1b1c1c; }
 
 .table-wrap {
   overflow-x: auto;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
 }
 
 table.response-table {
@@ -33,7 +33,7 @@ table.response-table {
 
 table.response-table th,
 table.response-table td {
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
@@ -41,8 +41,8 @@ table.response-table td {
 }
 
 table.response-table th {
-  background: #0b1120;
-  color: #9ca3af;
+  background: #f6f3f2;
+  color: #43474f;
   font-weight: 600;
   font-size: 0.78rem;
   white-space: nowrap;
@@ -55,7 +55,7 @@ table.response-table th:first-child,
 table.response-table td:first-child {
   position: sticky;
   left: 0;
-  background: #0b1120;
+  background: #f6f3f2;
   z-index: 2;
   min-width: 160px;
 }
@@ -68,12 +68,12 @@ table.response-table td:last-child {
   white-space: nowrap;
 }
 
-table.response-table tr:nth-child(even) td { background: #080e1a; }
-table.response-table tr:nth-child(even) td:first-child { background: #080e1a; }
+table.response-table tr:nth-child(even) td { background: #ffffff; }
+table.response-table tr:nth-child(even) td:first-child { background: #ffffff; }
 
-table.response-table td { color: #cbd5e1; }
+table.response-table td { color: #43474f; }
 
-.empty-cell { color: #374151; font-style: italic; }
+.empty-cell { color: #747780; font-style: italic; }
 
 .answer-cell {
   overflow: hidden;
@@ -85,18 +85,18 @@ table.response-table td { color: #cbd5e1; }
 }
 .review-link {
   font-size: 0.78rem;
-  color: #6687fc;
+  color: #2D5AF0;
   text-decoration: none;
   padding: 0.2rem 0.5rem;
-  border: 1px solid #2d3a5f;
+  border: 1px solid #b8c4ff;
   border-radius: 0.4rem;
   white-space: nowrap;
 }
-.review-link:hover { background: #0f1a38; }
+.review-link:hover { background: #dde1ff; }
 .flag-dot {
   display: inline-block;
   width: 7px; height: 7px;
-  background: #ef4444;
+  background: #ba1a1a;
   border-radius: 50%;
   margin-right: 0.3rem;
   vertical-align: middle;
@@ -106,25 +106,25 @@ table.response-table td { color: #cbd5e1; }
 .group-responses-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
 
 .team-group-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
 }
-.team-group-card .team-name { font-weight: 700; color: #e2e8f0; margin-bottom: 0.5rem; }
+.team-group-card .team-name { font-weight: 700; color: #001430; margin-bottom: 0.5rem; }
 .team-group-card .group-name {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #93c5fd;
+  color: #2D5AF0;
   margin: 0.75rem 0 0.35rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .qa-pair { margin-bottom: 0.5rem; font-size: 0.85rem; }
-.qa-pair .qa-q { color: #9ca3af; margin-bottom: 0.1rem; }
-.qa-pair .qa-a { color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
-.qa-pair .qa-a.empty { color: #374151; font-style: italic; }
+.qa-pair .qa-q { color: #43474f; margin-bottom: 0.1rem; }
+.qa-pair .qa-a { color: #1b1c1c; white-space: pre-wrap; word-break: break-word; }
+.qa-pair .qa-a.empty { color: #747780; font-style: italic; }
 {% endblock %}
 
 {% block content %}
@@ -135,7 +135,7 @@ table.response-table td { color: #cbd5e1; }
 
 <div class="stats-bar">
   <strong>{{ submitted_count }}</strong> of <strong>{{ total_teams }}</strong> teams submitted
-  {% if not event_form.is_open %} &mdash; <span style="color:#fde68a;">Form is closed</span>{% endif %}
+  {% if not event_form.is_open %} &mdash; <span style="color:#8a5300;">Form is closed</span>{% endif %}
 </div>
 
 {% if response_matrix %}
@@ -156,7 +156,7 @@ table.response-table td { color: #cbd5e1; }
             <td>
               {% if row.has_flagged %}<span class="flag-dot" title="Has flagged responses"></span>{% endif %}
               <strong>{{ row.team.team_name }}</strong><br>
-              <span style="color:#6b7280;font-size:0.78rem;">{{ row.team.team_number }}</span>
+              <span style="color:#43474f;font-size:0.78rem;">{{ row.team.team_number }}</span>
             </td>
             {% for answer in row.answers %}
               <td>
@@ -178,7 +178,7 @@ table.response-table td { color: #cbd5e1; }
     </table>
   </div>
 {% else %}
-  <p style="color:#6b7280;">No responses submitted yet.</p>
+  <p style="color:#43474f;">No responses submitted yet.</p>
 {% endif %}
 
 {% if groups and response_matrix %}
@@ -186,7 +186,7 @@ table.response-table td { color: #cbd5e1; }
     <h2>Group Question Responses</h2>
     {% for row in response_matrix %}
       <div class="team-group-card">
-        <div class="team-name">{{ row.team.team_name }} <span style="color:#6b7280;font-size:0.8rem;">#{{ row.team.team_number }}</span></div>
+        <div class="team-name">{{ row.team.team_name }} <span style="color:#43474f;font-size:0.8rem;">#{{ row.team.team_number }}</span></div>
         {% for group_row in row.group_rows %}
           {% if group_row.qa_pairs %}
             <div class="group-name">{{ group_row.group.name }}</div>

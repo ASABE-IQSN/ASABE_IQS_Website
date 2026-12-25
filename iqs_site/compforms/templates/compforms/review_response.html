@@ -3,30 +3,30 @@
 {% block title %}Review — {{ team.team_name }} — {{ event_form.form.name }} – IQS Connect{% endblock %}
 
 {% block extra_styles %}
-.breadcrumb { font-size: 0.85rem; color: #6b7280; margin-bottom: 1.25rem; }
-.breadcrumb a { color: #6687fc; text-decoration: none; }
+.breadcrumb { font-size: 0.85rem; color: #43474f; margin-bottom: 1.25rem; }
+.breadcrumb a { color: #2D5AF0; text-decoration: none; }
 .breadcrumb a:hover { text-decoration: underline; }
 
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.2rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.88rem; }
+.page-header h1 { margin: 0 0 0.2rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.88rem; }
 
-.notice { border-radius: 0.6rem; padding: 0.65rem 1rem; margin-bottom: 1.25rem; font-size: 0.88rem; }
-.notice.success { background: #0a1a0f; border: 1px solid #15402a; color: #6ee7b7; }
-.notice.error   { background: #1a0a0a; border: 1px solid #4b1515; color: #fca5a5; }
+.notice { border-radius: 0.5rem; padding: 0.65rem 1rem; margin-bottom: 1.25rem; font-size: 0.88rem; }
+.notice.success { background: #ffffff; border: 1px solid #9bd3ae; color: #166534; }
+.notice.error   { background: #ffffff; border: 1px solid #e7a49f; color: #ba1a1a; }
 
 /* Flat question card */
 .q-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   margin-bottom: 1rem;
   overflow: hidden;
 }
 
 .q-card-header {
   padding: 0.7rem 1.1rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -36,14 +36,14 @@
   flex: 1;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: #1b1c1c;
 }
 
 .q-source-badge {
   font-size: 0.7rem;
-  color: #6b7280;
-  background: #111827;
-  border: 1px solid #1f2937;
+  color: #43474f;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.35rem;
   padding: 0.1rem 0.5rem;
   white-space: nowrap;
@@ -54,45 +54,45 @@
 .q-answer {
   padding: 0.65rem 1.1rem;
   font-size: 0.88rem;
-  color: #9ca3af;
+  color: #43474f;
   white-space: pre-wrap;
   word-break: break-word;
   min-height: 2rem;
 }
-.q-answer.empty { color: #374151; font-style: italic; }
+.q-answer.empty { color: #747780; font-style: italic; }
 
 /* Flag state */
-.q-card.flagged { border-color: #7f1d1d; }
-.q-card.flagged .q-card-header { background: #1a0808; border-bottom-color: #7f1d1d; }
+.q-card.flagged { border-color: #e7a49f; }
+.q-card.flagged .q-card-header { background: #ffffff; border-bottom-color: #e7a49f; }
 
 .flagged-strip {
-  background: #1a0a0a;
-  border-top: 1px solid #7f1d1d;
+  background: #ffffff;
+  border-top: 1px solid #e7a49f;
   padding: 0.5rem 1.1rem;
   font-size: 0.8rem;
-  color: #fca5a5;
+  color: #ba1a1a;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
-.flag-reason-text { color: #9ca3af; }
+.flag-reason-text { color: #43474f; }
 .unflag-btn {
   margin-left: auto;
   background: transparent;
-  border: 1px solid #7f1d1d;
+  border: 1px solid #e7a49f;
   border-radius: 0.4rem;
-  color: #f87171;
+  color: #ba1a1a;
   font-size: 0.78rem;
   padding: 0.2rem 0.6rem;
   cursor: pointer;
   font-family: inherit;
 }
-.unflag-btn:hover { background: #2d0808; }
+.unflag-btn:hover { background: #ffdad6; }
 
 /* Flag action area */
 .flag-action {
-  border-top: 1px solid #1f2937;
+  border-top: 1px solid #c4c6d0;
   padding: 0.6rem 1.1rem;
   display: flex;
   align-items: center;
@@ -102,7 +102,7 @@
 .flag-action details { flex: 1; }
 .flag-action summary {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: #43474f;
   cursor: pointer;
   user-select: none;
   list-style: none;
@@ -121,18 +121,18 @@ details[open] summary::before { content: '▲ Cancel'; }
 .flag-form input[type="text"] {
   flex: 1;
   min-width: 180px;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.4rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.35rem 0.65rem;
   font-size: 0.82rem;
   font-family: inherit;
 }
-.flag-form input[type="text"]:focus { outline: none; border-color: #ef4444; }
+.flag-form input[type="text"]:focus { outline: none; border-color: #ba1a1a; }
 .flag-submit-btn {
-  background: #7f1d1d;
-  color: #fca5a5;
+  background: #ba1a1a;
+  color: #ffffff;
   border: none;
   border-radius: 0.4rem;
   padding: 0.35rem 0.85rem;
@@ -142,14 +142,14 @@ details[open] summary::before { content: '▲ Cancel'; }
   font-family: inherit;
   white-space: nowrap;
 }
-.flag-submit-btn:hover { background: #991b1b; }
+.flag-submit-btn:hover { background: #ba1a1a; }
 
 /* Group header within review */
 .group-header {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #93c5fd;
-  text-transform: uppercase;
+  color: #2D5AF0;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 1.5rem 0 0.5rem;
 }
@@ -158,13 +158,13 @@ details[open] summary::before { content: '▲ Cancel'; }
 .swap-history { margin-top: 2rem; }
 .swap-history h2 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
 .swap-row {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.6rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 0.6rem 1rem;
   margin-bottom: 0.5rem;
   font-size: 0.82rem;
-  color: #9ca3af;
+  color: #43474f;
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
@@ -175,12 +175,12 @@ details[open] summary::before { content: '▲ Cancel'; }
   font-weight: 600;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: #0f2a48;
-  color: #60a5fa;
-  border: 1px solid #1e4060;
+  background: #dde1ff;
+  color: #2D5AF0;
+  border: 1px solid #b8c4ff;
   flex-shrink: 0;
 }
-.swap-row .swap-badge.flag-driven { background: #1a0a0a; color: #f87171; border-color: #7f1d1d; }
+.swap-row .swap-badge.flag-driven { background: #ffffff; color: #ba1a1a; border-color: #e7a49f; }
 {% endblock %}
 
 {% block content %}
@@ -192,7 +192,7 @@ details[open] summary::before { content: '▲ Cancel'; }
 </div>
 
 <div class="page-header">
-  <h1>{{ team.team_name }} <span style="color:#6b7280;font-weight:400;font-size:1rem;">#{{ team.team_number }}</span></h1>
+  <h1>{{ team.team_name }} <span style="color:#43474f;font-weight:400;font-size:1rem;">#{{ team.team_number }}</span></h1>
   <div class="subtitle">{{ event_form.form.name }} &mdash; {{ event_form.event }} &mdash; Staff review</div>
 </div>
 
@@ -293,10 +293,10 @@ details[open] summary::before { content: '▲ Cancel'; }
           {% if swap.is_flag_driven %}Flag-driven{% else %}Team swap{% endif %}
         </span>
         <span>
-          <strong style="color:#e2e8f0;">{{ swap.group.name }}</strong>
+          <strong style="color:#1b1c1c;">{{ swap.group.name }}</strong>
           &mdash; replaced "{{ swap.old_question }}" with "{{ swap.new_question }}"
         </span>
-        <span style="margin-left:auto;color:#4b5563;font-size:0.78rem;">{{ swap.swapped_at|date:"M d, Y g:i A" }}</span>
+        <span style="margin-left:auto;color:#747780;font-size:0.78rem;">{{ swap.swapped_at|date:"M d, Y g:i A" }}</span>
       </div>
     {% endfor %}
   </div>

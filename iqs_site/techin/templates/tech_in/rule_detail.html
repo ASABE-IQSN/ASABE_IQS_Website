@@ -1,4 +1,4 @@
-{% extends "layout.html" %}
+{% extends "base.html" %}
 
 {% block title %}
 {{ event.event_name }} – Rule {{ rule.rule_id }}
@@ -63,14 +63,14 @@
     max-width: 900px;
   }
   th, td {
-    border-bottom: 1px solid #374151;
+    border-bottom: 1px solid #c4c6d0;
     padding: 0.4rem 0.6rem;
     text-align: left;
   }
 
   .status-not-started td { opacity: 0.7; }
-  .status-failed td { color: #f87171; }
-  .status-corrected td { color: #eab308; }
-  .status-pass td { color: #4ade80; }
+  .status-failed td { color: #ba1a1a; }
+  .status-corrected td { color: #8a5300; }
+  .status-pass td { color: #166534; }
 </style>
 {% endblock %}

@@ -18,7 +18,7 @@
 
 <div class="category-list">
   {% for row in category_rows %}
-    <div class="category-card" id="cat-{{ row.category.rule_category_id }}">>
+    <div class="category-card" id="cat-{{ row.category.rule_category_id }}">
       <div class="category-header">
         <div>
           <h2>{{ row.category.rule_category_name }}</h2>
@@ -73,10 +73,10 @@
   }
 
   .category-card {
-    border: 1px solid #4b5563;
-    border-radius: 0.75rem;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.25rem;
-    background: #020617;
+    background: #ffffff;
   }
 
   .category-header {
@@ -104,7 +104,7 @@
 
   .subcategory-table th,
   .subcategory-table td {
-    border-bottom: 1px solid #374151;
+    border-bottom: 1px solid #c4c6d0;
     padding: 0.35rem 0.5rem;
   }
 

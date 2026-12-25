@@ -5,12 +5,12 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header h1 { margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 .event-list { list-style: none; padding: 0; margin: 0; }
 .event-list li {
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding: 0.75rem 0;
   display: flex;
   align-items: center;
@@ -18,19 +18,19 @@
   gap: 1rem;
 }
 .event-list li:last-child { border-bottom: none; }
-.event-list .event-name { font-weight: 500; color: #f3f6e7; }
-.event-list .event-date { font-size: 0.85rem; color: #9ca3af; }
+.event-list .event-name { font-weight: 500; color: #001430; }
+.event-list .event-date { font-size: 0.85rem; color: #43474f; }
 .btn {
   padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid #1f2937;
-  background: #111827;
-  color: #f3f6e7;
+  border-radius: 0.25rem;
+  border: 1px solid #c4c6d0;
+  background: #f6f3f2;
+  color: #1b1c1c;
   font-size: 0.85rem;
   text-decoration: none;
   white-space: nowrap;
 }
-.btn:hover { background: #1f2937; text-decoration: none; }
+.btn:hover { background: #f0eded; text-decoration: none; }
 {% endblock %}
 
 {% block content %}

@@ -12,13 +12,10 @@
   align-items: flex-start;
 }
 .page-header-text h1 {
-  font-size: 1.6rem;
-  font-weight: 700;
   margin: 0 0 0.25rem;
-  color: #f3f6e7;
 }
 .page-header-text .subtitle {
-  color: #9ca3af;
+  color: #43474f;
   font-size: 0.9rem;
   max-width: 560px;
   line-height: 1.5;
@@ -27,14 +24,14 @@
   width: 90px;
   height: 90px;
   object-fit: contain;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   flex-shrink: 0;
 }
 .header-trophy-placeholder {
   width: 90px;
   height: 90px;
-  border-radius: 0.75rem;
-  background: #1f2937;
+  border-radius: 0.5rem;
+  background: #f0eded;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,18 +49,18 @@
   text-align: left;
   padding: 0.6rem 0.75rem;
   font-size: 0.8rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #9ca3af;
-  border-bottom: 1px solid #1f2937;
+  color: #43474f;
+  border-bottom: 1px solid #c4c6d0;
 }
 .history-table td {
   padding: 0.75rem;
-  border-bottom: 1px solid #111827;
+  border-bottom: 1px solid #c4c6d0;
   vertical-align: middle;
 }
 .history-table tbody tr:hover {
-  background: #0d1626;
+  background: #f6f3f2;
 }
 .placement-badge {
   font-size: 0.75rem;
@@ -72,9 +69,9 @@
   border-radius: 999px;
   letter-spacing: 0.03em;
 }
-.placement-1 { background: rgba(245,158,11,0.15); color: #f59e0b; }
-.placement-2 { background: rgba(156,163,175,0.15); color: #9ca3af; }
-.placement-3 { background: rgba(180,83,9,0.15); color: #b45309; }
+.placement-1 { background: rgba(240,173,78,0.15); color: #8a5300; }
+.placement-2 { background: rgba(0,40,85,0.15); color: #43474f; }
+.placement-3 { background: rgba(240,173,78,0.15); color: #8a5300; }
 {% endblock %}
 
 {% block content %}
@@ -93,7 +90,7 @@
   <div class="page-header-text">
     <h1>{{ award_type.name }}</h1>
     {% if award_type.team_class %}
-      <span style="font-size: 0.8rem; color: #6b7280; background: #1f2937; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-bottom: 0.4rem;">{{ award_type.team_class.name }}</span>
+      <span style="font-size: 0.8rem; color: #43474f; background: #f0eded; padding: 0.15rem 0.5rem; border-radius: 4px; display: inline-block; margin-bottom: 0.4rem;">{{ award_type.team_class.name }}</span>
     {% endif %}
     {% if award_type.description %}
       <p class="subtitle">{{ award_type.description }}</p>
@@ -136,10 +133,10 @@
             {% if award.placement %}
               <span class="placement-badge placement-{{ award.placement }}">{{ award.get_placement_display }}</span>
             {% else %}
-              <span style="color: #9ca3af;">—</span>
+              <span style="color: #43474f;">—</span>
             {% endif %}
           </td>
-          <td style="color: #9ca3af; font-style: italic;">{{ award.notes|default:"" }}</td>
+          <td style="color: #43474f; font-style: italic;">{{ award.notes|default:"" }}</td>
         </tr>
       {% endfor %}
     </tbody>

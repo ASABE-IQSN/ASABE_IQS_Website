@@ -11,9 +11,9 @@
   }
 
   .tool-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1.1rem 1.2rem;
     text-decoration: none;
     display: flex;
@@ -23,18 +23,18 @@
   }
 
   .tool-card:hover {
-    border-color: #6687fc;
+    border-color: #2D5AF0;
   }
 
   .tool-card .tool-title {
     font-size: 0.95rem;
     font-weight: 600;
-    color: #f3f6e7;
+    color: #001430;
   }
 
   .tool-card .tool-desc {
     font-size: 0.8rem;
-    color: #6b7280;
+    color: #43474f;
     line-height: 1.45;
   }
 
@@ -45,8 +45,8 @@
 
   .events-section h2 {
     font-size: 1rem;
-    color: #9ca3af;
-    text-transform: uppercase;
+    color: #43474f;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
     margin: 0 0 0.75rem;
     font-weight: 600;
@@ -59,9 +59,9 @@
   }
 
   .event-row {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.75rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 0.75rem 1rem;
     display: flex;
     align-items: center;
@@ -77,23 +77,23 @@
   .event-name strong {
     display: block;
     font-size: 0.92rem;
-    color: #f3f6e7;
+    color: #001430;
   }
 
   .event-name .event-date {
     font-size: 0.78rem;
-    color: #6b7280;
+    color: #43474f;
     margin-top: 0.1rem;
   }
 
   .event-stats {
     font-size: 0.78rem;
-    color: #6b7280;
+    color: #43474f;
     white-space: nowrap;
   }
 
   .event-stats .processed {
-    color: #34d399;
+    color: #166534;
   }
 
   .event-links {
@@ -105,9 +105,9 @@
 
   .btn-event {
     background: transparent;
-    border: 1px solid #334155;
-    color: #9ca3af;
-    border-radius: 999px;
+    border: 1px solid #c4c6d0;
+    color: #43474f;
+    border-radius: 0.25rem;
     padding: 0.2rem 0.7rem;
     font-size: 0.78rem;
     font-weight: 500;
@@ -116,32 +116,32 @@
   }
 
   .btn-event:hover {
-    border-color: #6687fc;
-    color: #6687fc;
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
 
   .btn-event.primary {
-    background: #6687fc;
-    border-color: #6687fc;
-    color: #020617;
+    background: #2D5AF0;
+    border-color: #2D5AF0;
+    color: #ffffff;
     font-weight: 600;
   }
 
   .btn-event.primary:hover {
-    background: #7c9dfd;
-    border-color: #7c9dfd;
-    color: #020617;
+    background: #0037b9;
+    border-color: #2D5AF0;
+    color: #ffffff;
   }
 
   .no-reports {
-    color: #374151;
+    color: #747780;
     font-size: 0.78rem;
   }
 {% endblock %}
 
 {% block content %}
   <h1 style="margin:0 0 0.2rem;">Report Analysis</h1>
-  <p style="color:#9ca3af;margin:0 0 1.5rem;font-size:0.9rem;">Staff tools for plagiarism detection across submitted reports.</p>
+  <p style="color:#43474f;margin:0 0 1.5rem;font-size:0.9rem;">Staff tools for plagiarism detection across submitted reports.</p>
 
   <div class="tool-grid">
     <a class="tool-card" href="{% url 'reports:report_coverage' %}">
@@ -170,7 +170,7 @@
     <h2>Events</h2>
 
     {% if not event_rows %}
-      <p style="color:#9ca3af;font-size:0.9rem;">No events found.</p>
+      <p style="color:#43474f;font-size:0.9rem;">No events found.</p>
     {% else %}
       <div class="event-list">
         {% for row in event_rows %}
@@ -199,7 +199,7 @@
                   </a>
                 {% endfor %}
               {% else %}
-                <span style="font-size:0.78rem;color:#374151;">No reports yet</span>
+                <span style="font-size:0.78rem;color:#747780;">No reports yet</span>
               {% endif %}
             </div>
           </div>

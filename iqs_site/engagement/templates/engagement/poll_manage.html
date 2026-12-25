@@ -4,42 +4,42 @@
 {% block title %}Manage Polls – IQS Live{% endblock %}
 
 {% block extra_styles %}
-h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1rem; }
+h1 { margin-bottom: 1rem; }
 .section { margin-bottom: 2rem; }
-.section h2 { font-size: 1rem; font-weight: 700; color: #9ca3af; text-transform: uppercase;
+.section h2 { font-size: 1rem; font-weight: 700; color: #43474f; font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: .06em; margin-bottom: 0.8rem; }
-.form-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 1.2rem; }
+.form-card { background: #f6f3f2; border: 1px solid #c4c6d0; border-radius: 0.5rem; padding: 1.2rem; }
 .field { margin-bottom: 0.8rem; }
-.field label { display: block; font-size: 0.8rem; color: #9ca3af; text-transform: uppercase;
+.field label { display: block; font-size: 0.8rem; color: #43474f; font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: .05em; margin-bottom: 0.3rem; }
-.field input, .field select { width: 100%; box-sizing: border-box; background: #020617;
-  border: 1px solid #1e293b; border-radius: 6px; color: #e2e8f0; padding: 0.5rem 0.7rem; font-size: 0.9rem; }
+.field input, .field select { width: 100%; box-sizing: border-box; background: #ffffff;
+  border: 1px solid #c4c6d0; border-radius: 6px; color: #1b1c1c; padding: 0.5rem 0.7rem; font-size: 0.9rem; }
 #optionsList { margin-bottom: 0.8rem; }
 .option-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
 .option-row input { flex: 1; }
 .btn { padding: 0.4rem 0.9rem; border-radius: 6px; border: none; font-size: 0.85rem;
   font-weight: 600; cursor: pointer; }
-.btn-primary { background: rgba(96,165,250,.85); color: #fff; }
+.btn-primary { background: rgba(45,90,240,.85); color: #ffffff; }
 .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
-.btn-activate { background: rgba(34,197,94,.2); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
-.btn-close    { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
-.btn-add-opt  { background: transparent; color: #60a5fa; border: 1px dashed rgba(96,165,250,.3);
+.btn-activate { background: rgba(21,128,61,.2); color: #166534; border: 1px solid rgba(21,128,61,.3); }
+.btn-close    { background: rgba(186,26,26,.15); color: #ba1a1a; border: 1px solid rgba(186,26,26,.3); }
+.btn-add-opt  { background: transparent; color: #2D5AF0; border: 1px dashed rgba(45,90,240,.3);
   width: 100%; margin-bottom: 0.8rem; }
-.poll-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+.poll-card { background: #f6f3f2; border: 1px solid #c4c6d0; border-radius: 0.5rem;
   padding: 1rem 1.2rem; margin-bottom: 0.7rem; }
-.poll-q { font-size: 0.95rem; color: #e2e8f0; font-weight: 600; margin-bottom: 0.4rem; }
-.poll-meta { font-size: 0.78rem; color: #6b7280; margin-bottom: 0.6rem; }
-.poll-opts { font-size: 0.85rem; color: #9ca3af; margin-bottom: 0.6rem; }
+.poll-q { font-size: 0.95rem; color: #1b1c1c; font-weight: 600; margin-bottom: 0.4rem; }
+.poll-meta { font-size: 0.78rem; color: #43474f; margin-bottom: 0.6rem; }
+.poll-opts { font-size: 0.85rem; color: #43474f; margin-bottom: 0.6rem; }
 .poll-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.s-draft   { background: rgba(148,163,184,.1); color: #9ca3af; }
-.s-active  { background: rgba(34,197,94,.1);   color: #4ade80; }
-.s-closed  { background: rgba(100,116,139,.1); color: #64748b; }
+.s-draft   { background: rgba(0,40,85,.1); color: #43474f; }
+.s-active  { background: rgba(21,128,61,.1);   color: #166534; }
+.s-closed  { background: rgba(255,255,255,.1); color: #43474f; }
 .poll-actions { display: flex; gap: 0.5rem; }
 {% endblock %}
 
 {% block content %}
 <h1>Manage Polls</h1>
-<p style="color:#9ca3af;font-size:0.85rem;margin-bottom:1rem;">
+<p style="color:#43474f;font-size:0.85rem;margin-bottom:1rem;">
   <a href="{% url 'engagement:staff_hub' %}">← Staff Hub</a>
   <a href="{% url 'engagement:producer_queue' %}" style="margin-left:1rem">Producer Queue →</a>
 </p>
@@ -57,7 +57,7 @@ h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1rem; }
     </div>
     <button class="btn btn-add-opt" onclick="addOption()">+ Add Option</button>
     <button class="btn btn-primary" onclick="createPoll()">Create Poll</button>
-    <div id="createMsg" style="margin-top:0.5rem;font-size:0.85rem;color:#9ca3af;"></div>
+    <div id="createMsg" style="margin-top:0.5rem;font-size:0.85rem;color:#43474f;"></div>
   </div>
 </div>
 
@@ -113,7 +113,7 @@ function createPoll() {
 
   if (!q || opts.length < 2) {
     msg.textContent = 'Please enter a question and at least 2 options.';
-    msg.style.color = '#f87171';
+    msg.style.color = '#ba1a1a';
     return;
   }
 
@@ -130,12 +130,12 @@ function createPoll() {
   .then(data => {
     if (data.ok) {
       msg.textContent = 'Poll created! Reload to see it in the list.';
-      msg.style.color = '#4ade80';
+      msg.style.color = '#166534';
       document.getElementById('pollQuestion').value = '';
       document.querySelectorAll('.opt-input').forEach(i => i.value = '');
     } else {
       msg.textContent = data.error || 'Error creating poll.';
-      msg.style.color = '#f87171';
+      msg.style.color = '#ba1a1a';
     }
   });
 }

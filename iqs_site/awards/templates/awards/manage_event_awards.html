@@ -5,25 +5,25 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; max-width: 600px; line-height: 1.5; }
+.page-header h1 { margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; max-width: 600px; line-height: 1.5; }
 
 .class-section { margin-bottom: 2rem; }
 .class-section-header {
   font-size: 0.8rem;
   font-weight: 600;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: #9ca3af;
-  border-bottom: 1px solid #1f2937;
+  color: #43474f;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.4rem;
   margin-bottom: 0.75rem;
 }
 
 .award-block {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   margin-bottom: 0.75rem;
 }
@@ -44,7 +44,7 @@
   width: 40px;
   height: 40px;
   border-radius: 4px;
-  background: #1f2937;
+  background: #f0eded;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,11 +54,11 @@
 .award-block-header .award-name {
   font-weight: 600;
   font-size: 1rem;
-  color: #f3f6e7;
+  color: #001430;
 }
 .award-block-header .award-category {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #43474f;
   margin-top: 0.1rem;
 }
 
@@ -70,9 +70,9 @@
   gap: 0.5rem;
 }
 .placement-select {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   border-radius: 0.5rem;
   padding: 0.35rem 0.6rem;
   font-size: 0.85rem;
@@ -86,12 +86,12 @@
   min-width: 130px;
   flex-shrink: 0;
 }
-.placement-select:focus { outline: none; border-color: #6687fc; }
+.placement-select:focus { outline: none; border-color: #2D5AF0; }
 
 .team-select {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   border-radius: 0.5rem;
   padding: 0.35rem 0.6rem;
   font-size: 0.85rem;
@@ -105,12 +105,12 @@
   flex: 1;
   min-width: 0;
 }
-.team-select:focus { outline: none; border-color: #6687fc; }
+.team-select:focus { outline: none; border-color: #2D5AF0; }
 
 .btn-remove {
   background: none;
-  border: 1px solid #374151;
-  color: #6b7280;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   border-radius: 0.4rem;
   width: 28px;
   height: 28px;
@@ -123,12 +123,12 @@
   flex-shrink: 0;
   transition: border-color 0.15s, color 0.15s;
 }
-.btn-remove:hover { border-color: #ef4444; color: #ef4444; }
+.btn-remove:hover { border-color: #ba1a1a; color: #ba1a1a; }
 
 .btn-add-row {
   background: none;
-  border: 1px dashed #374151;
-  color: #6b7280;
+  border: 1px dashed #c4c6d0;
+  color: #43474f;
   border-radius: 0.5rem;
   padding: 0.35rem 0.85rem;
   font-size: 0.82rem;
@@ -137,21 +137,21 @@
   text-align: left;
   transition: border-color 0.15s, color 0.15s;
 }
-.btn-add-row:hover { border-color: #6687fc; color: #6687fc; }
+.btn-add-row:hover { border-color: #2D5AF0; color: #2D5AF0; }
 
 .messages { margin-bottom: 1rem; }
 .message-error {
-  background: rgba(239,68,68,0.1);
-  border: 1px solid rgba(239,68,68,0.3);
-  color: #f87171;
+  background: rgba(186,26,26,0.1);
+  border: 1px solid rgba(186,26,26,0.3);
+  color: #ba1a1a;
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
 }
 .message-success {
-  background: rgba(34,197,94,0.1);
-  border: 1px solid rgba(34,197,94,0.3);
-  color: #4ade80;
+  background: rgba(21,128,61,0.1);
+  border: 1px solid rgba(21,128,61,0.3);
+  color: #166534;
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
@@ -165,17 +165,17 @@
   margin-top: 1.5rem;
 }
 .btn-save {
-  background: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  color: #ffffff;
   font-weight: 700;
   border: none;
-  border-radius: 999px;
+  border-radius: 0.25rem;
   padding: 0.6rem 1.75rem;
   font-size: 0.95rem;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(102,135,252,0.3);
+  box-shadow: 0 1px 3px rgba(0,40,85,0.12);
 }
-.btn-save:hover { background: #7c9aff; }
+.btn-save:hover { background: #0037b9; }
 {% endblock %}
 
 {% block content %}

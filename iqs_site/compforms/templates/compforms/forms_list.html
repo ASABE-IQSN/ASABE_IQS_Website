@@ -4,13 +4,13 @@
 
 {% block extra_styles %}
 .page-header { margin-bottom: 1.5rem; }
-.page-header h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.25rem; }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header h1 { margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 .form-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.9rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
 }
@@ -26,14 +26,14 @@
 .form-name {
   font-size: 1rem;
   font-weight: 700;
-  color: #e2e8f0;
+  color: #001430;
   margin: 0;
   flex: 1;
 }
 
 .form-description {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: #43474f;
   margin: 0 0 0.85rem;
 }
 
@@ -49,20 +49,20 @@
   font-size: 0.82rem;
   font-weight: 500;
   padding: 0.28rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 0.25rem;
   text-decoration: none;
-  border: 1px solid #334155;
-  color: #9ca3af;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   white-space: nowrap;
 }
-.action-link:hover { border-color: #6687fc; color: #6687fc; }
+.action-link:hover { border-color: #2D5AF0; color: #2D5AF0; }
 .action-link.primary {
-  background: #6687fc;
-  border-color: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  border-color: #2D5AF0;
+  color: #ffffff;
   font-weight: 600;
 }
-.action-link.primary:hover { background: #7c9dfd; border-color: #7c9dfd; }
+.action-link.primary:hover { background: #0037b9; border-color: #2D5AF0; }
 
 .event-forms-table {
   width: 100%;
@@ -73,19 +73,19 @@
 
 .event-forms-table th {
   text-align: left;
-  color: #6b7280;
+  color: #43474f;
   font-weight: 600;
   font-size: 0.75rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.3rem 0.75rem 0.4rem 0;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
 }
 
 .event-forms-table td {
   padding: 0.4rem 0.75rem 0.4rem 0;
-  border-bottom: 1px solid #111827;
-  color: #c7d2e0;
+  border-bottom: 1px solid #c4c6d0;
+  color: #43474f;
   vertical-align: middle;
 }
 
@@ -98,8 +98,8 @@
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
 }
-.status-badge.open   { background: #0a1a0f; color: #6ee7b7; border: 1px solid #15402a; }
-.status-badge.closed { background: #1a1a0a; color: #9ca3af; border: 1px solid #2d2d1a; }
+.status-badge.open   { background: #ffffff; color: #166534; border: 1px solid #9bd3ae; }
+.status-badge.closed { background: #ffffff; color: #43474f; border: 1px solid #c4c6d0; }
 
 .class-badge {
   display: inline-block;
@@ -107,29 +107,29 @@
   font-weight: 600;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: #0f2235;
-  color: #60a5fa;
-  border: 1px solid #1e4060;
+  background: #f0eded;
+  color: #2D5AF0;
+  border: 1px solid #b8c4ff;
 }
 
 .no-event-forms {
   font-size: 0.85rem;
-  color: #374151;
+  color: #747780;
   font-style: italic;
   padding-top: 0.25rem;
 }
 
 .section-label {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #43474f;
   font-weight: 600;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 0.5rem;
 }
 
 .empty-state {
-  color: #374151;
+  color: #747780;
   font-size: 0.9rem;
   font-style: italic;
   padding: 1.5rem 0;
@@ -142,25 +142,25 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #1f2937;
+  border-top: 1px solid #c4c6d0;
   flex-wrap: wrap;
 }
 .copy-form-inline.open { display: flex; }
 .copy-name-input {
   flex: 1;
   min-width: 200px;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.45rem;
-  color: #e2e8f0;
+  color: #001430;
   padding: 0.35rem 0.65rem;
   font-size: 0.85rem;
   font-family: inherit;
 }
-.copy-name-input:focus { outline: none; border-color: #6687fc; }
+.copy-name-input:focus { outline: none; border-color: #2D5AF0; }
 .copy-submit-btn {
-  background: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  color: #ffffff;
   border: none;
   border-radius: 0.45rem;
   padding: 0.38rem 0.9rem;
@@ -170,19 +170,19 @@
   font-family: inherit;
   white-space: nowrap;
 }
-.copy-submit-btn:hover { background: #7c9dfd; }
+.copy-submit-btn:hover { background: #0037b9; }
 .copy-cancel-btn {
   background: transparent;
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
   border-radius: 0.45rem;
-  color: #6b7280;
+  color: #43474f;
   padding: 0.38rem 0.75rem;
   font-size: 0.83rem;
   cursor: pointer;
   font-family: inherit;
   white-space: nowrap;
 }
-.copy-cancel-btn:hover { color: #9ca3af; }
+.copy-cancel-btn:hover { color: #43474f; }
 {% endblock %}
 
 {% block content %}
@@ -241,7 +241,7 @@
                     {% if ef.team_class %}
                       <span class="class-badge">{{ ef.team_class }}</span>
                     {% else %}
-                      <span style="color:#4b5563;">All classes</span>
+                      <span style="color:#747780;">All classes</span>
                     {% endif %}
                   </td>
                   <td>

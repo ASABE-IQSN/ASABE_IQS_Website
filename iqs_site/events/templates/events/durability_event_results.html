@@ -5,52 +5,52 @@
 {% block content %}
   <div style="max-width: 1100px; margin: 0 auto; padding: 1.5rem;">
     <h1 style="margin: 0 0 0.25rem 0;">Durability Results</h1>
-    <div style="color: #9ca3af; margin-bottom: 1rem;">
+    <div style="color: #43474f; margin-bottom: 1rem;">
       Event: {{ event.event_name|default:event.event_id }}
     </div>
 
-    <div style="overflow-x: auto; border: 1px solid #1f2937; border-radius: 12px;">
+    <div style="overflow-x: auto; border: 1px solid #c4c6d0; border-radius: 0.5rem;">
       <table style="width: 100%; border-collapse: collapse;">
         <thead>
-          <tr style="background: #0b1220;">
-            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #1f2937;">Rank</th>
-            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #1f2937;">Team</th>
-            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #1f2937;">Tractor</th>
-            <th style="text-align:right; padding: 0.75rem; border-bottom: 1px solid #1f2937;">Laps</th>
-            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #1f2937;">State</th>
-            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #1f2937;">Run</th>
+          <tr style="background: #f6f3f2;">
+            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">Rank</th>
+            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">Team</th>
+            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">Tractor</th>
+            <th style="text-align:right; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">Laps</th>
+            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">State</th>
+            <th style="text-align:left; padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">Run</th>
           </tr>
         </thead>
         <tbody>
           {% for rank, run in ranked_rows %}
             <tr>
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">
                 {% if rank %}{{ rank }}{% else %}—{% endif %}
               </td>
 
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">
                 {{ run.team.team_name|default:run.team.team_id }}
               </td>
 
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">
                 {{ run.tractor.tractor_name|default:run.tractor.tractor_id }}
               </td>
 
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827; text-align:right;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0; text-align:right;">
                 {{ run.total_laps|default:"—" }}
               </td>
 
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">
                 {{ run.state }}
               </td>
 
-              <td style="padding: 0.75rem; border-bottom: 1px solid #111827;">
+              <td style="padding: 0.75rem; border-bottom: 1px solid #c4c6d0;">
                 <a href="{% url 'events:durability_run_detail' run.durability_run_id %}">View run</a>
               </td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="6" style="padding: 1rem; color: #9ca3af;">
+              <td colspan="6" style="padding: 1rem; color: #43474f;">
                 No durability results have been entered for this event yet.
               </td>
             </tr>

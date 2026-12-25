@@ -1,16 +1,16 @@
 :root{
-  --bg: #0b1020;
-  --panel: rgba(17, 24, 39, 0.72);
-  --panel2: rgba(15, 23, 42, 0.78);
-  --border: rgba(148, 163, 184, 0.14);
-  --text: #ffffff;
-  --muted: rgba(229, 231, 235, 0.65);
-  --muted2: rgba(229, 231, 235, 0.45);
-  --accent: #60a5fa;
-  --good: #34d399;
+  --bg: #f6f3f2;
+  --panel: rgba(255,255,255,0.72);
+  --panel2: rgba(255,255,255,0.78);
+  --border: rgba(0,40,85,0.14);
+  --text: #1b1c1c;
+  --muted: #43474f;
+  --muted2: #43474f;
+  --accent: #2D5AF0;
+  --good: #166534;
 
-  --r: 18px;
-  --shadow: 0 16px 40px rgba(0,0,0,.35);
+  --r: 0.5rem;
+  --shadow: 0 1px 3px rgba(0,40,85,0.12);
 }
 
 .live-page{
@@ -33,7 +33,6 @@
 
 .live-page > header h1{
   margin: 0;
-  font-size: 1.35rem;
   letter-spacing: .2px;
 }
 
@@ -101,9 +100,9 @@
 #liveChart{
   display: block;
   width: 100%;
-  border-radius: 14px;
-  background: rgba(255,255,255,.02);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 0.5rem;
+  background: rgba(0,40,85,.02);
+  border: 1px solid rgba(0,40,85,0.14);
 }
 
 .current-meta{
@@ -117,7 +116,7 @@
   display: inline-block;
   width: 90px;
   color: var(--muted2);
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: .12em;
   font-size: .75rem;
 }
@@ -137,12 +136,12 @@
   color: var(--muted);
   font-weight: 700;
   font-size: .85rem;
-  background: rgba(255,255,255,.03);
+  background: rgba(0,40,85,.03);
 }
 
 .chip-live{
-  color: rgba(52, 211, 153, .95);
-  border-color: rgba(52, 211, 153, .25);
+  color: #166534;
+  border-color: rgba(21,128,61,.25);
 }
 
 /* Leaderboard */
@@ -158,26 +157,26 @@
   gap: .75rem;
   align-items: center;
   padding: .7rem .8rem;
-  border-radius: 14px;
+  border-radius: 0.5rem;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,.02);
+  background: rgba(0,40,85,.02);
 }
 
 .board-row.is-current{
-  border-color: rgba(96,165,250,.35);
-  box-shadow: 0 0 0 1px rgba(96,165,250,.18) inset;
-  background: rgba(96,165,250,.06);
+  border-color: rgba(45,90,240,.35);
+  box-shadow: 0 0 0 1px rgba(0,40,85,0.06) inset;
+  background: rgba(45,90,240,.06);
 }
 
 .rank{
   width: 2.2rem;
   height: 2.2rem;
-  border-radius: 12px;
+  border-radius: 0.5rem;
   display: grid;
   place-items: center;
   font-weight: 900;
-  background: rgba(148,163,184,.12);
-  border: 1px solid rgba(148,163,184,.16);
+  background: rgba(0,40,85,.12);
+  border: 1px solid rgba(0,40,85,.16);
 }
 
 .name{
@@ -201,8 +200,8 @@
 
 .empty{
   padding: 1rem;
-  border: 1px dashed rgba(148,163,184,.25);
-  border-radius: 14px;
+  border: 1px dashed rgba(0,40,85,.25);
+  border-radius: 0.5rem;
   color: var(--muted);
   text-align: center;
 }
@@ -219,7 +218,6 @@
 
 .card h1{
   margin: 0 0 .75rem;
-  font-size: 1.05rem;
 }
 
 .card p{
@@ -238,7 +236,7 @@
   grid-template-columns: 2.2rem 1fr 5.5rem;
   gap:.75rem;
   padding:.5rem .25rem;
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid rgba(0,40,85,.08);
   align-items:center;
 }
 .leaderboard .lb-rank{ opacity:.75; font-variant-numeric: tabular-nums; }
@@ -258,10 +256,10 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 1rem;
+  border-radius: 0.5rem;
   overflow: hidden;
   background: #000;
-  border: 1px solid #1f2937;
+  border: 1px solid #c4c6d0;
   box-shadow: 0 10px 30px rgba(0,0,0,.45);
 }
 
@@ -312,14 +310,14 @@
   grid-template-columns: 1fr;
   gap: .6rem;
   padding-left: 1rem;
-  border-left: 1px solid rgba(255,255,255,.08);
+  border-left: 1px solid rgba(0,40,85,.08);
 }
 
 @media (max-width: 900px){
   .current-live{
     padding-left: 0;
     border-left: 0;
-    border-top: 1px solid rgba(255,255,255,.08);
+    border-top: 1px solid rgba(0,40,85,.08);
     padding-top: .75rem;
   }
 }
@@ -329,14 +327,14 @@
   justify-content: space-between;
   align-items: baseline;
   padding: .5rem .6rem;
-  border-radius: .75rem;
-  background: rgba(255,255,255,.03);
-  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 0.5rem;
+  background: rgba(0,40,85,.03);
+  border: 1px solid rgba(0,40,85,.06);
 }
 
 .live-label{
   font-size: .8rem;
-  color: #9ca3af;
+  color: #43474f;
 }
 
 .live-value{
@@ -347,7 +345,7 @@
 
 .live-unit{
   font-size: .85rem;
-  color: #9ca3af;
+  color: #43474f;
   font-weight: 600;
   margin-left: .25rem;
 }

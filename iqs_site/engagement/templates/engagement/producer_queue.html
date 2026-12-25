@@ -4,44 +4,44 @@
 {% block title %}Producer Queue – Crowd Submissions{% endblock %}
 
 {% block extra_styles %}
-h1 { font-size: 1.4rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1rem; }
-.queue-empty { color: #9ca3af; font-size: 0.9rem; }
-.sub-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+h1 { margin-bottom: 1rem; }
+.queue-empty { color: #43474f; font-size: 0.9rem; }
+.sub-card { background: #f6f3f2; border: 1px solid #c4c6d0; border-radius: 0.5rem;
   padding: 1rem 1.2rem; margin-bottom: 0.8rem; display: flex; gap: 1rem; align-items: flex-start; }
 .sub-photo { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
 .sub-body { flex: 1; min-width: 0; }
-.sub-meta { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.3rem; }
-.sub-text { color: #e2e8f0; font-size: 0.95rem; margin-bottom: 0.7rem; word-break: break-word; }
+.sub-meta { font-size: 0.75rem; color: #43474f; margin-bottom: 0.3rem; }
+.sub-text { color: #1b1c1c; font-size: 0.95rem; margin-bottom: 0.7rem; word-break: break-word; }
 .sub-actions { display: flex; gap: 0.5rem; }
 .btn { padding: 0.4rem 0.9rem; border-radius: 6px; border: none; font-size: 0.85rem;
   font-weight: 600; cursor: pointer; }
-.btn-approve { background: rgba(34,197,94,.2); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
-.btn-reject  { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+.btn-approve { background: rgba(21,128,61,.2); color: #166534; border: 1px solid rgba(21,128,61,.3); }
+.btn-reject  { background: rgba(186,26,26,.15); color: #ba1a1a; border: 1px solid rgba(186,26,26,.3); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.status-msg { font-size: 0.8rem; color: #9ca3af; margin-top: 0.3rem; }
+.status-msg { font-size: 0.8rem; color: #43474f; margin-top: 0.3rem; }
 {% endblock %}
 
 {% block content %}
 <h1>Producer Queue</h1>
-<p style="color:#9ca3af;font-size:0.85rem;margin-bottom:1rem;">
+<p style="color:#43474f;font-size:0.85rem;margin-bottom:1rem;">
   Pending submissions — auto-refreshing every 15s.
   <a href="{% url 'engagement:staff_hub' %}">← Staff Hub</a>
   <a href="{% url 'engagement:poll_manage' %}" style="margin-left:1rem">Manage Polls →</a>
 </p>
 
-<div style="display:flex;align-items:center;gap:0.75rem;background:#0f172a;border:1px solid #1e293b;
-            border-radius:10px;padding:0.7rem 1rem;margin-bottom:1.2rem;flex-wrap:wrap;">
-  <span style="font-size:0.8rem;color:#9ca3af;">Submission cooldown:</span>
+<div style="display:flex;align-items:center;gap:0.75rem;background:#f6f3f2;border:1px solid #c4c6d0;
+            border-radius:0.5rem;padding:0.7rem 1rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+  <span style="font-size:0.8rem;color:#43474f;">Submission cooldown:</span>
   <input type="number" id="cooldownInput" min="0" max="3600" value="{{ cooldown_seconds }}"
-    style="width:80px;background:#020617;border:1px solid #1e293b;border-radius:6px;
-           color:#e2e8f0;padding:0.3rem 0.5rem;font-size:0.9rem;">
-  <span style="font-size:0.8rem;color:#6b7280;">seconds</span>
+    style="width:80px;background:#ffffff;border:1px solid #c4c6d0;border-radius:6px;
+           color:#1b1c1c;padding:0.3rem 0.5rem;font-size:0.9rem;">
+  <span style="font-size:0.8rem;color:#43474f;">seconds</span>
   <button class="btn btn-sm" onclick="saveCooldown()"
-    style="background:rgba(96,165,250,.2);color:#60a5fa;border:1px solid rgba(96,165,250,.3);">
+    style="background:rgba(45,90,240,.2);color:#2D5AF0;border:1px solid rgba(45,90,240,.3);">
     Save
   </button>
-  <span id="cooldownMsg" style="font-size:0.8rem;color:#9ca3af;"></span>
-  <span style="font-size:0.75rem;color:#475569;margin-left:auto;">
+  <span id="cooldownMsg" style="font-size:0.8rem;color:#43474f;"></span>
+  <span style="font-size:0.75rem;color:#747780;margin-left:auto;">
     Applies to new submissions only — active throttles keep their original TTL.
   </span>
 </div>
@@ -98,7 +98,7 @@ function act(id, action) {
     if (data.ok) {
       const msg = document.getElementById('status-' + id);
       msg.textContent = action === 'approve' ? '✓ Pushed to overlay!' : '✗ Rejected.';
-      msg.style.color = action === 'approve' ? '#4ade80' : '#f87171';
+      msg.style.color = action === 'approve' ? '#166534' : '#ba1a1a';
       setTimeout(() => card.remove(), 1500);
     }
   })
@@ -115,7 +115,7 @@ function saveCooldown() {
   const msg = document.getElementById('cooldownMsg');
   if (isNaN(seconds) || seconds < 0) {
     msg.textContent = 'Invalid value.';
-    msg.style.color = '#f87171';
+    msg.style.color = '#ba1a1a';
     return;
   }
   const body = new FormData();
@@ -129,11 +129,11 @@ function saveCooldown() {
   .then(data => {
     if (data.ok) {
       msg.textContent = `Saved — new submissions will cool down for ${data.seconds}s.`;
-      msg.style.color = '#4ade80';
+      msg.style.color = '#166534';
       setTimeout(() => { msg.textContent = ''; }, 3000);
     } else {
       msg.textContent = data.error || 'Error saving.';
-      msg.style.color = '#f87171';
+      msg.style.color = '#ba1a1a';
     }
   });
 }

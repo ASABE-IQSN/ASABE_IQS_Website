@@ -12,9 +12,6 @@
 }
 .dashboard-header h1 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f3f6e7;
 }
 .date-nav {
   display: flex;
@@ -23,9 +20,9 @@
   margin-left: auto;
 }
 .date-nav a, .date-nav button {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #9ca3af;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   padding: 0.35rem 0.75rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
@@ -34,14 +31,14 @@
   transition: background 0.15s;
 }
 .date-nav a:hover, .date-nav button:hover {
-  background: #1f2937;
-  color: #f3f6e7;
+  background: #f0eded;
+  color: #1b1c1c;
   text-decoration: none;
 }
 .date-nav input[type="date"] {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   padding: 0.35rem 0.5rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
@@ -54,23 +51,23 @@
   margin-bottom: 2rem;
 }
 .stat-card {
-  background: #0f172a;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   text-align: center;
 }
 .stat-card .num {
   font-size: 2rem;
   font-weight: 700;
-  color: #6687fc;
+  color: #2D5AF0;
   line-height: 1;
 }
 .stat-card .label {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #43474f;
   margin-top: 0.35rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
@@ -82,26 +79,26 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
 .section-header h2 {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #e5e7eb;
+  color: #001430;
 }
 .badge {
-  background: #1f2937;
-  color: #9ca3af;
+  background: #f0eded;
+  color: #43474f;
   border-radius: 9999px;
   padding: 0.1rem 0.55rem;
   font-size: 0.75rem;
   font-weight: 600;
 }
 .badge.highlight {
-  background: #1e3a5f;
-  color: #6687fc;
+  background: #dde1ff;
+  color: #2D5AF0;
 }
 
 table {
@@ -111,27 +108,27 @@ table {
 }
 th {
   text-align: left;
-  color: #6b7280;
+  color: #43474f;
   font-weight: 600;
   padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   white-space: nowrap;
 }
 td {
   padding: 0.35rem 0.6rem;
-  border-bottom: 1px solid #111827;
-  color: #d1d5db;
+  border-bottom: 1px solid #c4c6d0;
+  color: #43474f;
   vertical-align: top;
 }
 tr:hover td {
-  background: #0f172a;
+  background: #f6f3f2;
 }
 .mono {
   font-family: monospace;
   font-size: 0.78rem;
 }
 .ts {
-  color: #6b7280;
+  color: #43474f;
   white-space: nowrap;
 }
 .pill {
@@ -141,14 +138,14 @@ tr:hover td {
   font-size: 0.7rem;
   font-weight: 600;
 }
-.pill-green  { background: #052e16; color: #4ade80; }
-.pill-red    { background: #450a0a; color: #f87171; }
-.pill-yellow { background: #422006; color: #fbbf24; }
-.pill-blue   { background: #0c1a3b; color: #6687fc; }
-.pill-gray   { background: #1f2937; color: #9ca3af; }
+.pill-green  { background: #dcfce7; color: #166534; }
+.pill-red    { background: #ffdad6; color: #ba1a1a; }
+.pill-yellow { background: #fff1d6; color: #8a5300; }
+.pill-blue   { background: #dde1ff; color: #2D5AF0; }
+.pill-gray   { background: #f0eded; color: #43474f; }
 
 .empty-note {
-  color: #4b5563;
+  color: #747780;
   font-size: 0.85rem;
   padding: 0.5rem 0;
 }
@@ -162,13 +159,13 @@ tr:hover td {
   .summary-grid { grid-template-columns: repeat(3, 1fr); }
 }
 .today-badge {
-  background: #1e3a5f;
-  color: #6687fc;
+  background: #dde1ff;
+  color: #2D5AF0;
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.5rem;
   border-radius: 0.3rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .overflow-x { overflow-x: auto; }
@@ -247,14 +244,14 @@ tr:hover td {
     <div class="label">Admin actions</div>
   </div>
   <a href="#server-errors" style="text-decoration:none;">
-  <div class="stat-card" {% if server_errors %}style="border-color:#7f1d1d;"{% endif %}>
-    <div class="num" style="{% if server_errors %}color:#f87171;{% endif %}">{{ server_errors|length }}</div>
+  <div class="stat-card" {% if server_errors %}style="border-color:#e7a49f;"{% endif %}>
+    <div class="num" style="{% if server_errors %}color:#ba1a1a;{% endif %}">{{ server_errors|length }}</div>
     <div class="label">500 Errors</div>
   </div>
   </a>
   <a href="#csrf-failures" style="text-decoration:none;">
-  <div class="stat-card" {% if csrf_failures %}style="border-color:#7f1d1d;"{% endif %}>
-    <div class="num" style="{% if csrf_failures %}color:#f87171;{% endif %}">{{ csrf_failures|length }}</div>
+  <div class="stat-card" {% if csrf_failures %}style="border-color:#e7a49f;"{% endif %}>
+    <div class="num" style="{% if csrf_failures %}color:#ba1a1a;{% endif %}">{{ csrf_failures|length }}</div>
     <div class="label">CSRF Failures</div>
   </div>
   </a>
@@ -279,7 +276,7 @@ tr:hover td {
           <td>
             <a href="{% url 'stats:user_activity' %}?user_id={{ u.id }}">{{ u.username }}</a>
             {% if u.first_name or u.last_name %}
-              <span style="color:#6b7280"> — {{ u.first_name }} {{ u.last_name }}</span>
+              <span style="color:#43474f"> — {{ u.first_name }} {{ u.last_name }}</span>
             {% endif %}
           </td>
           <td class="mono">{{ u.email }}</td>
@@ -328,11 +325,11 @@ tr:hover td {
   <div class="section-header">
     <h2>Visitor Locations</h2>
     <span class="badge highlight">{{ geo_by_country|length }} countries</span>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">via ip-api.com · excludes private IPs</span>
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">via ip-api.com · excludes private IPs</span>
   </div>
   <div class="two-col">
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By Country</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By Country</div>
       <table>
         <thead><tr><th>Country</th><th>Views</th><th style="width:120px;"></th></tr></thead>
         <tbody>
@@ -342,8 +339,8 @@ tr:hover td {
             <td><a href="{% url 'stats:location_drill' %}?country={{ row.name|urlencode }}&date={{ selected_date|date:'Y-m-d' }}">{{ row.name }}</a></td>
             <td><span class="badge highlight">{{ row.count }}</span></td>
             <td>
-              <div style="background:#1f2937;border-radius:3px;height:6px;overflow:hidden;">
-                <div style="background:#6687fc;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
+              <div style="background:#f0eded;border-radius:3px;height:6px;overflow:hidden;">
+                <div style="background:#2D5AF0;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
               </div>
             </td>
           </tr>
@@ -354,7 +351,7 @@ tr:hover td {
     </div>
     {% if geo_by_city %}
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By City</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By City</div>
       <table>
         <thead><tr><th>City</th><th>Views</th><th style="width:120px;"></th></tr></thead>
         <tbody>
@@ -364,8 +361,8 @@ tr:hover td {
             <td><a href="{% url 'stats:location_drill' %}?city={{ row.city|urlencode }}&country_code={{ row.country_code|urlencode }}&date={{ selected_date|date:'Y-m-d' }}">{{ row.name }}</a></td>
             <td><span class="badge highlight">{{ row.count }}</span></td>
             <td>
-              <div style="background:#1f2937;border-radius:3px;height:6px;overflow:hidden;">
-                <div style="background:#0ea5e9;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
+              <div style="background:#f0eded;border-radius:3px;height:6px;overflow:hidden;">
+                <div style="background:#2D5AF0;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
               </div>
             </td>
           </tr>
@@ -385,13 +382,13 @@ tr:hover td {
   <div class="section-header">
     <h2>Real Visitor Locations</h2>
     <span class="badge highlight">{{ auth_geo_by_country|length }} countries</span>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">
       auth-status hits only · {{ auth_status_total }} sessions · filters bots &amp; crawlers
     </span>
   </div>
   <div class="two-col">
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By Country</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By Country</div>
       <table>
         <thead><tr><th>Country</th><th>Sessions</th><th style="width:120px;"></th></tr></thead>
         <tbody>
@@ -401,8 +398,8 @@ tr:hover td {
             <td><a href="{% url 'stats:location_drill' %}?country={{ row.name|urlencode }}&date={{ selected_date|date:'Y-m-d' }}">{{ row.name }}</a></td>
             <td><span class="badge highlight">{{ row.count }}</span></td>
             <td>
-              <div style="background:#1f2937;border-radius:3px;height:6px;overflow:hidden;">
-                <div style="background:#6687fc;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
+              <div style="background:#f0eded;border-radius:3px;height:6px;overflow:hidden;">
+                <div style="background:#2D5AF0;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
               </div>
             </td>
           </tr>
@@ -413,7 +410,7 @@ tr:hover td {
     </div>
     {% if auth_geo_by_city %}
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By City</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By City</div>
       <table>
         <thead><tr><th>City</th><th>Sessions</th><th style="width:120px;"></th></tr></thead>
         <tbody>
@@ -423,8 +420,8 @@ tr:hover td {
             <td><a href="{% url 'stats:location_drill' %}?city={{ row.city|urlencode }}&country_code={{ row.country_code|urlencode }}&date={{ selected_date|date:'Y-m-d' }}">{{ row.name }}</a></td>
             <td><span class="badge highlight">{{ row.count }}</span></td>
             <td>
-              <div style="background:#1f2937;border-radius:3px;height:6px;overflow:hidden;">
-                <div style="background:#0ea5e9;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
+              <div style="background:#f0eded;border-radius:3px;height:6px;overflow:hidden;">
+                <div style="background:#2D5AF0;height:100%;width:{% widthratio row.count max_count 100 %}%;"></div>
               </div>
             </td>
           </tr>
@@ -448,7 +445,7 @@ tr:hover td {
   <div class="two-col">
     <!-- Top URLs -->
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top URLs</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top URLs</div>
       {% if top_urls %}
       <table>
         <thead><tr><th>#</th><th>URL</th><th>Views</th></tr></thead>
@@ -469,7 +466,7 @@ tr:hover td {
 
     <!-- Recent views -->
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Recent (last 100)</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Recent (last 100)</div>
       {% if recent_views %}
       <div class="overflow-x" style="max-height:340px;overflow-y:auto;">
       <table>
@@ -481,9 +478,9 @@ tr:hover td {
           <tr>
             <td class="ts"><time data-utc="{{ v.time|date:'c' }}">{{ v.time|time:"H:i:s" }}</time></td>
             <td>{{ v.user__username|default:"—" }}</td>
-            <td class="mono" style="white-space:nowrap;"><a href="{% url 'stats:ip_drill' %}?ip={{ v.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#9ca3af;">{{ v.ip }}</a></td>
+            <td class="mono" style="white-space:nowrap;"><a href="{% url 'stats:ip_drill' %}?ip={{ v.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#43474f;">{{ v.ip }}</a></td>
             <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ v.url }}">{{ v.url }}</td>
-            <td style="color:#9ca3af;white-space:nowrap;font-size:0.78rem;">{{ v.location|default:"—" }}</td>
+            <td style="color:#43474f;white-space:nowrap;font-size:0.78rem;">{{ v.location|default:"—" }}</td>
             <td>
               {% if v.response_code >= 400 %}
                 <span class="pill pill-red">{{ v.response_code }}</span>
@@ -511,12 +508,12 @@ tr:hover td {
   <div class="section-header">
     <h2>Page Sessions Today</h2>
     <span class="badge {% if session_total %}highlight{% endif %}">{{ session_total }}</span>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">client-side dwell time · bots excluded</span>
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">client-side dwell time · bots excluded</span>
   </div>
   {% if top_pages_by_time or top_pages_by_count %}
   <div class="two-col">
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top Pages by Time</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top Pages by Time</div>
       {% if top_pages_by_time %}
       <table>
         <thead><tr><th>#</th><th>Path</th><th>Visits</th><th>Total Time</th></tr></thead>
@@ -526,7 +523,7 @@ tr:hover td {
             <td class="ts">{{ forloop.counter }}</td>
             <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ row.path }}">{{ row.path }}</td>
             <td><span class="badge highlight">{{ row.session_count }}</span></td>
-            <td style="color:#4ade80;">{{ row.total_active_fmt }}</td>
+            <td style="color:#166534;">{{ row.total_active_fmt }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -536,7 +533,7 @@ tr:hover td {
       {% endif %}
     </div>
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top Pages by Visits</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top Pages by Visits</div>
       {% if top_pages_by_count %}
       <table>
         <thead><tr><th>#</th><th>Path</th><th>Visits</th><th>Total Time</th></tr></thead>
@@ -546,7 +543,7 @@ tr:hover td {
             <td class="ts">{{ forloop.counter }}</td>
             <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ row.path }}">{{ row.path }}</td>
             <td><span class="badge highlight">{{ row.session_count }}</span></td>
-            <td style="color:#4ade80;">{{ row.total_active_fmt }}</td>
+            <td style="color:#166534;">{{ row.total_active_fmt }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -567,7 +564,7 @@ tr:hover td {
   <div class="section-header">
     <h2>Team Page Activity</h2>
     <span class="badge highlight">{{ team_page_stats|length }} rows</span>
-    <a href="{% url 'stats:team_page_activity' %}" style="font-size:0.78rem;color:#6687fc;margin-left:auto;">Full report →</a>
+    <a href="{% url 'stats:team_page_activity' %}" style="font-size:0.78rem;color:#2D5AF0;margin-left:auto;">Full report →</a>
   </div>
   <div class="overflow-x">
   <table>
@@ -578,11 +575,11 @@ tr:hover td {
       {% for row in team_page_stats %}
       <tr>
         <td>{{ row.team_name }}</td>
-        <td style="color:#6b7280;">{{ row.team_number }}</td>
+        <td style="color:#43474f;">{{ row.team_number }}</td>
         <td class="mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ row.path }}">{{ row.path }}</td>
         <td><span class="badge highlight">{{ row.session_count }}</span></td>
-        <td style="color:#4ade80;">{{ row.total_active_fmt }}</td>
-        <td style="color:#9ca3af;">{{ row.avg_active_fmt }}</td>
+        <td style="color:#166534;">{{ row.total_active_fmt }}</td>
+        <td style="color:#43474f;">{{ row.avg_active_fmt }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -597,7 +594,7 @@ tr:hover td {
   <div class="section-header">
     <h2>Nginx Traffic</h2>
     <span class="badge highlight">{{ nginx_total }} requests</span>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">all traffic including static files &amp; bots</span>
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">all traffic including static files &amp; bots</span>
   </div>
   <div class="summary-grid" style="margin-bottom:1rem;">
     <div class="stat-card">
@@ -611,7 +608,7 @@ tr:hover td {
   </div>
   <div class="two-col">
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Status Codes</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Status Codes</div>
       <table>
         <thead><tr><th>Code</th><th>Count</th><th style="width:120px;"></th></tr></thead>
         <tbody>
@@ -628,8 +625,8 @@ tr:hover td {
             </td>
             <td><span class="badge highlight">{{ row.count }}</span></td>
             <td>
-              <div style="background:#1f2937;border-radius:3px;height:6px;overflow:hidden;">
-                <div style="background:#6687fc;height:100%;width:{% widthratio row.count max_nginx 100 %}%;"></div>
+              <div style="background:#f0eded;border-radius:3px;height:6px;overflow:hidden;">
+                <div style="background:#2D5AF0;height:100%;width:{% widthratio row.count max_nginx 100 %}%;"></div>
               </div>
             </td>
           </tr>
@@ -639,7 +636,7 @@ tr:hover td {
       </table>
     </div>
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top URLs by Hits</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Top URLs by Hits</div>
       <table>
         <thead><tr><th>#</th><th>URL</th><th>Hits</th></tr></thead>
         <tbody>
@@ -662,11 +659,11 @@ tr:hover td {
 <div class="section" id="server-errors">
   <div class="section-header">
     <h2>Server Errors (5xx)</h2>
-    <span class="badge" style="background:#450a0a;color:#f87171;">{{ server_errors|length }}</span>
+    <span class="badge" style="background:#ffdad6;color:#ba1a1a;">{{ server_errors|length }}</span>
   </div>
   <div class="two-col">
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By URL</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">By URL</div>
       <table>
         <thead><tr><th>URL</th><th>Code</th><th>Count</th></tr></thead>
         <tbody>
@@ -674,14 +671,14 @@ tr:hover td {
           <tr>
             <td class="mono" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ row.url }}">{{ row.url }}</td>
             <td><span class="pill pill-red">{{ row.response_code }}</span></td>
-            <td><span class="badge" style="background:#450a0a;color:#f87171;">{{ row.count }}</span></td>
+            <td><span class="badge" style="background:#ffdad6;color:#ba1a1a;">{{ row.count }}</span></td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     <div>
-      <div style="font-size:0.8rem;color:#6b7280;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Recent (last 200)</div>
+      <div style="font-size:0.8rem;color:#43474f;margin-bottom:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Recent (last 200)</div>
       <div class="overflow-x" style="max-height:340px;overflow-y:auto;">
       <table>
         <thead>
@@ -694,13 +691,13 @@ tr:hover td {
             <td><span class="pill pill-red">{{ v.response_code }}</span></td>
             <td class="mono" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ v.url }}">{{ v.url }}</td>
             <td>{{ v.user__username|default:"—" }}</td>
-            <td class="mono" style="white-space:nowrap;"><a href="{% url 'stats:ip_drill' %}?ip={{ v.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#9ca3af;">{{ v.ip }}</a></td>
-            <td style="color:#9ca3af;white-space:nowrap;font-size:0.78rem;">{{ v.location|default:"—" }}</td>
+            <td class="mono" style="white-space:nowrap;"><a href="{% url 'stats:ip_drill' %}?ip={{ v.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#43474f;">{{ v.ip }}</a></td>
+            <td style="color:#43474f;white-space:nowrap;font-size:0.78rem;">{{ v.location|default:"—" }}</td>
             <td>
               {% if v.error_log_id %}
-                <a href="{% url 'stats:server_error_detail' v.error_log_id %}" style="color:#f87171;font-size:0.8rem;white-space:nowrap;">View log →</a>
+                <a href="{% url 'stats:server_error_detail' v.error_log_id %}" style="color:#ba1a1a;font-size:0.8rem;white-space:nowrap;">View log →</a>
               {% else %}
-                <span style="color:#374151;font-size:0.75rem;">—</span>
+                <span style="color:#747780;font-size:0.75rem;">—</span>
               {% endif %}
             </td>
           </tr>
@@ -718,7 +715,7 @@ tr:hover td {
 <div class="section" id="csrf-failures">
   <div class="section-header">
     <h2>CSRF Failures</h2>
-    <span class="badge" style="background:#450a0a;color:#f87171;">{{ csrf_failures|length }}</span>
+    <span class="badge" style="background:#ffdad6;color:#ba1a1a;">{{ csrf_failures|length }}</span>
   </div>
   <div class="overflow-x">
   <table>
@@ -737,7 +734,7 @@ tr:hover td {
       <tr>
         <td class="ts">{{ f.occurred_at|time:"H:i:s" }}</td>
         <td class="mono">{{ f.path }}</td>
-        <td style="color:#f87171;font-size:0.8rem;">{{ f.reason|default:"—" }}</td>
+        <td style="color:#ba1a1a;font-size:0.8rem;">{{ f.reason|default:"—" }}</td>
         <td class="ts">
           {% if f.user__username %}
             <a href="{% url 'stats:user_activity' %}?user_id={{ f.user_id }}">{{ f.user__username }}</a>
@@ -784,7 +781,7 @@ tr:hover td {
             <span class="pill pill-blue">Team</span>
             {{ log.team__team_name|default:"" }}
             {% if log.team__team_number %}
-              <span style="color:#6b7280">({{ log.team__team_number }})</span>
+              <span style="color:#43474f">({{ log.team__team_number }})</span>
             {% endif %}
           {% elif log.entity_type == "tractor" %}
             <span class="pill pill-yellow">Tractor</span>
@@ -794,8 +791,8 @@ tr:hover td {
           {% endif %}
         </td>
         <td class="mono">{{ log.field_name }}</td>
-        <td style="color:#f87171;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.old_value }}">{{ log.old_value|default:"—"|truncatechars:60 }}</td>
-        <td style="color:#4ade80;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.new_value }}">{{ log.new_value|default:"—"|truncatechars:60 }}</td>
+        <td style="color:#ba1a1a;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.old_value }}">{{ log.old_value|default:"—"|truncatechars:60 }}</td>
+        <td style="color:#166534;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.new_value }}">{{ log.new_value|default:"—"|truncatechars:60 }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -824,7 +821,7 @@ tr:hover td {
         <tr>
           <td class="ts"><time data-utc="{{ r.requested_at|date:'c' }}">{{ r.requested_at|time:"H:i:s" }}</time></td>
           <td>{{ r.user__username }}</td>
-          <td>{{ r.team__team_name }}{% if r.team__team_number %} <span style="color:#6b7280">({{ r.team__team_number }})</span>{% endif %}</td>
+          <td>{{ r.team__team_name }}{% if r.team__team_number %} <span style="color:#43474f">({{ r.team__team_number }})</span>{% endif %}</td>
           <td>
             {% if r.status == "approved" %}<span class="pill pill-green">approved</span>
             {% elif r.status == "rejected" %}<span class="pill pill-red">rejected</span>
@@ -958,7 +955,7 @@ tr:hover td {
         </td>
         <td class="mono">{{ log.content_type__app_label }}.{{ log.content_type__model }}</td>
         <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.object_repr }}">{{ log.object_repr }}</td>
-        <td style="color:#9ca3af;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.change_message }}">{{ log.change_message|truncatechars:80 }}</td>
+        <td style="color:#43474f;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.change_message }}">{{ log.change_message|truncatechars:80 }}</td>
       </tr>
       {% endfor %}
     </tbody>

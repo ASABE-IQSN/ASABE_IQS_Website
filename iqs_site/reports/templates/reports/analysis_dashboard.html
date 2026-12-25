@@ -9,9 +9,9 @@
   }
 
   .card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
   }
 
@@ -30,23 +30,23 @@
     display: grid;
     gap: 0.35rem;
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
   }
 
   .form-row select {
-    background: #020617;
-    color: #f3f6e7;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    color: #1b1c1c;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.45rem 0.6rem;
     min-width: 180px;
   }
 
   button, .btn-link {
-    background: #6687fc;
-    border: 1px solid #6687fc;
-    color: #020617;
-    border-radius: 999px;
+    background: #2D5AF0;
+    border: 1px solid #2D5AF0;
+    color: #ffffff;
+    border-radius: 0.25rem;
     padding: 0.45rem 0.95rem;
     font-weight: 600;
     cursor: pointer;
@@ -56,26 +56,26 @@
 
   button.btn-secondary {
     background: transparent;
-    border-color: #6687fc;
-    color: #6687fc;
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
 
   .job-type-chip {
     display: inline-block;
-    border: 1px solid #334155;
+    border: 1px solid #c4c6d0;
     border-radius: 999px;
     padding: 0.1rem 0.45rem;
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #9ca3af;
+    color: #43474f;
   }
 
-  .job-type-chip.EXTRACTION  { border-color: #a78bfa; color: #a78bfa; }
-  .job-type-chip.SIMILARITY  { border-color: #34d399; color: #34d399; }
-  .job-type-chip.FULL        { border-color: #6687fc; color: #6687fc; }
-  .job-type-chip.AI_DETECTION { border-color: #f59e0b; color: #f59e0b; }
-  .job-type-chip.BULK_PDF_EXPORT { border-color: #ec4899; color: #ec4899; }
+  .job-type-chip.EXTRACTION  { border-color: #7c3aed; color: #6d28d9; }
+  .job-type-chip.SIMILARITY  { border-color: #15803d; color: #166534; }
+  .job-type-chip.FULL        { border-color: #2D5AF0; color: #2D5AF0; }
+  .job-type-chip.AI_DETECTION { border-color: #F0AD4E; color: #8a5300; }
+  .job-type-chip.BULK_PDF_EXPORT { border-color: #db2777; color: #be185d; }
 
   table {
     width: 100%;
@@ -85,45 +85,45 @@
 
   th, td {
     padding: 0.5rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
     text-align: left;
     font-size: 0.88rem;
   }
 
   th {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.75rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
   .status-chip {
     display: inline-block;
-    border: 1px solid #334155;
+    border: 1px solid #c4c6d0;
     border-radius: 999px;
     padding: 0.15rem 0.55rem;
     font-size: 0.75rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
-  .status-chip.RUNNING  { border-color: #0ea5e9; color: #0ea5e9; }
-  .status-chip.QUEUED   { border-color: #9ca3af; color: #9ca3af; }
-  .status-chip.SUCCEEDED { border-color: #22c55e; color: #22c55e; }
-  .status-chip.FAILED   { border-color: #ef4444; color: #ef4444; }
+  .status-chip.RUNNING  { border-color: #2D5AF0; color: #2D5AF0; }
+  .status-chip.QUEUED   { border-color: #747780; color: #43474f; }
+  .status-chip.SUCCEEDED { border-color: #15803d; color: #166534; }
+  .status-chip.FAILED   { border-color: #ba1a1a; color: #ba1a1a; }
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
   .messages { margin-bottom: 0.8rem; }
   .messages .success {
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     padding: 0.55rem 0.7rem;
-    background: rgba(16,185,129,0.15);
-    border: 1px solid rgba(16,185,129,0.35);
+    background: rgba(21,128,61,0.15);
+    border: 1px solid rgba(21,128,61,0.35);
   }
 {% endblock %}
 
@@ -133,7 +133,7 @@
     <a href="{% url 'reports:reports_overview' %}">← Report Analysis</a>
   </div>
   <h1 style="margin:0 0 0.25rem;">Analysis Dashboard</h1>
-  <p style="color:#9ca3af;margin:0 0 0.5rem;font-size:0.9rem;">
+  <p style="color:#43474f;margin:0 0 0.5rem;font-size:0.9rem;">
     Staff only. Runs across all reports ever uploaded, optionally filtered by report type.
   </p>
 
@@ -159,7 +159,7 @@
         </select>
       </label>
       <label>
-        Event <span style="color:#4b5563;font-size:0.75rem;">(AI detection &amp; PDF export)</span>
+        Event <span style="color:#747780;font-size:0.75rem;">(AI detection &amp; PDF export)</span>
         <select name="event_id">
           <option value="">— select event —</option>
           {% for ev in events %}
@@ -170,7 +170,7 @@
       <button type="submit" name="job_type" value="extraction" class="btn-secondary">
         Queue extraction
       </button>
-      <button type="submit" name="job_type" value="similarity" class="btn-secondary" style="border-color:#34d399;color:#34d399;">
+      <button type="submit" name="job_type" value="similarity" class="btn-secondary" style="border-color:#15803d;color:#166534;">
         Queue similarity
       </button>
       <button type="submit" name="job_type" value="full">
@@ -178,32 +178,32 @@
       </button>
       {% if can_run_ai_detection %}
       <div style="display:flex;flex-direction:column;gap:0.3rem;align-items:flex-start;">
-        <button type="submit" name="job_type" value="ai_detection" class="btn-secondary" style="border-color:#f59e0b;color:#f59e0b;">
+        <button type="submit" name="job_type" value="ai_detection" class="btn-secondary" style="border-color:#F0AD4E;color:#8a5300;">
           Queue AI detection
         </button>
-        <div style="display:flex;gap:0.75rem;padding:0.2rem 0.25rem;font-size:0.78rem;color:#9ca3af;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.75rem;padding:0.2rem 0.25rem;font-size:0.78rem;color:#43474f;flex-wrap:wrap;">
           {% for det_value, det_label, det_configured in detector_info %}
             <label style="display:flex;align-items:center;gap:0.3rem;cursor:{% if det_configured %}pointer{% else %}not-allowed{% endif %};opacity:{% if det_configured %}1{% else %}0.4{% endif %};"
                    title="{% if not det_configured %}{{ det_label }} API key not configured{% endif %}">
               <input type="checkbox" name="detectors" value="{{ det_value }}"
                      {% if det_configured %}checked{% else %}disabled{% endif %}
-                     style="accent-color:#f59e0b;">
+                     style="accent-color:#F0AD4E;">
               {{ det_label }}
             </label>
           {% endfor %}
         </div>
       </div>
       {% endif %}
-      <button type="submit" name="job_type" value="bulk_pdf_export" class="btn-secondary" style="border-color:#ec4899;color:#ec4899;">
+      <button type="submit" name="job_type" value="bulk_pdf_export" class="btn-secondary" style="border-color:#db2777;color:#be185d;">
         Export all PDFs
       </button>
     </div>
-    <p style="margin:0.6rem 0 0;font-size:0.78rem;color:#9ca3af;">
-      <strong style="color:#a78bfa;">Extraction</strong> — downloads &amp; parses every PDF in parallel (one worker per report).
-      <strong style="color:#34d399;">Similarity</strong> — MinHash page comparison (sequential) then image comparison in parallel chunks; requires extraction to have run first.
-      <strong style="color:#6687fc;">Full analysis</strong> — extraction + similarity in one job (sequential).
-      {% if can_run_ai_detection %}<strong style="color:#f59e0b;">AI detection</strong> — sends each page's text to all configured detectors (ZeroGPT, GPTZero, Copyleaks) for independent AI-content checks. Requires an event to be selected (billed per word per detector).{% endif %}
-      <strong style="color:#ec4899;">Export all PDFs</strong> — generates a plagiarism report PDF for every extracted report and bundles them into a downloadable ZIP. Requires an event to be selected.
+    <p style="margin:0.6rem 0 0;font-size:0.78rem;color:#43474f;">
+      <strong style="color:#6d28d9;">Extraction</strong> — downloads &amp; parses every PDF in parallel (one worker per report).
+      <strong style="color:#166534;">Similarity</strong> — MinHash page comparison (sequential) then image comparison in parallel chunks; requires extraction to have run first.
+      <strong style="color:#2D5AF0;">Full analysis</strong> — extraction + similarity in one job (sequential).
+      {% if can_run_ai_detection %}<strong style="color:#8a5300;">AI detection</strong> — sends each page's text to all configured detectors (ZeroGPT, GPTZero, Copyleaks) for independent AI-content checks. Requires an event to be selected (billed per word per detector).{% endif %}
+      <strong style="color:#be185d;">Export all PDFs</strong> — generates a plagiarism report PDF for every extracted report and bundles them into a downloadable ZIP. Requires an event to be selected.
     </p>
   </form>
 
@@ -233,10 +233,10 @@
               </span>
             </td>
             <td>{{ job.report_type|default:"All" }}</td>
-            <td style="font-size:0.8rem;color:#9ca3af;">
+            <td style="font-size:0.8rem;color:#43474f;">
               {{ job.event.event_name|default:"—" }}
               {% if job.job_type == 'AI_DETECTION' and job.detectors %}
-                <br><span style="font-size:0.72rem;color:#6b7280;">{{ job.detectors }}</span>
+                <br><span style="font-size:0.72rem;color:#43474f;">{{ job.detectors }}</span>
               {% endif %}
             </td>
             <td>
@@ -255,10 +255,10 @@
             <td>{{ job.created_at|date:"M j, Y H:i" }}</td>
             <td id="error-{{ job.job_id }}" style="font-size:0.8rem;">
               {% if job.export_file %}
-                <a href="{% url 'reports:export_download' job.job_id %}" style="color:#ec4899;text-decoration:none;font-weight:600;">Download ZIP &darr;</a>
+                <a href="{% url 'reports:export_download' job.job_id %}" style="color:#be185d;text-decoration:none;font-weight:600;">Download ZIP &darr;</a>
               {% endif %}
               {% if job.error_message %}
-                <span style="color:#ef4444;">{{ job.error_message }}</span>
+                <span style="color:#ba1a1a;">{{ job.error_message }}</span>
               {% endif %}
             </td>
           </tr>
@@ -291,10 +291,10 @@
     if (errorEl) {
       let html = '';
       if (data.export_url) {
-        html += `<a href="${data.export_url}" style="color:#ec4899;text-decoration:none;font-weight:600;">Download ZIP ↓</a> `;
+        html += `<a href="${data.export_url}" style="color:#be185d;text-decoration:none;font-weight:600;">Download ZIP ↓</a> `;
       }
       if (data.error_message) {
-        html += `<span style="color:#ef4444;">${data.error_message}</span>`;
+        html += `<span style="color:#ba1a1a;">${data.error_message}</span>`;
       }
       errorEl.innerHTML = html;
     }

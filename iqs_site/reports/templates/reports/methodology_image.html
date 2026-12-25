@@ -5,41 +5,41 @@
 {% block extra_styles %}
   .wrap { max-width: min(98vw, 1200px); }
 
-  .breadcrumb { font-size: 0.85rem; color: #9ca3af; margin-bottom: 1.25rem; }
+  .breadcrumb { font-size: 0.85rem; color: #43474f; margin-bottom: 1.25rem; }
 
   /* ── Step card ── */
   .step-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1.4rem 1.6rem;
     margin-bottom: 1.5rem;
   }
   .step-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #6687fc;
+    color: #2D5AF0;
     font-weight: 700;
     margin-bottom: 0.2rem;
   }
   .step-card h2 {
     margin: 0 0 0.65rem;
     font-size: 1.05rem;
-    color: #f3f6e7;
+    color: #001430;
   }
   .explain {
     font-size: 0.83rem;
-    color: #9ca3af;
+    color: #43474f;
     line-height: 1.65;
     margin-bottom: 0.85rem;
   }
   .explain code {
-    background: #1e293b;
+    background: #f0eded;
     border-radius: 3px;
     padding: 0.1em 0.35em;
     font-size: 0.82em;
-    color: #a5b4fc;
+    color: #2D5AF0;
   }
 
   /* ── Two-column layout ── */
@@ -52,17 +52,17 @@
 
   .col-label {
     font-size: 0.73rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #6b7280;
+    color: #43474f;
     margin-bottom: 0.35rem;
     font-weight: 600;
   }
 
   /* ── Image containers ── */
   .img-box {
-    background: #020617;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.5rem;
     display: flex;
@@ -79,8 +79,8 @@
 
   /* ── Canvas pipeline boxes ── */
   .canvas-box {
-    background: #020617;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     display: flex;
     align-items: center;
@@ -89,15 +89,15 @@
     overflow: hidden;
   }
   .canvas-box canvas { display: block; image-rendering: pixelated; }
-  .canvas-loading { font-size: 0.8rem; color: #4b5563; }
+  .canvas-loading { font-size: 0.8rem; color: #747780; }
 
   /* ── Metadata strips ── */
   .meta-strip {
     font-size: 0.78rem;
-    color: #6b7280;
+    color: #43474f;
     margin-bottom: 0.3rem;
   }
-  .meta-strip strong { color: #f3f6e7; }
+  .meta-strip strong { color: #1b1c1c; }
 
   /* ── Hash grid ── */
   .hash-grid-wrap { overflow-x: auto; }
@@ -105,10 +105,10 @@
     display: inline-grid;
     grid-template-columns: repeat(8, 28px);
     gap: 2px;
-    border: 1px solid #1f2937;
+    border: 1px solid #c4c6d0;
     border-radius: 4px;
     padding: 4px;
-    background: #0d1626;
+    background: #f6f3f2;
   }
   .hash-cell {
     width: 28px;
@@ -121,9 +121,9 @@
     font-weight: 700;
     font-family: monospace;
   }
-  .hash-cell.bit-1 { background: #f3f6e7; color: #020617; }
-  .hash-cell.bit-0 { background: #111827; color: #374151; }
-  .hash-cell.diff  { outline: 2px solid #ef4444; outline-offset: 1px; }
+  .hash-cell.bit-1 { background: #ffffff; color: #43474f; }
+  .hash-cell.bit-0 { background: #f6f3f2; color: #747780; }
+  .hash-cell.diff  { outline: 2px solid #ba1a1a; outline-offset: 1px; }
 
   /* ── Hamming distance banner ── */
   .hamming-row {
@@ -136,21 +136,21 @@
   .hamming-big {
     font-size: 2.8rem;
     font-weight: 800;
-    color: #f3f6e7;
+    color: #1b1c1c;
     line-height: 1;
   }
-  .hamming-desc { font-size: 0.85rem; color: #9ca3af; }
+  .hamming-desc { font-size: 0.85rem; color: #43474f; }
   .hamming-bar-wrap { flex: 1; min-width: 140px; }
   .hamming-bar-bg {
     height: 10px;
-    background: #1e293b;
+    background: #f0eded;
     border-radius: 999px;
     overflow: hidden;
   }
   .hamming-bar-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #34d399, #6687fc);
+    background: linear-gradient(90deg, #15803d, #2D5AF0);
   }
 
   /* ── Bit string display ── */
@@ -158,47 +158,47 @@
     font-family: monospace;
     font-size: 0.72rem;
     letter-spacing: 0.04em;
-    color: #4b5563;
+    color: #747780;
     word-break: break-all;
     line-height: 1.8;
     margin-top: 0.5rem;
   }
-  .bit-string .b1 { color: #9ca3af; }
-  .bit-string .bd { color: #ef4444; font-weight: 700; }
+  .bit-string .b1 { color: #43474f; }
+  .bit-string .bd { color: #ba1a1a; font-weight: 700; }
 
   /* ── Hex tag ── */
   .hex-tag {
     display: inline-block;
     font-family: monospace;
     font-size: 0.82rem;
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 4px;
     padding: 0.2em 0.55em;
-    color: #a5b4fc;
+    color: #2D5AF0;
     letter-spacing: 0.06em;
     margin-top: 0.35rem;
   }
 
   /* ── Verdict banner ── */
   .verdict {
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     padding: 0.9rem 1.1rem;
     margin-bottom: 1.5rem;
     font-size: 0.9rem;
   }
-  .verdict.identical  { background: rgba(239,68,68,0.12);  border: 1px solid rgba(239,68,68,0.35);  color: #f87171; }
-  .verdict.very-close { background: rgba(249,115,22,0.10); border: 1px solid rgba(249,115,22,0.30); color: #fb923c; }
-  .verdict.similar    { background: rgba(234,179,8,0.09);  border: 1px solid rgba(234,179,8,0.28);  color: #fbbf24; }
+  .verdict.identical  { background: rgba(186,26,26,0.12);  border: 1px solid rgba(186,26,26,0.35);  color: #ba1a1a; }
+  .verdict.very-close { background: rgba(240,173,78,0.10); border: 1px solid rgba(240,173,78,0.30); color: #8a5300; }
+  .verdict.similar    { background: rgba(240,173,78,0.09);  border: 1px solid rgba(240,173,78,0.28);  color: #8a5300; }
 
   /* ── Callout ── */
   .callout {
-    background: rgba(102,135,252,0.07);
-    border-left: 3px solid #6687fc;
+    background: rgba(45,90,240,0.07);
+    border-left: 3px solid #2D5AF0;
     border-radius: 0 0.5rem 0.5rem 0;
     padding: 0.6rem 0.9rem;
     font-size: 0.8rem;
-    color: #9ca3af;
+    color: #43474f;
     margin: 0.75rem 0 0;
     line-height: 1.55;
   }
@@ -210,8 +210,8 @@
     justify-content: center;
     width: 1.55rem;
     height: 1.55rem;
-    background: #6687fc;
-    color: #020617;
+    background: #2D5AF0;
+    color: #ffffff;
     border-radius: 50%;
     font-size: 0.72rem;
     font-weight: 800;
@@ -233,7 +233,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.6rem;
-    color: rgba(255,255,255,0.85);
+    color: #43474f;
     font-weight: 600;
     text-align: center;
     line-height: 1.2;
@@ -248,8 +248,8 @@
     font-weight: 600;
     margin-top: 0.3rem;
   }
-  .match-badge.ok  { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
-  .match-badge.off { background: rgba(234,179,8,0.12);  color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+  .match-badge.ok  { background: rgba(21,128,61,0.15); color: #166534; border: 1px solid rgba(21,128,61,0.3); }
+  .match-badge.off { background: rgba(240,173,78,0.12);  color: #8a5300; border: 1px solid rgba(240,173,78,0.3); }
 {% endblock %}
 
 {% block content %}
@@ -264,24 +264,24 @@
   </div>
 
   <h1 style="margin:0 0 0.2rem;">How Image Similarity Works</h1>
-  <p style="color:#9ca3af;margin:0 0 {% if pinned %}0.75{% else %}1.5{% endif %}rem;font-size:0.9rem;">
-    A step-by-step walkthrough of the <strong style="color:#f3f6e7;">Perceptual Hash (pHash)</strong>
+  <p style="color:#43474f;margin:0 0 {% if pinned %}0.75{% else %}1.5{% endif %}rem;font-size:0.9rem;">
+    A step-by-step walkthrough of the <strong style="color:#1b1c1c;">Perceptual Hash (pHash)</strong>
     algorithm used to detect matching images across submitted reports.
     The two images below are a real match found in the database — the JavaScript
     on this page independently recomputes the hash so you can verify every step.
   </p>
 
   {% if pinned %}
-  <div style="background:rgba(102,135,252,0.08);border:1px solid rgba(102,135,252,0.25);border-radius:0.6rem;padding:0.6rem 1rem;font-size:0.82rem;color:#9ca3af;margin-bottom:1.25rem;">
-    Showing the specific match between <strong style="color:#f3f6e7;">{{ team_a }}</strong>
-    and <strong style="color:#f3f6e7;">{{ team_b }}</strong> that you linked from.
-    <a href="{% url 'reports:methodology_image' %}" style="color:#6687fc;margin-left:0.5rem;">View a random match instead &rarr;</a>
+  <div style="background:rgba(45,90,240,0.08);border:1px solid rgba(45,90,240,0.25);border-radius:0.5rem;padding:0.6rem 1rem;font-size:0.82rem;color:#43474f;margin-bottom:1.25rem;">
+    Showing the specific match between <strong style="color:#1b1c1c;">{{ team_a }}</strong>
+    and <strong style="color:#1b1c1c;">{{ team_b }}</strong> that you linked from.
+    <a href="{% url 'reports:methodology_image' %}" style="color:#2D5AF0;margin-left:0.5rem;">View a random match instead &rarr;</a>
   </div>
   {% endif %}
 
   {% if no_data %}
     <div class="step-card">
-      <p style="color:#9ca3af;margin:0;">No image matches found yet — run a similarity analysis job first.</p>
+      <p style="color:#43474f;margin:0;">No image matches found yet — run a similarity analysis job first.</p>
     </div>
   {% else %}
 
@@ -369,7 +369,7 @@
       Color information is discarded. Each RGB pixel becomes a single
       <strong>luminance value</strong> using the standard perceptual weighting:
     </p>
-    <p style="font-family:monospace;font-size:1rem;color:#a5b4fc;margin:0 0 0.85rem;letter-spacing:0.03em;">
+    <p style="font-family:monospace;font-size:1rem;color:#2D5AF0;margin:0 0 0.85rem;letter-spacing:0.03em;">
       Y = 0.299&thinsp;R + 0.587&thinsp;G + 0.114&thinsp;B
     </p>
     <p class="explain">
@@ -410,12 +410,12 @@
       <div>
         <div class="col-label">{{ team_a }} — row 16 DCT decomposition</div>
         <canvas id="wave-a" width="520" height="400"
-                style="width:100%;border-radius:0.5rem;border:1px solid #1f2937;background:#020617;"></canvas>
+                style="width:100%;border-radius:0.5rem;border:1px solid #c4c6d0;background:#ffffff;"></canvas>
       </div>
       <div>
         <div class="col-label">{{ team_b }} — row 16 DCT decomposition</div>
         <canvas id="wave-b" width="520" height="400"
-                style="width:100%;border-radius:0.5rem;border:1px solid #1f2937;background:#020617;"></canvas>
+                style="width:100%;border-radius:0.5rem;border:1px solid #c4c6d0;background:#ffffff;"></canvas>
       </div>
     </div>
     <div class="callout" style="margin-top:0.65rem;">
@@ -432,8 +432,8 @@
       The result is a 32&times;32 grid where <strong>the column index is the horizontal
       frequency k</strong> and the row index is the vertical frequency.
       The colour-coded headers on the heatmap below match the wave colours above — trace
-      <em>k</em>=1&thinsp;<span style="color:#ef4444;">&#9632;</span> (red) from the chart to
-      column&nbsp;1 of the grid, <em>k</em>=2&thinsp;<span style="color:#f97316;">&#9632;</span>
+      <em>k</em>=1&thinsp;<span style="color:#ba1a1a;">&#9632;</span> (red) from the chart to
+      column&nbsp;1 of the grid, <em>k</em>=2&thinsp;<span style="color:#8a5300;">&#9632;</span>
       to column&nbsp;2, and so on.
     </p>
 
@@ -442,24 +442,24 @@
       <div>
         <div class="col-label" style="margin-bottom:0.4rem;">Frequency layout</div>
         <div class="freq-diagram">
-          <div class="freq-cell" style="background:#6687fc;">DC<br>avg</div>
-          <div class="freq-cell" style="background:#4f6ee0;">horiz<br>low</div>
-          <div class="freq-cell" style="background:#3858c8;">horiz<br>mid</div>
-          <div class="freq-cell" style="background:#2644b0;">horiz<br>high</div>
-          <div class="freq-cell" style="background:#4f6ee0;">vert<br>low</div>
-          <div class="freq-cell" style="background:#3858c8;">diag</div>
-          <div class="freq-cell" style="background:#2644b0;">—</div>
-          <div class="freq-cell" style="background:#162898;">—</div>
-          <div class="freq-cell" style="background:#3858c8;">vert<br>mid</div>
-          <div class="freq-cell" style="background:#2644b0;">—</div>
-          <div class="freq-cell" style="background:#162898;">high<br>mix</div>
-          <div class="freq-cell" style="background:#0c1870;">—</div>
-          <div class="freq-cell" style="background:#2644b0;">vert<br>high</div>
-          <div class="freq-cell" style="background:#162898;">—</div>
-          <div class="freq-cell" style="background:#0c1870;">—</div>
-          <div class="freq-cell" style="background:#060e40;">noise</div>
+          <div class="freq-cell" style="background:#2D5AF0;">DC<br>avg</div>
+          <div class="freq-cell" style="background:#2D5AF0;">horiz<br>low</div>
+          <div class="freq-cell" style="background:#2D5AF0;">horiz<br>mid</div>
+          <div class="freq-cell" style="background:#2D5AF0;">horiz<br>high</div>
+          <div class="freq-cell" style="background:#2D5AF0;">vert<br>low</div>
+          <div class="freq-cell" style="background:#2D5AF0;">diag</div>
+          <div class="freq-cell" style="background:#2D5AF0;">—</div>
+          <div class="freq-cell" style="background:#2D5AF0;">—</div>
+          <div class="freq-cell" style="background:#2D5AF0;">vert<br>mid</div>
+          <div class="freq-cell" style="background:#2D5AF0;">—</div>
+          <div class="freq-cell" style="background:#2D5AF0;">high<br>mix</div>
+          <div class="freq-cell" style="background:#dde1ff;">—</div>
+          <div class="freq-cell" style="background:#2D5AF0;">vert<br>high</div>
+          <div class="freq-cell" style="background:#2D5AF0;">—</div>
+          <div class="freq-cell" style="background:#dde1ff;">—</div>
+          <div class="freq-cell" style="background:#dde1ff;">noise</div>
         </div>
-        <div style="font-size:0.7rem;color:#4b5563;margin-top:0.35rem;">
+        <div style="font-size:0.7rem;color:#747780;margin-top:0.35rem;">
           Blue outline = region kept for hash
         </div>
       </div>
@@ -504,12 +504,12 @@
       <div>
         <div class="col-label">{{ team_a }} — 8×8 coefficients</div>
         <div id="box-dct8-a" style="overflow-x:auto;"><span class="canvas-loading" style="padding:1rem;display:block;">Loading&hellip;</span></div>
-        <div id="median-a" class="meta-strip" style="margin-top:0.4rem;font-family:monospace;color:#6b7280;"></div>
+        <div id="median-a" class="meta-strip" style="margin-top:0.4rem;font-family:monospace;color:#43474f;"></div>
       </div>
       <div>
         <div class="col-label">{{ team_b }} — 8×8 coefficients</div>
         <div id="box-dct8-b" style="overflow-x:auto;"><span class="canvas-loading" style="padding:1rem;display:block;">Loading&hellip;</span></div>
-        <div id="median-b" class="meta-strip" style="margin-top:0.4rem;font-family:monospace;color:#6b7280;"></div>
+        <div id="median-b" class="meta-strip" style="margin-top:0.4rem;font-family:monospace;color:#43474f;"></div>
       </div>
     </div>
 
@@ -525,20 +525,20 @@
     <div class="two-col">
       <div>
         <div class="col-label">{{ team_a }} — progressive quantisation</div>
-        <div style="font-size:0.65rem;color:#6b7280;margin-bottom:0.25rem;">full 32&times;32 grayscale</div>
+        <div style="font-size:0.65rem;color:#43474f;margin-bottom:0.25rem;">full 32&times;32 grayscale</div>
         <div class="canvas-box" id="box-orig-a"><span class="canvas-loading">Loading&hellip;</span></div>
-        <div style="font-size:0.65rem;color:#6b7280;margin:0.5rem 0 0.25rem;">8&times;8 DCT reconstruction (64 floats)</div>
+        <div style="font-size:0.65rem;color:#43474f;margin:0.5rem 0 0.25rem;">8&times;8 DCT reconstruction (64 floats)</div>
         <div class="canvas-box" id="box-recon-a"><span class="canvas-loading">Loading&hellip;</span></div>
-        <div style="font-size:0.65rem;color:#6b7280;margin:0.5rem 0 0.25rem;">binary-quantised DCT reconstruction (64 bits, normalised)</div>
+        <div style="font-size:0.65rem;color:#43474f;margin:0.5rem 0 0.25rem;">binary-quantised DCT reconstruction (64 bits, normalised)</div>
         <div class="canvas-box" id="box-binarized-a"><span class="canvas-loading">Loading&hellip;</span></div>
       </div>
       <div>
         <div class="col-label">{{ team_b }} — progressive quantisation</div>
-        <div style="font-size:0.65rem;color:#6b7280;margin-bottom:0.25rem;">full 32&times;32 grayscale</div>
+        <div style="font-size:0.65rem;color:#43474f;margin-bottom:0.25rem;">full 32&times;32 grayscale</div>
         <div class="canvas-box" id="box-orig-b"><span class="canvas-loading">Loading&hellip;</span></div>
-        <div style="font-size:0.65rem;color:#6b7280;margin:0.5rem 0 0.25rem;">8&times;8 DCT reconstruction (64 floats)</div>
+        <div style="font-size:0.65rem;color:#43474f;margin:0.5rem 0 0.25rem;">8&times;8 DCT reconstruction (64 floats)</div>
         <div class="canvas-box" id="box-recon-b"><span class="canvas-loading">Loading&hellip;</span></div>
-        <div style="font-size:0.65rem;color:#6b7280;margin:0.5rem 0 0.25rem;">binary-quantised DCT reconstruction (64 bits, normalised)</div>
+        <div style="font-size:0.65rem;color:#43474f;margin:0.5rem 0 0.25rem;">binary-quantised DCT reconstruction (64 bits, normalised)</div>
         <div class="canvas-box" id="box-binarized-b"><span class="canvas-loading">Loading&hellip;</span></div>
       </div>
     </div>
@@ -610,11 +610,11 @@
     <div class="hamming-row">
       <div class="hamming-big">{{ hamming }}</div>
       <div>
-        <div style="font-size:0.92rem;color:#f3f6e7;font-weight:600;">bit{{ hamming|pluralize }} differ</div>
+        <div style="font-size:0.92rem;color:#1b1c1c;font-weight:600;">bit{{ hamming|pluralize }} differ</div>
         <div class="hamming-desc">out of 64 — {{ similarity_pct }}% match</div>
       </div>
       <div class="hamming-bar-wrap">
-        <div style="font-size:0.7rem;color:#6b7280;margin-bottom:0.25rem;display:flex;justify-content:space-between;">
+        <div style="font-size:0.7rem;color:#43474f;margin-bottom:0.25rem;display:flex;justify-content:space-between;">
           <span>0 (identical)</span><span>64 (unrelated)</span>
         </div>
         <div class="hamming-bar-bg">
@@ -624,7 +624,7 @@
     </div>
 
     <p class="explain">
-      Differing bits are highlighted in <span style="color:#ef4444;font-weight:600;">red</span> below.
+      Differing bits are highlighted in <span style="color:#ba1a1a;font-weight:600;">red</span> below.
     </p>
 
     <div class="two-col">
@@ -671,10 +671,10 @@
 
   <!-- ── Navigation ──────────────────────────────────────────────────── -->
   <div style="margin-bottom:2rem;display:flex;gap:1.5rem;flex-wrap:wrap;font-size:0.85rem;">
-    <a href="{% url 'reports:image_match_detail' im.image_match_id %}" style="color:#6687fc;">
+    <a href="{% url 'reports:image_match_detail' im.image_match_id %}" style="color:#2D5AF0;">
       View this image match in the comparison tool &rarr;
     </a>
-    <a href="{% url 'reports:methodology_text' %}" style="color:#9ca3af;">
+    <a href="{% url 'reports:methodology_text' %}" style="color:#43474f;">
       See how text similarity works &rarr;
     </a>
   </div>
@@ -726,7 +726,7 @@ function highlightRow(canvas, row, alpha) {
   ctx.fillStyle = `rgba(102,135,252,${alpha})`;
   ctx.fillRect(0, y, canvas.width, CELL);
   // Solid border lines (top & bottom of the strip)
-  ctx.strokeStyle = '#6687fc';
+  ctx.strokeStyle = '#2D5AF0';
   ctx.lineWidth   = 1.5;
   ctx.beginPath();
   ctx.moveTo(0, y + 0.75);         ctx.lineTo(canvas.width, y + 0.75);
@@ -838,7 +838,7 @@ function renderWavePanel(grayMat, canvasId) {
   const ctx = canvas.getContext('2d');
 
   // Clear
-  ctx.fillStyle = '#020617';
+  ctx.fillStyle = '#e5e2e1';
   ctx.fillRect(0, 0, W, H);
 
   const PAD_L   = 52;   // left margin for labels
@@ -848,19 +848,19 @@ function renderWavePanel(grayMat, canvasId) {
 
   // Colours: DC neutral, then rainbow low→high freq
   const COLORS = [
-    '#6b7280',  // k=0  DC   grey
-    '#ef4444',  // k=1       red
-    '#f97316',  // k=2       orange
-    '#eab308',  // k=3       yellow
-    '#22c55e',  // k=4       green
-    '#06b6d4',  // k=5       cyan
-    '#6687fc',  // k=6       blue (brand)
-    '#a855f7',  // k=7       purple
+    '#43474f',  // k=0  DC   grey
+    '#ba1a1a',  // k=1       red
+    '#8a5300',  // k=2       orange
+    '#8a5300',  // k=3       yellow
+    '#166534',  // k=4       green
+    '#2D5AF0',  // k=5       cyan
+    '#2D5AF0',  // k=6       blue (brand)
+    '#6d28d9',  // k=7       purple
   ];
 
   // ── Text style helper ──────────────────────────────────────────
   function label(text, x, y, color, size) {
-    ctx.fillStyle = color || '#4b5563';
+    ctx.fillStyle = color || '#747780';
     ctx.font = `${size||9}px system-ui, sans-serif`;
     ctx.textAlign = 'left';
     ctx.fillText(text, x, y);
@@ -868,7 +868,7 @@ function renderWavePanel(grayMat, canvasId) {
 
   // ── Thin horizontal rule ───────────────────────────────────────
   function hRule(y) {
-    ctx.strokeStyle = '#1f2937';
+    ctx.strokeStyle = '#e5e2e1';
     ctx.lineWidth   = 0.5;
     ctx.beginPath(); ctx.moveTo(PAD_L, y); ctx.lineTo(PAD_L + graphW, y); ctx.stroke();
   }
@@ -920,7 +920,7 @@ function renderWavePanel(grayMat, canvasId) {
   // ── Section 1: Original row luminosity ────────────────────────
   label('Pixel', 0, y + 12);
   label('row 16', 0, y + 22);
-  ctx.fillStyle = '#0d1626';
+  ctx.fillStyle = '#e5e2e1';
   ctx.fillRect(PAD_L, y, graphW, ORIG_H);
 
   // Grayscale bars
@@ -938,14 +938,14 @@ function renderWavePanel(grayMat, canvasId) {
     const yy = y + ORIG_H - 2 - ((row[n] - rowMin) / (rowMax - rowMin + 0.001)) * (ORIG_H - 4);
     n === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
   }
-  ctx.strokeStyle = '#6687fc';
+  ctx.strokeStyle = '#2D5AF0';
   ctx.lineWidth   = 1.5;
   ctx.stroke();
 
   y += ORIG_H + GAP;
 
   // ── Section separator ─────────────────────────────────────────
-  label('= sum of cosine waves:', PAD_L, y + 9, '#374151', 8);
+  label('= sum of cosine waves:', PAD_L, y + 9, '#c4c6d0', 8);
   hRule(y + 12);
   y += SEC_GAP;
 
@@ -969,7 +969,7 @@ function renderWavePanel(grayMat, canvasId) {
     ctx.fillText(lbl, 0, y + COMP_H / 2 + 3);
 
     // Background strip
-    ctx.fillStyle = '#0d1626';
+    ctx.fillStyle = '#e5e2e1';
     ctx.fillRect(PAD_L, y, graphW, COMP_H);
 
     // Centre line
@@ -985,7 +985,7 @@ function renderWavePanel(grayMat, canvasId) {
   y += GAP;
 
   // ── Section separator ─────────────────────────────────────────
-  label('k=0..7 reconstruction vs original:', PAD_L, y + 9, '#374151', 8);
+  label('k=0..7 reconstruction vs original:', PAD_L, y + 9, '#c4c6d0', 8);
   hRule(y + 12);
   y += SEC_GAP;
 
@@ -998,7 +998,7 @@ function renderWavePanel(grayMat, canvasId) {
   const allMax  = Math.max(...allVals);
   const scY = v => y + RECON_H - 4 - ((v - allMin) / (allMax - allMin + 0.001)) * (RECON_H - 6);
 
-  ctx.fillStyle = '#0d1626';
+  ctx.fillStyle = '#e5e2e1';
   ctx.fillRect(PAD_L, y, graphW, RECON_H);
 
   // Original (white/dim)
@@ -1007,7 +1007,7 @@ function renderWavePanel(grayMat, canvasId) {
     const x = PAD_L + (n + 0.5) * pixW;
     n === 0 ? ctx.moveTo(x, scY(row[n])) : ctx.lineTo(x, scY(row[n]));
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.strokeStyle = '#43474f';
   ctx.lineWidth   = 1.5;
   ctx.stroke();
 
@@ -1017,33 +1017,33 @@ function renderWavePanel(grayMat, canvasId) {
     const x = PAD_L + (n + 0.5) * pixW;
     n === 0 ? ctx.moveTo(x, scY(recon[n])) : ctx.lineTo(x, scY(recon[n]));
   }
-  ctx.strokeStyle = '#6687fc';
+  ctx.strokeStyle = '#2D5AF0';
   ctx.lineWidth   = 2;
   ctx.stroke();
 
   y += RECON_H + 6;
 
   // Legend
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#43474f'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(PAD_L, y+4); ctx.lineTo(PAD_L+16, y+4); ctx.stroke();
-  label('original', PAD_L + 20, y + 7, '#6b7280', 8);
-  ctx.strokeStyle = '#6687fc'; ctx.lineWidth = 2;
+  label('original', PAD_L + 20, y + 7, '#43474f', 8);
+  ctx.strokeStyle = '#2D5AF0'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(PAD_L + 64, y+4); ctx.lineTo(PAD_L+80, y+4); ctx.stroke();
-  label('k=0–7 sum', PAD_L + 84, y + 7, '#6b7280', 8);
+  label('k=0–7 sum', PAD_L + 84, y + 7, '#43474f', 8);
 }
 
 /* ── Render DCT heatmap (32×32) ─────────────────────────────── */
 
 // Wave panel colours — must match COLORS array in renderWavePanel
 const WAVE_COLORS = [
-  '#6b7280',  // k=0  DC   grey
-  '#ef4444',  // k=1       red
-  '#f97316',  // k=2       orange
-  '#eab308',  // k=3       yellow
-  '#22c55e',  // k=4       green
-  '#06b6d4',  // k=5       cyan
-  '#6687fc',  // k=6       blue (brand)
-  '#a855f7',  // k=7       purple
+  '#43474f',  // k=0  DC   grey
+  '#ba1a1a',  // k=1       red
+  '#8a5300',  // k=2       orange
+  '#8a5300',  // k=3       yellow
+  '#166534',  // k=4       green
+  '#2D5AF0',  // k=5       cyan
+  '#2D5AF0',  // k=6       blue (brand)
+  '#6d28d9',  // k=7       purple
 ];
 
 function renderDCTHeatmap(dct) {
@@ -1061,7 +1061,7 @@ function renderDCTHeatmap(dct) {
   const ctx = c.getContext('2d');
 
   // Header background
-  ctx.fillStyle = '#020617';
+  ctx.fillStyle = '#e5e2e1';
   ctx.fillRect(0, 0, c.width, HEADER);
 
   // Coloured tick marks + k labels for columns 0..7
@@ -1088,7 +1088,7 @@ function renderDCTHeatmap(dct) {
   }
 
   // Red outline around 8×8 region
-  ctx.strokeStyle = '#ef4444';
+  ctx.strokeStyle = '#ba1a1a';
   ctx.lineWidth   = 2;
   ctx.strokeRect(1, HEADER + 1, 8*CELL-1, 8*CELL-1);
 
@@ -1107,7 +1107,7 @@ function renderDCT8(block, med) {
   ctx.textBaseline = 'middle';
 
   // Header background
-  ctx.fillStyle = '#020617';
+  ctx.fillStyle = '#e5e2e1';
   ctx.fillRect(0, 0, c.width, HEADER);
 
   // Coloured k-label header for each column
@@ -1132,11 +1132,11 @@ function renderDCT8(block, med) {
     else       { r=20; g=Math.round(50*(-n)); b=Math.round(220*(-n)); }
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.fillRect(x*CELL, HEADER + y*CELL, CELL, CELL);
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.strokeStyle = 'rgba(0,40,85,0.25)';
     ctx.lineWidth   = 0.5;
     ctx.strokeRect(x*CELL, HEADER + y*CELL, CELL, CELL);
 
-    ctx.fillStyle = v>med ? '#fff' : 'rgba(255,255,255,0.38)';
+    ctx.fillStyle = v>med ? '#1b1c1c' : '#43474f';
     ctx.font = '9px monospace';
     ctx.fillText(Math.round(v).toLocaleString(), x*CELL+CELL/2, HEADER + y*CELL+CELL/2);
   }

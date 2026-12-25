@@ -8,20 +8,17 @@
   margin-bottom: 1.5rem;
 }
 .page-header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
   margin: 0 0 0.25rem;
-  color: #f3f6e7;
 }
-.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; }
+.page-header .subtitle { color: #43474f; font-size: 0.9rem; }
 
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #f3f6e7;
+  color: #001430;
   margin: 1.5rem 0 0.75rem;
   padding-bottom: 0.4rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
 }
 
 /* subscription grid */
@@ -32,16 +29,16 @@
   margin-bottom: 1rem;
 }
 .sub-card {
-  background: #111827;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
 }
-.sub-card .card-title { font-weight: 600; color: #f3f6e7; font-size: 0.9rem; }
-.sub-card .card-type  { font-size: 0.8rem; color: #9ca3af; }
+.sub-card .card-title { font-weight: 600; color: #001430; font-size: 0.9rem; }
+.sub-card .card-type  { font-size: 0.8rem; color: #43474f; }
 .sub-card .card-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
 
 .btn-sm {
@@ -53,15 +50,15 @@
   border: none;
   text-decoration: none;
 }
-.btn-primary { background: #6687fc; color: #fff; }
-.btn-danger  { background: #dc2626; color: #fff; }
-.btn-ghost   { background: #1f2937; color: #9ca3af; }
+.btn-primary { background: #2D5AF0; color: #ffffff; }
+.btn-danger  { background: #ba1a1a; color: #ffffff; }
+.btn-ghost   { background: #f0eded; color: #43474f; }
 
 /* add subscription form */
 .add-form {
-  background: #111827;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
@@ -69,11 +66,11 @@
   align-items: flex-end;
   margin-bottom: 1rem;
 }
-.add-form label { font-size: 0.8rem; color: #9ca3af; display: block; margin-bottom: 0.25rem; }
+.add-form label { font-size: 0.8rem; color: #43474f; display: block; margin-bottom: 0.25rem; }
 .add-form select, .add-form input {
-  background: #0d1220;
-  border: 1px solid #374151;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   border-radius: 0.5rem;
   padding: 0.4rem 0.65rem;
   font-size: 0.85rem;
@@ -89,23 +86,23 @@
 .notif-table th {
   text-align: left;
   padding: 0.4rem 0.6rem;
-  color: #9ca3af;
+  color: #43474f;
   font-size: 0.75rem;
-  text-transform: uppercase;
+  font-family: 'Work Sans', sans-serif; text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
 }
 .notif-table td {
   padding: 0.55rem 0.6rem;
-  border-bottom: 1px solid #111827;
-  color: #d1d5db;
+  border-bottom: 1px solid #c4c6d0;
+  color: #43474f;
 }
-.notif-table tr.unread td { color: #f3f6e7; font-weight: 500; }
+.notif-table tr.unread td { color: #1b1c1c; font-weight: 500; }
 .read-dot {
   display: inline-block;
   width: 8px; height: 8px;
   border-radius: 50%;
-  background: #6687fc;
+  background: #2D5AF0;
   margin-right: 0.4rem;
   vertical-align: middle;
 }
@@ -195,10 +192,10 @@
         {% if not n.is_read %}<span class="read-dot"></span>{% endif %}
         {{ n.message }}
       </td>
-      <td style="white-space:nowrap; color:#9ca3af;">{{ n.created_at|date:"M j, g:i A" }}</td>
+      <td style="white-space:nowrap; color:#43474f;">{{ n.created_at|date:"M j, g:i A" }}</td>
       <td>
         {% if n.is_read %}
-          <span style="color:#6b7280; font-size:0.8rem;">Read</span>
+          <span style="color:#43474f; font-size:0.8rem;">Read</span>
         {% else %}
           <button class="btn-sm btn-ghost" onclick="markRead({{ n.notification_id }}, this)">Dismiss</button>
         {% endif %}

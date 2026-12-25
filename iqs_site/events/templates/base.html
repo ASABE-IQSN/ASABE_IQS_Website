@@ -176,6 +176,100 @@
     }
     .logout-button:hover { color: #2D5AF0; }
 
+    /* ── Shared defaults ────────────────────────────────────────────────
+       Tailwind's reset strips headings, links, lists and form controls.
+       These restore them in the site style for any element that does not
+       carry its own classes. Specificity is kept low on purpose so page
+       styles and utility classes always win. */
+    .wrap :where(h1, h2, h3):where(:not([class*="font-"])) {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 600;
+      color: #002855;
+    }
+    .wrap :where(h1:not([class])) { font-size: 32px; line-height: 40px; margin: 0 0 0.75rem; }
+    @media (max-width: 768px) { .wrap :where(h1:not([class])) { font-size: 28px; line-height: 36px; } }
+    .wrap :where(h2:not([class])) { font-size: 24px; line-height: 32px; margin: 0 0 0.75rem; }
+    .wrap :where(h3:not([class])) { font-size: 20px; line-height: 28px; margin: 0 0 0.5rem; }
+    .wrap :where(table, ul, p, form) + :where(h2:not([class])) { margin-top: 1.5rem; }
+    .wrap :where(p:not([class])) { margin: 0 0 0.75rem; }
+    .wrap :where(ul:not([class])) { list-style: disc; padding-left: 1.5rem; margin: 0 0 0.75rem; }
+    .wrap :where(ol:not([class])) { list-style: decimal; padding-left: 1.5rem; margin: 0 0 0.75rem; }
+    .wrap :where(a:not([class])) { color: #2D5AF0; }
+    .wrap :where(a:not([class])):hover { text-decoration: underline; }
+
+    :where(.wrap table:not([class])) { width: 100%; }
+    :where(.wrap table:not([class])) th {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-align: left;
+      color: #43474f;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid #c4c6d0;
+    }
+    :where(.wrap table:not([class])) td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #f0eded; }
+
+    .wrap input:where(:not([class], [type=hidden], [type=checkbox], [type=radio], [type=submit], [type=button], [type=range], [type=color], [type=file])),
+    .wrap select:where(:not([class])),
+    .wrap input:where(.opt-input),
+    .wrap textarea:where(:not([class])) {
+      background-color: #ffffff;
+      color: #1b1c1c;
+      border: 1px solid #c4c6d0;
+      border-radius: 0.25rem;
+    }
+    .wrap button:where(:not([class])),
+    .wrap input:where([type=submit]:not([class])) {
+      background: #001430;
+      color: #ffffff;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      padding: 0.5rem 1.25rem;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wrap button:where(:not([class])):hover,
+    .wrap input:where([type=submit]:not([class])):hover { background: #2D5AF0; }
+
+    /* Narrow centred card for login, signup and other single-purpose forms */
+    .auth-card {
+      max-width: 460px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: #ffffff;
+      border: 1px solid #c4c6d0;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 40, 85, 0.12);
+    }
+    .auth-card label { display: block; margin-bottom: 0.25rem; font-size: 14px; font-weight: 600; }
+    .auth-card form { margin-bottom: 1rem; }
+    .auth-card input:not([type=hidden], [type=checkbox], [type=radio], [type=submit]),
+    .auth-card select,
+    .auth-card button[type=submit],
+    .form-stack input:not([type=hidden], [type=checkbox], [type=radio], [type=submit], [type=file]),
+    .form-stack textarea { width: 100%; }
+    .errorlist, .wrap .error { color: #ba1a1a; font-size: 14px; }
+
+    .announcement-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 0 0 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #f6f3f2;
+      border: 1px solid #c4c6d0;
+      border-left: 4px solid #F0AD4E;
+      border-radius: 0.25rem;
+      font-size: 14px;
+      line-height: 20px;
+      color: #43474f;
+    }
+    .announcement-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
     {% block extra_styles %}{% endblock %}
   </style>
 
@@ -211,11 +305,7 @@
   <header id="site-header" class="top-0 sticky z-50 bg-surface border-b border-outline-variant transition-all">
     <div class="max-w-[1200px] mx-auto px-margin-mobile md:px-margin-desktop flex justify-between items-center w-full h-20">
       <a href="{% url 'events:landing' %}" class="flex items-center gap-3 group">
-        <span class="material-symbols-outlined text-primary text-3xl">agriculture</span>
-        <span class="flex flex-col leading-none">
-          <span class="font-headline-md text-headline-sm text-primary group-hover:text-royal-accent transition-colors">IQS Connect</span>
-          <span class="font-label-caps text-[10px] tracking-widest uppercase text-on-surface-variant hidden sm:block">International Quarter Scale</span>
-        </span>
+        <img src="{% static 'events/images/ASABE-IQS-logo-navy.png' %}" alt="ASABE International Quarter Scale Student Design Competition" width="815" height="240" class="h-12 md:h-14 w-auto group-hover:opacity-80 transition-opacity">
       </a>
 
       <nav class="hidden md:flex gap-8 items-center">

@@ -12,12 +12,9 @@
 }
 .dashboard-header h1 {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #f3f6e7;
 }
-.back-link { font-size: 0.85rem; color: #6b7280; }
-.back-link:hover { color: #9ca3af; }
+.back-link { font-size: 0.85rem; color: #43474f; }
+.back-link:hover { color: #43474f; }
 
 .section { margin-bottom: 2.5rem; }
 .section-header {
@@ -25,37 +22,37 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
-.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #e5e7eb; }
-.badge { background: #1f2937; color: #9ca3af; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
-.badge.highlight { background: #1e3a5f; color: #6687fc; }
+.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #001430; }
+.badge { background: #f0eded; color: #43474f; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
+.badge.highlight { background: #dde1ff; color: #2D5AF0; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-th { text-align: left; color: #6b7280; font-weight: 600; padding: 0.4rem 0.6rem; border-bottom: 1px solid #1f2937; white-space: nowrap; cursor: pointer; user-select: none; }
-th:hover { color: #9ca3af; }
+th { text-align: left; color: #43474f; font-weight: 600; padding: 0.4rem 0.6rem; border-bottom: 1px solid #c4c6d0; white-space: nowrap; cursor: pointer; user-select: none; }
+th:hover { color: #43474f; }
 th.sorted-asc::after { content: " ▲"; font-size: 0.65rem; }
 th.sorted-desc::after { content: " ▼"; font-size: 0.65rem; }
-td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #111827; color: #d1d5db; vertical-align: middle; }
-tr:hover td { background: #0f172a; }
+td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #c4c6d0; color: #43474f; vertical-align: middle; }
+tr:hover td { background: #f6f3f2; }
 .mono { font-family: monospace; font-size: 0.78rem; }
-.ts { color: #6b7280; white-space: nowrap; font-size: 0.78rem; }
+.ts { color: #43474f; white-space: nowrap; font-size: 0.78rem; }
 .overflow-x { overflow-x: auto; }
-.empty-note { color: #4b5563; font-size: 0.85rem; padding: 0.5rem 0; }
+.empty-note { color: #747780; font-size: 0.85rem; padding: 0.5rem 0; }
 
 /* ISP grouping indicator */
 .isp-bar {
   display: inline-block;
   height: 6px;
   border-radius: 3px;
-  background: #6687fc;
+  background: #2D5AF0;
   vertical-align: middle;
   margin-left: 0.5rem;
 }
 .day-badge {
-  background: #1e3a5f;
-  color: #6687fc;
+  background: #dde1ff;
+  color: #2D5AF0;
   border-radius: 9999px;
   padding: 0.1rem 0.45rem;
   font-size: 0.72rem;
@@ -95,7 +92,7 @@ tr:hover td { background: #0f172a; }
   <div class="section-header">
     <h2>Known IP Addresses</h2>
     <span class="badge {% if ip_rows %}highlight{% endif %}">{{ ip_rows|length }}</span>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">
       sorted by total views · click IP to drill down · click headers to sort
     </span>
   </div>
@@ -125,9 +122,9 @@ tr:hover td { background: #0f172a; }
         data-last="{{ row.last_seen|date:'U'|default:'0' }}"
       >
         <td class="mono">
-          <a href="{% url 'stats:ip_drill' %}?ip={{ row.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#6687fc;">{{ row.ip }}</a>
+          <a href="{% url 'stats:ip_drill' %}?ip={{ row.ip|urlencode }}&date={{ selected_date|date:'Y-m-d' }}" style="color:#2D5AF0;">{{ row.ip }}</a>
         </td>
-        <td style="color:#e5e7eb;">
+        <td style="color:#1b1c1c;">
           {{ row.isp|default:"—" }}
         </td>
         <td>
@@ -140,7 +137,7 @@ tr:hover td { background: #0f172a; }
           {% if row.day_views %}
             <span class="day-badge">{{ row.day_views }}</span>
           {% else %}
-            <span style="color:#4b5563;">—</span>
+            <span style="color:#747780;">—</span>
           {% endif %}
         </td>
         <td class="ts">

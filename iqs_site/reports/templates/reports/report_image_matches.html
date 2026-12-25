@@ -5,9 +5,9 @@
 
 {% block extra_styles %}
   .card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
     margin-bottom: 1rem;
   }
@@ -23,7 +23,7 @@
 
   .card-heading .min-dist {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     flex-shrink: 0;
   }
 
@@ -34,16 +34,16 @@
 
   th, td {
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
     text-align: left;
     font-size: 0.88rem;
     vertical-align: middle;
   }
 
   th {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.75rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
@@ -58,10 +58,10 @@
     height: 6px;
     border-radius: 3px;
     /* low distance = very similar → red; high distance = barely flagged → blue */
-    background: #6687fc;
+    background: #2D5AF0;
   }
 
-  .dist-bar.close { background: #ef4444; }
+  .dist-bar.close { background: #ba1a1a; }
 
   .img-thumb {
     display: block;
@@ -70,8 +70,8 @@
     width: auto;
     height: auto;
     border-radius: 0.4rem;
-    border: 1px solid #1f2937;
-    background: #060d1a;
+    border: 1px solid #c4c6d0;
+    background: #ffffff;
     object-fit: contain;
   }
 
@@ -84,15 +84,15 @@
 
   .img-cell .pg-label {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: #43474f;
     white-space: nowrap;
   }
 
   .btn-sm {
-    background: #6687fc;
-    border: 1px solid #6687fc;
-    color: #020617;
-    border-radius: 999px;
+    background: #2D5AF0;
+    border: 1px solid #2D5AF0;
+    color: #ffffff;
+    border-radius: 0.25rem;
     padding: 0.25rem 0.7rem;
     font-weight: 600;
     text-decoration: none;
@@ -102,9 +102,9 @@
 
   .btn-sm-ghost {
     background: transparent;
-    border: 1px solid #334155;
-    color: #9ca3af;
-    border-radius: 999px;
+    border: 1px solid #c4c6d0;
+    color: #43474f;
+    border-radius: 0.25rem;
     padding: 0.2rem 0.6rem;
     font-weight: 500;
     text-decoration: none;
@@ -113,13 +113,13 @@
   }
 
   .btn-sm-ghost:hover {
-    border-color: #6687fc;
-    color: #6687fc;
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 {% endblock %}
@@ -133,8 +133,8 @@
     <h1 style="margin:0;">Image Matches</h1>
     <a class="btn-sm" href="{% url 'reports:report_download' report.report_id %}" target="_blank">View Report &rarr;</a>
   </div>
-  <p style="color:#9ca3af;margin:0 0 1.25rem;font-size:0.9rem;">
-    <strong style="color:#f3f6e7;">{{ report.event_team.team.team_name }}</strong>
+  <p style="color:#43474f;margin:0 0 1.25rem;font-size:0.9rem;">
+    <strong style="color:#1b1c1c;">{{ report.event_team.team.team_name }}</strong>
     &mdash; {{ report_type_label }}
     ({{ report.event_team.event.event_name }})
   </p>
@@ -142,16 +142,16 @@
   {% include "reports/_job_selector.html" %}
 
   {% if no_images %}
-    <p style="color:#9ca3af;">No images have been extracted from this report yet. Run an analysis from the dashboard first.</p>
+    <p style="color:#43474f;">No images have been extracted from this report yet. Run an analysis from the dashboard first.</p>
   {% elif not match_groups %}
-    <p style="color:#9ca3af;">No matching images found for this report.</p>
+    <p style="color:#43474f;">No matching images found for this report.</p>
   {% else %}
     {% for group in match_groups %}
       <div class="card">
         <div class="card-heading">
           <span>
             <strong>{{ group.team_name }}</strong>
-            <span style="color:#9ca3af;font-size:0.85rem;">
+            <span style="color:#43474f;font-size:0.85rem;">
               &mdash; {{ group.report_type_label }} &mdash; {{ group.event_name }}
             </span>
           </span>

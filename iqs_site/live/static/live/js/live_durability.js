@@ -29,8 +29,8 @@ function initChart() {
           label: "Speed (mph)",
           data: [],
           yAxisID: "ySpeed",
-          borderColor: "rgb(96, 165, 250)",
-          backgroundColor: "rgba(96, 165, 250, 0.5)",
+          borderColor: "#2D5AF0",
+          backgroundColor: "rgba(45,90,240,0.5)",
           showLine: true,
           pointRadius: 2
         },
@@ -38,8 +38,8 @@ function initChart() {
           label: "Pressure (psi)",
           data: [],
           yAxisID: "yPressure",
-          borderColor: "rgb(52, 211, 153)",
-          backgroundColor: "rgba(52, 211, 153, 0.5)",
+          borderColor: "#15803d",
+          backgroundColor: "rgba(21,128,61,0.5)",
           showLine: true,
           pointRadius: 2
         },
@@ -47,8 +47,8 @@ function initChart() {
           label: "Power (hp)",
           data: [],
           yAxisID: "yPower",
-          borderColor: "rgb(251, 191, 36)",
-          backgroundColor: "rgba(251, 191, 36, 0.5)",
+          borderColor: "#F0AD4E",
+          backgroundColor: "rgba(240,173,78,0.5)",
           showLine: true,
           pointRadius: 2
         }
@@ -62,31 +62,31 @@ function initChart() {
         x: {
           type: "linear",
           title: { text: "Elapsed Time (seconds)", display: true },
-          ticks: { color: "rgba(255, 255, 255, 0.7)" },
-          grid: { color: "rgba(255, 255, 255, 0.1)" }
+          ticks: { color: "#43474f" },
+          grid: { color: "rgba(0,40,85,0.1)" }
         },
         ySpeed: {
           position: "left",
           title: { text: "Speed (mph)", display: true },
-          ticks: { color: "rgb(96, 165, 250)" },
-          grid: { color: "rgba(96, 165, 250, 0.1)" }
+          ticks: { color: "#2D5AF0" },
+          grid: { color: "rgba(45,90,240,0.1)" }
         },
         yPressure: {
           position: "right",
           title: { text: "Pressure (psi)", display: true },
-          ticks: { color: "rgb(52, 211, 153)" },
+          ticks: { color: "#166534" },
           grid: { drawOnChartArea: false }
         },
         yPower: {
           position: "right",
           title: { text: "Power (hp)", display: true },
-          ticks: { color: "rgb(251, 191, 36)" },
+          ticks: { color: "#8a5300" },
           grid: { drawOnChartArea: false }
         }
       },
       plugins: {
         legend: {
-          labels: { color: "rgba(255, 255, 255, 0.8)" }
+          labels: { color: "#43474f" }
         }
       }
     }

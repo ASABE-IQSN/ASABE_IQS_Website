@@ -12,7 +12,7 @@
 
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -24,22 +24,22 @@
     flex-wrap: wrap;
   }
 
-  .compare-header h1 { margin: 0; font-size: 1.1rem; }
+  .compare-header h1 { margin: 0; }
 
   .sim-badge {
-    background: rgba(102,135,252,0.15);
-    border: 1px solid rgba(102,135,252,0.4);
+    background: rgba(45,90,240,0.15);
+    border: 1px solid rgba(45,90,240,0.4);
     border-radius: 999px;
     padding: 0.2rem 0.65rem;
     font-size: 0.8rem;
-    color: #6687fc;
+    color: #2D5AF0;
   }
 
   .legend {
     display: flex;
     gap: 1.25rem;
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 0.9rem;
     flex-wrap: wrap;
     align-items: center;
@@ -81,9 +81,9 @@
 
   .col-label {
     font-size: 0.75rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #9ca3af;
+    color: #43474f;
     margin: 0 0 0.4rem;
   }
 
@@ -91,8 +91,8 @@
 
   .pdf-wrap {
     position: relative;
-    background: #1e293b;
-    border: 1px solid #1f2937;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     overflow: hidden;
     line-height: 0;
@@ -110,7 +110,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     pointer-events: none;
   }
 
@@ -130,23 +130,23 @@
   }
 
   .chunk-overlay.hl-a {
-    background: rgba(251,191,36,0.15);
-    border: 1.5px solid rgba(251,191,36,0.45);
+    background: rgba(240,173,78,0.15);
+    border: 1.5px solid rgba(240,173,78,0.45);
   }
 
   .chunk-overlay.hl-b {
-    background: rgba(34,197,94,0.15);
-    border: 1.5px solid rgba(34,197,94,0.45);
+    background: rgba(21,128,61,0.15);
+    border: 1.5px solid rgba(21,128,61,0.45);
   }
 
   .chunk-overlay.hl-a.active {
-    background: rgba(251,191,36,0.38);
-    border-color: rgba(251,191,36,0.85);
+    background: rgba(240,173,78,0.38);
+    border-color: rgba(240,173,78,0.85);
   }
 
   .chunk-overlay.hl-b.active {
-    background: rgba(34,197,94,0.38);
-    border-color: rgba(34,197,94,0.85);
+    background: rgba(21,128,61,0.38);
+    border-color: rgba(21,128,61,0.85);
   }
 
   /* ── Chunk sidebar ───────────────────────────────────────────── */
@@ -157,31 +157,31 @@
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: #e5e2e1 transparent;
   }
 
   .card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
   }
 
-  .card h2 { margin: 0 0 0.6rem; font-size: 0.9rem; color: #9ca3af; font-weight: 500; }
+  .card h2 { margin: 0 0 0.6rem; font-size: 0.9rem; color: #43474f; font-weight: 500; }
 
   table { width: 100%; border-collapse: collapse; }
 
   th, td {
     padding: 0.45rem 0.4rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
     text-align: left;
     font-size: 0.8rem;
   }
 
   th {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.68rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
@@ -192,20 +192,20 @@
     transition: background 0.1s;
   }
 
-  .chunk-row:hover { background: rgba(255,255,255,0.03); }
+  .chunk-row:hover { background: rgba(0,40,85,0.03); }
 
   .chunk-row.row-hover {
-    background: rgba(102,135,252,0.08);
-    outline: 1px solid rgba(102,135,252,0.25);
+    background: rgba(45,90,240,0.08);
+    outline: 1px solid rgba(45,90,240,0.25);
   }
 
   .chunk-row.selected {
-    background: rgba(102,135,252,0.12);
-    outline: 1px solid rgba(102,135,252,0.4);
+    background: rgba(45,90,240,0.12);
+    outline: 1px solid rgba(45,90,240,0.4);
   }
 
   .snippet {
-    color: #9ca3af;
+    color: #43474f;
     white-space: normal;
     overflow-wrap: break-word;
     display: block;
@@ -218,14 +218,14 @@
     font-weight: 700;
     border-radius: 999px;
     padding: 0.1rem 0.4rem;
-    border: 1px solid rgba(102,135,252,0.35);
-    color: #6687fc;
+    border: 1px solid rgba(45,90,240,0.35);
+    color: #2D5AF0;
     white-space: nowrap;
   }
 
   .click-hint {
     font-size: 0.72rem;
-    color: #4b5563;
+    color: #747780;
     margin-bottom: 0.5rem;
   }
 {% endblock %}
@@ -237,16 +237,16 @@
 
   <div class="compare-header">
     <h1>
-      <span style="color:#fbbf24;">{{ team_a }}</span>&nbsp;pg.&nbsp;{{ pm.page_a.page_number }}
+      <span style="color:#8a5300;">{{ team_a }}</span>&nbsp;pg.&nbsp;{{ pm.page_a.page_number }}
       &nbsp;&harr;&nbsp;
-      <span style="color:#22c55e;">{{ team_b }}</span>&nbsp;pg.&nbsp;{{ pm.page_b.page_number }}
+      <span style="color:#166534;">{{ team_b }}</span>&nbsp;pg.&nbsp;{{ pm.page_b.page_number }}
     </h1>
     <span class="sim-badge">{% widthratio pm.similarity 1 100 %}% page similarity</span>
   </div>
 
   <div class="legend">
-    <span><span class="legend-dot" style="background:rgba(251,191,36,0.5);"></span>{{ team_a }} match</span>
-    <span><span class="legend-dot" style="background:rgba(34,197,94,0.5);"></span>{{ team_b }} match</span>
+    <span><span class="legend-dot" style="background:rgba(240,173,78,0.5);"></span>{{ team_a }} match</span>
+    <span><span class="legend-dot" style="background:rgba(21,128,61,0.5);"></span>{{ team_b }} match</span>
     <span>Hover a highlighted region to cross-highlight its match.</span>
   </div>
 
@@ -255,7 +255,7 @@
     <!-- Left PDF -->
     <div>
       <p class="col-label">
-        <strong style="color:#fbbf24;">{{ team_a }}</strong>
+        <strong style="color:#8a5300;">{{ team_a }}</strong>
         &nbsp;&mdash;&nbsp;{{ pm.page_a.report.event_team.event.event_name }}, page&nbsp;{{ pm.page_a.page_number }}
       </p>
       <div class="pdf-wrap" id="wrap-left">
@@ -274,8 +274,8 @@
           <thead>
             <tr>
               <th>Sim.</th>
-              <th style="color:#fbbf24;">{{ team_a }}</th>
-              <th style="color:#22c55e;">{{ team_b }}</th>
+              <th style="color:#8a5300;">{{ team_a }}</th>
+              <th style="color:#166534;">{{ team_b }}</th>
             </tr>
           </thead>
           <tbody>
@@ -297,7 +297,7 @@
     <!-- Right PDF -->
     <div>
       <p class="col-label">
-        <strong style="color:#22c55e;">{{ team_b }}</strong>
+        <strong style="color:#166534;">{{ team_b }}</strong>
         &nbsp;&mdash;&nbsp;{{ pm.page_b.report.event_team.event.event_name }}, page&nbsp;{{ pm.page_b.page_number }}
       </p>
       <div class="pdf-wrap" id="wrap-right">
@@ -309,16 +309,16 @@
   </div>
 
   {% if last_page_a or last_page_b %}
-    <h2 style="margin:1.75rem 0 0.25rem;font-size:1rem;color:#9ca3af;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;">Citations (last page)</h2>
-    <p style="font-size:0.8rem;color:#4b5563;margin:0 0 0.75rem;">The final page of each report — check whether the matched content is cited.</p>
+    <h2 style="margin:1.75rem 0 0.25rem;font-size:1rem;color:#43474f;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;">Citations (last page)</h2>
+    <p style="font-size:0.8rem;color:#747780;margin:0 0 0.75rem;">The final page of each report — check whether the matched content is cited.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
       <div>
         {% if last_page_a %}
-          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:#9ca3af;margin:0 0 0.4rem;">
-            <strong style="color:#fbbf24;">{{ team_a }}</strong> &mdash; pg. {{ last_page_a }}
+          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:#43474f;margin:0 0 0.4rem;">
+            <strong style="color:#8a5300;">{{ team_a }}</strong> &mdash; pg. {{ last_page_a }}
             <a href="{% url 'reports:report_download' pm.page_a.report.report_id %}#page={{ last_page_a }}"
                target="_blank"
-               style="margin-left:0.5rem;font-size:0.72rem;color:#6687fc;text-decoration:none;">open &rarr;</a>
+               style="margin-left:0.5rem;font-size:0.72rem;color:#2D5AF0;text-decoration:none;">open &rarr;</a>
           </p>
           <div class="pdf-wrap" id="wrap-cite-left">
             <canvas id="canvas-cite-left"></canvas>
@@ -328,11 +328,11 @@
       </div>
       <div>
         {% if last_page_b %}
-          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:#9ca3af;margin:0 0 0.4rem;">
-            <strong style="color:#22c55e;">{{ team_b }}</strong> &mdash; pg. {{ last_page_b }}
+          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:#43474f;margin:0 0 0.4rem;">
+            <strong style="color:#166534;">{{ team_b }}</strong> &mdash; pg. {{ last_page_b }}
             <a href="{% url 'reports:report_download' pm.page_b.report.report_id %}#page={{ last_page_b }}"
                target="_blank"
-               style="margin-left:0.5rem;font-size:0.72rem;color:#6687fc;text-decoration:none;">open &rarr;</a>
+               style="margin-left:0.5rem;font-size:0.72rem;color:#2D5AF0;text-decoration:none;">open &rarr;</a>
           </p>
           <div class="pdf-wrap" id="wrap-cite-right">
             <canvas id="canvas-cite-right"></canvas>

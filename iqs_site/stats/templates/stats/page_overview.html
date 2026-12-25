@@ -12,25 +12,22 @@
 }
 .dashboard-header h1 {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #f3f6e7;
 }
-.back-link { font-size: 0.85rem; color: #6b7280; }
-.back-link:hover { color: #9ca3af; }
+.back-link { font-size: 0.85rem; color: #43474f; }
+.back-link:hover { color: #43474f; }
 
 .days-nav { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
 .days-nav a {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #9ca3af;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   padding: 0.3rem 0.75rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
   text-decoration: none;
 }
-.days-nav a.active { background: #1e3a5f; color: #6687fc; border-color: #1e3a5f; }
-.days-nav a:hover { background: #1f2937; color: #f3f6e7; text-decoration: none; }
+.days-nav a.active { background: #dde1ff; color: #2D5AF0; border-color: #b8c4ff; }
+.days-nav a:hover { background: #f0eded; color: #1b1c1c; text-decoration: none; }
 
 .summary-grid {
   display: grid;
@@ -39,14 +36,14 @@
   margin-bottom: 2rem;
 }
 .stat-card {
-  background: #0f172a;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   text-align: center;
 }
-.stat-card .num { font-size: 2rem; font-weight: 700; color: #6687fc; line-height: 1; }
-.stat-card .label { font-size: 0.75rem; color: #9ca3af; margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card .num { font-size: 2rem; font-weight: 700; color: #2D5AF0; line-height: 1; }
+.stat-card .label { font-size: 0.75rem; color: #43474f; margin-top: 0.35rem; font-family: 'Work Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
 
 .search-bar {
   display: flex;
@@ -55,16 +52,16 @@
 }
 .search-bar input {
   flex: 1;
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   padding: 0.4rem 0.75rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
   font-family: monospace;
 }
-.search-bar input:focus { outline: none; border-color: #6687fc; }
-#url-count { font-size: 0.8rem; color: #6b7280; align-self: center; white-space: nowrap; }
+.search-bar input:focus { outline: none; border-color: #2D5AF0; }
+#url-count { font-size: 0.8rem; color: #43474f; align-self: center; white-space: nowrap; }
 
 .section { margin-bottom: 2.5rem; }
 .section-header {
@@ -72,35 +69,35 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
-.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #e5e7eb; }
-.badge { background: #1f2937; color: #9ca3af; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
-.badge.highlight { background: #1e3a5f; color: #6687fc; }
+.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #001430; }
+.badge { background: #f0eded; color: #43474f; border-radius: 9999px; padding: 0.1rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
+.badge.highlight { background: #dde1ff; color: #2D5AF0; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 th {
-  text-align: left; color: #6b7280; font-weight: 600;
-  padding: 0.4rem 0.6rem; border-bottom: 1px solid #1f2937;
+  text-align: left; color: #43474f; font-weight: 600;
+  padding: 0.4rem 0.6rem; border-bottom: 1px solid #c4c6d0;
   white-space: nowrap; cursor: pointer; user-select: none;
 }
-th:hover { color: #9ca3af; }
-th.sorted-asc::after { content: ' ↑'; color: #6687fc; }
-th.sorted-desc::after { content: ' ↓'; color: #6687fc; }
-td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #111827; color: #d1d5db; vertical-align: middle; }
-tr:hover td { background: #0f172a; }
+th:hover { color: #43474f; }
+th.sorted-asc::after { content: ' ↑'; color: #2D5AF0; }
+th.sorted-desc::after { content: ' ↓'; color: #2D5AF0; }
+td { padding: 0.35rem 0.6rem; border-bottom: 1px solid #c4c6d0; color: #43474f; vertical-align: middle; }
+tr:hover td { background: #f6f3f2; }
 tr.hidden-row { display: none; }
 .mono { font-family: monospace; font-size: 0.78rem; }
-.url-link { color: #6687fc; text-decoration: none; }
+.url-link { color: #2D5AF0; text-decoration: none; }
 .url-link:hover { text-decoration: underline; }
 .overflow-x { overflow-x: auto; }
 
 .bar-cell { width: 120px; }
-.bar-bg { background: #1f2937; border-radius: 3px; height: 6px; overflow: hidden; }
-.bar-fill { background: #6687fc; height: 100%; }
+.bar-bg { background: #f0eded; border-radius: 3px; height: 6px; overflow: hidden; }
+.bar-fill { background: #2D5AF0; height: 100%; }
 
-.window-note { font-size: 0.78rem; color: #4b5563; margin-bottom: 1.5rem; }
+.window-note { font-size: 0.78rem; color: #747780; margin-bottom: 1.5rem; }
 {% endblock %}
 
 {% block extra_head %}
@@ -119,7 +116,7 @@ tr.hidden-row { display: none; }
   </div>
   <div style="margin-left:auto;">
     <a href="{% url 'stats:competition_overview' %}"
-       style="background:#111827;border:1px solid #1f2937;color:#9ca3af;padding:0.35rem 0.75rem;border-radius:0.4rem;font-size:0.85rem;text-decoration:none;">Competition week →</a>
+       style="background:#f6f3f2;border:1px solid #c4c6d0;color:#43474f;padding:0.35rem 0.75rem;border-radius:0.4rem;font-size:0.85rem;text-decoration:none;">Competition week →</a>
   </div>
 </div>
 
@@ -152,7 +149,7 @@ tr.hidden-row { display: none; }
 <div class="section">
   <div class="section-header">
     <h2>Traffic by Category</h2>
-    <span style="font-size:0.75rem;color:#4b5563;margin-left:auto;">from Nginx logs · sorted by bytes served</span>
+    <span style="font-size:0.75rem;color:#747780;margin-left:auto;">from Nginx logs · sorted by bytes served</span>
   </div>
   {% with max_bytes=nginx_by_category.0.total_bytes %}
   <table>
@@ -169,10 +166,10 @@ tr.hidden-row { display: none; }
       <tr>
         <td>{{ row.category }}</td>
         <td>{{ row.nginx_hits }}</td>
-        <td style="white-space:nowrap;font-weight:600;color:#e5e7eb;">{{ row.total_bytes_fmt }}</td>
+        <td style="white-space:nowrap;font-weight:600;color:#1b1c1c;">{{ row.total_bytes_fmt }}</td>
         <td>
           <div class="bar-bg">
-            <div class="bar-fill" style="width:{% widthratio row.total_bytes max_bytes 100 %}%;background:#0ea5e9;"></div>
+            <div class="bar-fill" style="width:{% widthratio row.total_bytes max_bytes 100 %}%;background:#2D5AF0;"></div>
           </div>
         </td>
       </tr>
@@ -222,10 +219,10 @@ tr.hidden-row { display: none; }
         <td><span class="badge highlight">{{ page.count }}</span></td>
         <td>{{ page.unique_ips }}</td>
         <td>{% if page.session_count %}<span class="badge highlight">{{ page.session_count }}</span>{% else %}—{% endif %}</td>
-        <td style="color:#4ade80;white-space:nowrap;">{% if page.total_active_s %}{{ page.total_active_fmt }}{% else %}—{% endif %}</td>
-        <td style="color:#9ca3af;white-space:nowrap;">{% if page.avg_active_s %}{{ page.avg_active_fmt }}{% else %}—{% endif %}</td>
-        <td style="white-space:nowrap;">{% if page.total_bytes %}{{ page.total_bytes_fmt }}{% else %}<span style="color:#374151;">—</span>{% endif %}</td>
-        <td style="color:#9ca3af;white-space:nowrap;">{% if page.avg_bytes %}{{ page.avg_bytes_fmt }}{% else %}<span style="color:#374151;">—</span>{% endif %}</td>
+        <td style="color:#166534;white-space:nowrap;">{% if page.total_active_s %}{{ page.total_active_fmt }}{% else %}—{% endif %}</td>
+        <td style="color:#43474f;white-space:nowrap;">{% if page.avg_active_s %}{{ page.avg_active_fmt }}{% else %}—{% endif %}</td>
+        <td style="white-space:nowrap;">{% if page.total_bytes %}{{ page.total_bytes_fmt }}{% else %}<span style="color:#747780;">—</span>{% endif %}</td>
+        <td style="color:#43474f;white-space:nowrap;">{% if page.avg_bytes %}{{ page.avg_bytes_fmt }}{% else %}<span style="color:#747780;">—</span>{% endif %}</td>
         <td class="bar-cell">
           <div class="bar-bg">
             <div class="bar-fill" style="width:{% widthratio page.count top_pages.0.count 100 %}%;"></div>

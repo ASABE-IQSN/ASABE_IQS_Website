@@ -13,8 +13,8 @@
          border-radius:6px;
          text-decoration:none;
          font-weight:600;
-         border:1px solid #ccc;
-         {% if tc.id == team_class_id %}background-color:#2563eb;color:white;border-color:#2563eb;{% else %}background-color:#f3f4f6;color:#111;{% endif %}
+         border:1px solid #747780;
+         {% if tc.id == team_class_id %}background-color:#2D5AF0;color:white;border-color:#2D5AF0;{% else %}background-color:#ffffff;color:#43474f;{% endif %}
        ">
       {{ tc.label }}
     </a>
@@ -48,7 +48,7 @@
   <a href="{% url 'tech_in:team_tech_overview' event.event_id row.tractor_event.team.pk %}#cat-{{ cell.category.rule_category_id }}"
      style="
        display:inline-block;
-       background-color:hsl({{ hue }},80%,45%);
+       background-color:hsl({{ hue }},65%,34%);
        padding:4px 10px;
        border-radius:6px;
        color:white;

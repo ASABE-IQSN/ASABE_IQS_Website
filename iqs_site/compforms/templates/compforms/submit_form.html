@@ -5,31 +5,31 @@
 {% block extra_styles %}
 .breadcrumb {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: #43474f;
   margin-bottom: 1.25rem;
 }
-.breadcrumb a { color: #6687fc; text-decoration: none; }
+.breadcrumb a { color: #2D5AF0; text-decoration: none; }
 .breadcrumb a:hover { text-decoration: underline; }
 
 .form-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.9rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1.5rem 1.75rem;
   margin-bottom: 1.5rem;
 }
 
 .form-notice {
-  background: #0f2235;
-  border: 1px solid #1e4060;
-  border-radius: 0.6rem;
+  background: #f0eded;
+  border: 1px solid #b8c4ff;
+  border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: #93c5fd;
+  color: #2D5AF0;
 }
-.form-notice.error  { background: #1a0a0a; border-color: #4b1515; color: #fca5a5; }
-.form-notice.closed { background: #1a1a0a; border-color: #4b4515; color: #fde68a; }
+.form-notice.error  { background: #ffffff; border-color: #e7a49f; color: #ba1a1a; }
+.form-notice.closed { background: #ffffff; border-color: #e9c48a; color: #8a5300; }
 
 /* Swap counter badge */
 .swap-counter {
@@ -37,16 +37,16 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.82rem;
-  color: #9ca3af;
-  background: #0b1120;
-  border: 1px solid #1f2937;
+  color: #43474f;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 999px;
   padding: 0.25rem 0.75rem;
   margin-bottom: 1.25rem;
 }
-.swap-counter .count { font-weight: 700; color: #e2e8f0; }
-.swap-counter.depleted { color: #f87171; border-color: #4b1515; }
-.swap-counter.depleted .count { color: #f87171; }
+.swap-counter .count { font-weight: 700; color: #1b1c1c; }
+.swap-counter.depleted { color: #ba1a1a; border-color: #e7a49f; }
+.swap-counter.depleted .count { color: #ba1a1a; }
 
 /* Extra question button */
 .extra-row {
@@ -55,22 +55,22 @@
   gap: 0.75rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed #1f2937;
+  border-top: 1px dashed #c4c6d0;
   flex-wrap: wrap;
 }
 .extra-btn {
   background: transparent;
-  border: 1px solid #2d4a2d;
+  border: 1px solid #9bd3ae;
   border-radius: 0.5rem;
-  color: #6ee7b7;
+  color: #166534;
   font-size: 0.82rem;
   padding: 0.4rem 0.9rem;
   cursor: pointer;
   font-family: inherit;
 }
-.extra-btn:hover:not(:disabled) { background: #0a1a0f; border-color: #4ade80; }
+.extra-btn:hover:not(:disabled) { background: #ffffff; border-color: #15803d; }
 .extra-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.extra-note { font-size: 0.75rem; color: #4b5563; }
+.extra-note { font-size: 0.75rem; color: #747780; }
 
 /* Questions */
 .question-block { margin-bottom: 1.5rem; }
@@ -79,38 +79,38 @@
   display: block;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: #1b1c1c;
   margin-bottom: 0.4rem;
 }
-.question-label .req { color: #f87171; margin-left: 0.2rem; }
+.question-label .req { color: #ba1a1a; margin-left: 0.2rem; }
 
 .question-input,
 .question-textarea {
   width: 100%;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   padding: 0.5rem 0.75rem;
   font-size: 0.9rem;
   font-family: inherit;
   box-sizing: border-box;
 }
 .question-input:focus,
-.question-textarea:focus { outline: none; border-color: #6687fc; }
+.question-textarea:focus { outline: none; border-color: #2D5AF0; }
 .question-textarea { resize: vertical; min-height: 80px; }
 
 .submit-btn {
-  background: #6687fc;
-  color: #020617;
+  background: #2D5AF0;
+  color: #ffffff;
   border: none;
-  border-radius: 0.6rem;
+  border-radius: 0.5rem;
   padding: 0.65rem 1.5rem;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
 }
-.submit-btn:hover { background: #7c9dfd; }
+.submit-btn:hover { background: #0037b9; }
 
 .autosave-row {
   display: flex;
@@ -122,19 +122,19 @@
   font-size: 0.8rem;
   transition: opacity 0.4s;
 }
-.autosave-status.idle    { color: #4b5563; }
-.autosave-status.dirty   { color: #fbbf24; }
-.autosave-status.saving  { color: #6b7280; }
-.autosave-status.saved   { color: #6ee7b7; }
-.autosave-status.error   { color: #f87171; }
+.autosave-status.idle    { color: #747780; }
+.autosave-status.dirty   { color: #8a5300; }
+.autosave-status.saving  { color: #43474f; }
+.autosave-status.saved   { color: #166534; }
+.autosave-status.error   { color: #ba1a1a; }
 
 .read-only-answer {
-  background: #0f172a;
-  border: 1px solid #1f2937;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.9rem;
-  color: #9ca3af;
+  color: #43474f;
   min-height: 2.2rem;
   white-space: pre-wrap;
   word-break: break-word;
@@ -144,15 +144,15 @@
 .group-header {
   font-size: 1rem;
   font-weight: 700;
-  color: #93c5fd;
-  border-bottom: 1px solid #1f2937;
+  color: #2D5AF0;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.4rem;
   margin-bottom: 1rem;
   margin-top: 0.5rem;
 }
 .group-description {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: #43474f;
   margin-top: -0.75rem;
   margin-bottom: 1rem;
 }
@@ -162,16 +162,16 @@
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  background: #1a0a0a;
-  border: 1px solid #7f1d1d;
+  background: #ffffff;
+  border: 1px solid #e7a49f;
   border-radius: 0.5rem;
   padding: 0.6rem 0.85rem;
   margin-bottom: 0.6rem;
   font-size: 0.85rem;
-  color: #fca5a5;
+  color: #ba1a1a;
 }
 .flag-banner .flag-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
-.flag-banner .flag-reason { color: #9ca3af; font-size: 0.8rem; margin-top: 0.2rem; }
+.flag-banner .flag-reason { color: #43474f; font-size: 0.8rem; margin-top: 0.2rem; }
 
 /* Swap button row */
 .swap-row {
@@ -183,19 +183,19 @@
 }
 .swap-btn {
   background: transparent;
-  border: 1px solid #334155;
+  border: 1px solid #c4c6d0;
   border-radius: 0.5rem;
-  color: #9ca3af;
+  color: #43474f;
   font-size: 0.8rem;
   padding: 0.35rem 0.75rem;
   cursor: pointer;
   font-family: inherit;
 }
-.swap-btn:hover:not(:disabled) { border-color: #6687fc; color: #6687fc; }
+.swap-btn:hover:not(:disabled) { border-color: #2D5AF0; color: #2D5AF0; }
 .swap-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.swap-btn.flag-swap { border-color: #7f1d1d; color: #f87171; }
-.swap-btn.flag-swap:hover:not(:disabled) { border-color: #ef4444; color: #ef4444; }
-.swap-note { font-size: 0.75rem; color: #4b5563; }
+.swap-btn.flag-swap { border-color: #e7a49f; color: #ba1a1a; }
+.swap-btn.flag-swap:hover:not(:disabled) { border-color: #ba1a1a; color: #ba1a1a; }
+.swap-note { font-size: 0.75rem; color: #747780; }
 
 /* Radio button questions */
 .radio-group {
@@ -208,24 +208,24 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: #e2e8f0;
+  color: #1b1c1c;
   cursor: pointer;
   padding: 0.35rem 0.6rem;
   border-radius: 0.4rem;
   border: 1px solid transparent;
 }
-.radio-option-label:hover { background: #0f172a; border-color: #334155; }
-.radio-option-label input[type="radio"] { accent-color: #6687fc; width: 1rem; height: 1rem; flex-shrink: 0; }
+.radio-option-label:hover { background: #f6f3f2; border-color: #c4c6d0; }
+.radio-option-label input[type="radio"] { accent-color: #2D5AF0; width: 1rem; height: 1rem; flex-shrink: 0; }
 
 /* Flagged alert at top */
 .flagged-alert {
-  background: #1a0a0a;
-  border: 1px solid #7f1d1d;
-  border-radius: 0.6rem;
+  background: #ffffff;
+  border: 1px solid #e7a49f;
+  border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: #fca5a5;
+  color: #ba1a1a;
 }
 {% endblock %}
 
@@ -236,7 +236,7 @@
 </div>
 
 <h1>{{ event_form.form.name }}</h1>
-<p style="color:#6b7280; margin-top:-0.5rem;">{{ event_form.event }} &mdash; {{ team.team_name }}</p>
+<p style="color:#43474f; margin-top:-0.5rem;">{{ event_form.event }} &mdash; {{ team.team_name }}</p>
 
 {% for message in messages %}
   <div class="form-notice {% if 'error' in message.tags %}error{% endif %}">{{ message }}</div>
@@ -259,7 +259,7 @@
 {% if event_form.is_open %}
   <div class="swap-counter {% if swaps_remaining == 0 %}depleted{% endif %}">
     Question swaps: <span class="count">{{ swaps_remaining }}</span>&nbsp;of {{ effective_limit }} remaining
-    {% if effective_limit > 5 %}<span style="color:#6ee7b7;font-size:0.75rem;">(includes {{ effective_limit|add:"-5" }} earned)</span>{% endif %}
+    {% if effective_limit > 5 %}<span style="color:#166534;font-size:0.75rem;">(includes {{ effective_limit|add:"-5" }} earned)</span>{% endif %}
   </div>
 {% endif %}
 
@@ -302,7 +302,7 @@
                     {{ opt.option_text }}
                   </label>
                 {% empty %}
-                  <span style="color:#4b5563;font-style:italic;font-size:0.85rem;">No options configured</span>
+                  <span style="color:#747780;font-style:italic;font-size:0.85rem;">No options configured</span>
                 {% endfor %}
               </div>
             {% elif fq.question.question_type == 'MULTI_SELECT' %}
@@ -316,7 +316,7 @@
                     {{ opt.option_text }}
                   </label>
                 {% empty %}
-                  <span style="color:#4b5563;font-style:italic;font-size:0.85rem;">No options configured</span>
+                  <span style="color:#747780;font-style:italic;font-size:0.85rem;">No options configured</span>
                 {% endfor %}
               </div>
             {% elif fq.question.question_type == 'TRACTOR_SELECT' %}
@@ -394,7 +394,7 @@
                       {{ opt.option_text }}
                     </label>
                   {% empty %}
-                    <span style="color:#4b5563;font-style:italic;font-size:0.85rem;">No options configured</span>
+                    <span style="color:#747780;font-style:italic;font-size:0.85rem;">No options configured</span>
                   {% endfor %}
                 </div>
               {% elif q.question_type == 'MULTI_SELECT' %}
@@ -408,7 +408,7 @@
                       {{ opt.option_text }}
                     </label>
                   {% empty %}
-                    <span style="color:#4b5563;font-style:italic;font-size:0.85rem;">No options configured</span>
+                    <span style="color:#747780;font-style:italic;font-size:0.85rem;">No options configured</span>
                   {% endfor %}
                 </div>
               {% elif q.question_type == 'TRACTOR_SELECT' %}
@@ -489,7 +489,7 @@
         <div class="question-block">
           <span class="question-label">{{ fq.order }}. {{ fq.question.question_text }}</span>
           <div class="read-only-answer">
-            {% if current_answer %}{{ current_answer }}{% else %}<em style="color:#4b5563;">No answer provided</em>{% endif %}
+            {% if current_answer %}{{ current_answer }}{% else %}<em style="color:#747780;">No answer provided</em>{% endif %}
           </div>
         </div>
         {% endwith %}
@@ -502,7 +502,7 @@
           <div class="question-block">
             <span class="question-label">{{ q.question_text }}</span>
             <div class="read-only-answer">
-              {% if current_answer %}{{ current_answer }}{% else %}<em style="color:#4b5563;">No answer provided</em>{% endif %}
+              {% if current_answer %}{{ current_answer }}{% else %}<em style="color:#747780;">No answer provided</em>{% endif %}
             </div>
           </div>
         {% endfor %}

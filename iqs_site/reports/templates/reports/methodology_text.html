@@ -5,41 +5,41 @@
 {% block extra_styles %}
   .wrap { max-width: min(98vw, 1100px); }
 
-  .breadcrumb { font-size: 0.85rem; color: #9ca3af; margin-bottom: 1.25rem; }
+  .breadcrumb { font-size: 0.85rem; color: #43474f; margin-bottom: 1.25rem; }
 
   /* ── Step card ── */
   .step-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1.4rem 1.6rem;
     margin-bottom: 1.5rem;
   }
   .step-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #6687fc;
+    color: #2D5AF0;
     font-weight: 700;
     margin-bottom: 0.2rem;
   }
   .step-card h2 {
     margin: 0 0 0.65rem;
     font-size: 1.05rem;
-    color: #f3f6e7;
+    color: #001430;
   }
   .explain {
     font-size: 0.83rem;
-    color: #9ca3af;
+    color: #43474f;
     line-height: 1.65;
     margin-bottom: 0.85rem;
   }
   .explain code {
-    background: #1e293b;
+    background: #f0eded;
     border-radius: 3px;
     padding: 0.1em 0.35em;
     font-size: 0.82em;
-    color: #a5b4fc;
+    color: #2D5AF0;
   }
 
   /* ── Step number badge ── */
@@ -49,8 +49,8 @@
     justify-content: center;
     width: 1.55rem;
     height: 1.55rem;
-    background: #6687fc;
-    color: #020617;
+    background: #2D5AF0;
+    color: #ffffff;
     border-radius: 50%;
     font-size: 0.72rem;
     font-weight: 800;
@@ -68,32 +68,32 @@
 
   .col-label {
     font-size: 0.73rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #6b7280;
+    color: #43474f;
     margin-bottom: 0.35rem;
     font-weight: 600;
   }
 
   /* ── Text quote boxes ── */
   .text-box {
-    background: #020617;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.85rem 1rem;
     font-size: 0.82rem;
-    color: #d1d5db;
+    color: #43474f;
     line-height: 1.7;
   }
 
   /* ── Callout ── */
   .callout {
-    background: rgba(102,135,252,0.07);
-    border-left: 3px solid #6687fc;
+    background: rgba(45,90,240,0.07);
+    border-left: 3px solid #2D5AF0;
     border-radius: 0 0.5rem 0.5rem 0;
     padding: 0.6rem 0.9rem;
     font-size: 0.8rem;
-    color: #9ca3af;
+    color: #43474f;
     margin: 0.75rem 0 0;
     line-height: 1.55;
   }
@@ -106,17 +106,17 @@
     margin-top: 0.5rem;
   }
   .word-token {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: #f0eded;
+    border: 1px solid #c4c6d0;
     border-radius: 4px;
     padding: 0.15rem 0.45rem;
     font-size: 0.72rem;
     font-family: monospace;
-    color: #9ca3af;
+    color: #43474f;
   }
   .word-token.ellipsis {
-    color: #4b5563;
-    border-color: #1f2937;
+    color: #747780;
+    border-color: #c4c6d0;
     background: transparent;
   }
 
@@ -135,19 +135,19 @@
     white-space: nowrap;
   }
   .sh-chip.shared {
-    background: rgba(52,211,153,0.12);
-    border: 1px solid rgba(52,211,153,0.3);
-    color: #34d399;
+    background: rgba(21,128,61,0.12);
+    border: 1px solid rgba(21,128,61,0.3);
+    color: #166534;
   }
   .sh-chip.only-a {
-    background: rgba(102,135,252,0.10);
-    border: 1px solid rgba(102,135,252,0.25);
-    color: #818cf8;
+    background: rgba(45,90,240,0.10);
+    border: 1px solid rgba(45,90,240,0.25);
+    color: #2D5AF0;
   }
   .sh-chip.only-b {
-    background: rgba(249,115,22,0.10);
-    border: 1px solid rgba(249,115,22,0.25);
-    color: #fb923c;
+    background: rgba(240,173,78,0.10);
+    border: 1px solid rgba(240,173,78,0.25);
+    color: #8a5300;
   }
 
   /* ── Sliding window demo ── */
@@ -165,23 +165,23 @@
     font-size: 0.72rem;
     font-family: monospace;
     border: 1px solid transparent;
-    color: #4b5563;
+    color: #747780;
   }
   .win-word.active {
-    background: rgba(102,135,252,0.18);
-    border-color: #6687fc;
-    color: #a5b4fc;
+    background: rgba(45,90,240,0.18);
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
   .win-arrow {
     font-size: 0.7rem;
-    color: #374151;
+    color: #747780;
     white-space: nowrap;
     flex-shrink: 0;
   }
   .win-result {
     font-family: monospace;
     font-size: 0.72rem;
-    color: #6687fc;
+    color: #2D5AF0;
     flex-shrink: 0;
   }
 
@@ -194,30 +194,30 @@
     margin-top: 0.75rem;
   }
   .venn-col {
-    background: #020617;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.75rem;
   }
   .venn-col.shared-col {
-    border-color: rgba(52,211,153,0.3);
-    background: rgba(52,211,153,0.04);
+    border-color: rgba(21,128,61,0.3);
+    background: rgba(21,128,61,0.04);
   }
   .venn-col-label {
     font-size: 0.7rem;
     font-weight: 700;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.07em;
     margin-bottom: 0.4rem;
   }
-  .venn-col.shared-col .venn-col-label { color: #34d399; }
-  .venn-col:not(.shared-col) .venn-col-label { color: #6b7280; }
+  .venn-col.shared-col .venn-col-label { color: #166534; }
+  .venn-col:not(.shared-col) .venn-col-label { color: #43474f; }
 
   /* ── Jaccard formula ── */
   .formula-box {
-    background: #020617;
-    border: 1px solid #334155;
-    border-radius: 0.6rem;
+    background: #ffffff;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
     margin: 0.75rem 0;
     text-align: center;
@@ -225,7 +225,7 @@
   .formula-main {
     font-family: monospace;
     font-size: 1.1rem;
-    color: #f3f6e7;
+    color: #1b1c1c;
     line-height: 1.6;
   }
   .formula-main .frac {
@@ -239,12 +239,12 @@
     padding: 0.1em 0.4em;
     font-size: 0.95rem;
   }
-  .formula-main .frac .num { border-bottom: 1.5px solid #6687fc; }
+  .formula-main .frac .num { border-bottom: 1.5px solid #2D5AF0; }
   .formula-main .frac .den { }
   .formula-result {
     font-size: 1.6rem;
     font-weight: 800;
-    color: #34d399;
+    color: #166534;
     margin-top: 0.4rem;
   }
 
@@ -259,17 +259,17 @@
   .stat-val {
     font-size: 1.5rem;
     font-weight: 800;
-    color: #f3f6e7;
+    color: #1b1c1c;
     line-height: 1;
   }
   .stat-label {
     font-size: 0.72rem;
-    color: #6b7280;
-    text-transform: uppercase;
+    color: #43474f;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.07em;
     margin-top: 0.1rem;
   }
-  .stat-item.green .stat-val { color: #34d399; }
+  .stat-item.green .stat-val { color: #166534; }
 
   /* ── MinHash illustration ── */
   .minhash-grid {
@@ -286,11 +286,11 @@
     justify-content: center;
     font-size: 0.6rem;
     font-family: monospace;
-    color: rgba(255,255,255,0.6);
+    color: #43474f;
   }
-  .mh-cell.same   { background: rgba(52,211,153,0.25); color:#34d399; }
-  .mh-cell.diff-a { background: rgba(102,135,252,0.2); color:#818cf8; }
-  .mh-cell.diff-b { background: rgba(249,115,22,0.15); color:#fb923c; }
+  .mh-cell.same   { background: rgba(21,128,61,0.25); color:#166534; }
+  .mh-cell.diff-a { background: rgba(45,90,240,0.2); color:#2D5AF0; }
+  .mh-cell.diff-b { background: rgba(240,173,78,0.15); color:#8a5300; }
 
   /* ── Legend ── */
   .legend {
@@ -316,17 +316,17 @@
     font-weight: 700;
     margin-bottom: 1.25rem;
   }
-  .sim-badge.high   { background: rgba(239,68,68,0.12);  border:1px solid rgba(239,68,68,0.35);  color:#f87171; }
-  .sim-badge.medium { background: rgba(249,115,22,0.10); border:1px solid rgba(249,115,22,0.30); color:#fb923c; }
-  .sim-badge.low    { background: rgba(234,179,8,0.09);  border:1px solid rgba(234,179,8,0.28);  color:#fbbf24; }
+  .sim-badge.high   { background: rgba(186,26,26,0.12);  border:1px solid rgba(186,26,26,0.35);  color:#ba1a1a; }
+  .sim-badge.medium { background: rgba(240,173,78,0.10); border:1px solid rgba(240,173,78,0.30); color:#8a5300; }
+  .sim-badge.low    { background: rgba(240,173,78,0.09);  border:1px solid rgba(240,173,78,0.28);  color:#8a5300; }
 
   /* ── Code-like formula display ── */
   .code-formula {
     font-family: monospace;
     font-size: 0.88rem;
-    color: #a5b4fc;
-    background: #0d1626;
-    border: 1px solid #1e293b;
+    color: #2D5AF0;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
     border-radius: 0.4rem;
     padding: 0.5rem 0.85rem;
     display: inline-block;
@@ -341,15 +341,15 @@
   </div>
 
   <h1 style="margin:0 0 0.2rem;">How Text Similarity Works</h1>
-  <p style="color:#9ca3af;margin:0 0 1.5rem;font-size:0.9rem;">
-    A step-by-step walkthrough of the <strong style="color:#f3f6e7;">Shingling + MinHash + Jaccard</strong>
+  <p style="color:#43474f;margin:0 0 1.5rem;font-size:0.9rem;">
+    A step-by-step walkthrough of the <strong style="color:#1b1c1c;">Shingling + MinHash + Jaccard</strong>
     algorithm used to detect matching text across submitted reports.
     The two paragraphs below are a real match found in the database.
   </p>
 
   {% if no_data %}
     <div class="step-card">
-      <p style="color:#9ca3af;margin:0;">No text matches found yet — run a similarity analysis job first.</p>
+      <p style="color:#43474f;margin:0;">No text matches found yet — run a similarity analysis job first.</p>
     </div>
   {% else %}
 
@@ -471,8 +471,8 @@
         = {{ word_jaccard }}%
       </div>
       <div class="formula-result">{{ word_jaccard }}%</div>
-      <div style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;">
-        Stored chunk similarity: <strong style="color:#f3f6e7;">{{ stored_chunk_sim }}%</strong>
+      <div style="font-size:0.75rem;color:#43474f;margin-top:0.25rem;">
+        Stored chunk similarity: <strong style="color:#1b1c1c;">{{ stored_chunk_sim }}%</strong>
         (computed on the full text, not the truncated display above)
       </div>
     </div>
@@ -507,7 +507,7 @@
       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for i in range(len(words) − {{ shingle_k }} + 1)]
     </div>
 
-    <p style="font-size:0.8rem;color:#6b7280;margin:0 0 0.4rem;">
+    <p style="font-size:0.8rem;color:#43474f;margin:0 0 0.4rem;">
       Sliding window over <strong>{{ team_a }}</strong>
       (first {{ window_demo|length }} shingles — highlighted words form each shingle):
     </p>
@@ -564,16 +564,16 @@
 
     <div class="legend">
       <div class="legend-item">
-        <div class="legend-dot" style="background:#34d399;"></div>
-        <span style="color:#9ca3af;">shared ({{ sh_intersection }})</span>
+        <div class="legend-dot" style="background:#15803d;"></div>
+        <span style="color:#43474f;">shared ({{ sh_intersection }})</span>
       </div>
       <div class="legend-item">
-        <div class="legend-dot" style="background:#818cf8;"></div>
-        <span style="color:#9ca3af;">only {{ team_a }} ({{ sh_only_a|length }})</span>
+        <div class="legend-dot" style="background:#2D5AF0;"></div>
+        <span style="color:#43474f;">only {{ team_a }} ({{ sh_only_a|length }})</span>
       </div>
       <div class="legend-item">
-        <div class="legend-dot" style="background:#fb923c;"></div>
-        <span style="color:#9ca3af;">only {{ team_b }} ({{ sh_only_b|length }})</span>
+        <div class="legend-dot" style="background:#F0AD4E;"></div>
+        <span style="color:#43474f;">only {{ team_b }} ({{ sh_only_b|length }})</span>
       </div>
     </div>
 
@@ -593,7 +593,7 @@
           <span class="sh-chip only-a">{{ sh }}</span>
         {% endfor %}
         {% if sh_only_a|length > 24 %}
-          <span style="font-size:0.72rem;color:#4b5563;align-self:center;">&hellip; {{ sh_only_a|length }} total</span>
+          <span style="font-size:0.72rem;color:#747780;align-self:center;">&hellip; {{ sh_only_a|length }} total</span>
         {% endif %}
       </div>
     {% endif %}
@@ -605,7 +605,7 @@
           <span class="sh-chip only-b">{{ sh }}</span>
         {% endfor %}
         {% if sh_only_b|length > 24 %}
-          <span style="font-size:0.72rem;color:#4b5563;align-self:center;">&hellip; {{ sh_only_b|length }} total</span>
+          <span style="font-size:0.72rem;color:#747780;align-self:center;">&hellip; {{ sh_only_b|length }} total</span>
         {% endif %}
       </div>
     {% endif %}
@@ -676,9 +676,9 @@
 
     <p class="explain">
       The diagram below illustrates 128 MinHash slots for the two pages.
-      <span style="color:#34d399;">Green</span> = matching minimum hash value (contributes +1 to similarity);
-      <span style="color:#818cf8;">blue</span> = only in A;
-      <span style="color:#fb923c;">orange</span> = only in B.
+      <span style="color:#166534;">Green</span> = matching minimum hash value (contributes +1 to similarity);
+      <span style="color:#2D5AF0;">blue</span> = only in A;
+      <span style="color:#8a5300;">orange</span> = only in B.
     </p>
 
     <!-- Visual MinHash signature (simulated for illustration) -->
@@ -688,16 +688,16 @@
       </div>
       <div class="legend" style="margin-top:0.5rem;">
         <div class="legend-item">
-          <div class="legend-dot" style="background:rgba(52,211,153,0.5);"></div>
-          <span style="color:#9ca3af;">Matching slot (≈ shared shingle)</span>
+          <div class="legend-dot" style="background:rgba(21,128,61,0.5);"></div>
+          <span style="color:#43474f;">Matching slot (≈ shared shingle)</span>
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:rgba(102,135,252,0.4);"></div>
-          <span style="color:#9ca3af;">Slot only in A</span>
+          <div class="legend-dot" style="background:rgba(45,90,240,0.4);"></div>
+          <span style="color:#43474f;">Slot only in A</span>
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:rgba(249,115,22,0.35);"></div>
-          <span style="color:#9ca3af;">Slot only in B</span>
+          <div class="legend-dot" style="background:rgba(240,173,78,0.35);"></div>
+          <span style="color:#43474f;">Slot only in B</span>
         </div>
       </div>
     </div>
@@ -706,9 +706,9 @@
       <div class="formula-main">
         MinHash similarity ≈ Jaccard(A, B) = {{ shingle_jaccard }}%
       </div>
-      <div style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;">
+      <div style="font-size:0.75rem;color:#43474f;margin-top:0.25rem;">
         Stored page-level similarity (from MinHash):
-        <strong style="color:#f3f6e7;">{{ stored_page_sim }}%</strong>
+        <strong style="color:#1b1c1c;">{{ stored_page_sim }}%</strong>
       </div>
     </div>
 
@@ -722,30 +722,30 @@
   <!-- ─────────────────────────────────────────────────────────────────── -->
   <!-- Summary                                                             -->
   <!-- ─────────────────────────────────────────────────────────────────── -->
-  <div class="step-card" style="border-color:#334155;">
+  <div class="step-card" style="border-color:#c4c6d0;">
     <h2 style="margin:0 0 0.75rem;">Pipeline Summary</h2>
     <div style="display:grid;grid-template-columns:auto 1fr;gap:0.4rem 1rem;align-items:start;font-size:0.83rem;">
-      <span style="color:#6687fc;font-weight:700;">1.</span>
-      <span style="color:#9ca3af;">Extract text from PDF, group into paragraph chunks.</span>
-      <span style="color:#6687fc;font-weight:700;">2.</span>
-      <span style="color:#9ca3af;">Normalise: lowercase, strip punctuation, tokenise.</span>
-      <span style="color:#6687fc;font-weight:700;">3.</span>
-      <span style="color:#9ca3af;">Build 5-word shingle set for each page.</span>
-      <span style="color:#6687fc;font-weight:700;">4.</span>
-      <span style="color:#9ca3af;">Compute 128-permutation MinHash signature for each page.</span>
-      <span style="color:#6687fc;font-weight:700;">5.</span>
-      <span style="color:#9ca3af;">Compare all page pairs with MinHash Jaccard; record pairs &ge;&nbsp;5% as <code style="color:#a5b4fc;">PageMatch</code>.</span>
-      <span style="color:#6687fc;font-weight:700;">6.</span>
-      <span style="color:#9ca3af;">Within each <code style="color:#a5b4fc;">PageMatch</code>, compare every chunk pair by word-set Jaccard; record pairs &ge;&nbsp;30% as <code style="color:#a5b4fc;">ChunkMatch</code>.</span>
+      <span style="color:#2D5AF0;font-weight:700;">1.</span>
+      <span style="color:#43474f;">Extract text from PDF, group into paragraph chunks.</span>
+      <span style="color:#2D5AF0;font-weight:700;">2.</span>
+      <span style="color:#43474f;">Normalise: lowercase, strip punctuation, tokenise.</span>
+      <span style="color:#2D5AF0;font-weight:700;">3.</span>
+      <span style="color:#43474f;">Build 5-word shingle set for each page.</span>
+      <span style="color:#2D5AF0;font-weight:700;">4.</span>
+      <span style="color:#43474f;">Compute 128-permutation MinHash signature for each page.</span>
+      <span style="color:#2D5AF0;font-weight:700;">5.</span>
+      <span style="color:#43474f;">Compare all page pairs with MinHash Jaccard; record pairs &ge;&nbsp;5% as <code style="color:#2D5AF0;">PageMatch</code>.</span>
+      <span style="color:#2D5AF0;font-weight:700;">6.</span>
+      <span style="color:#43474f;">Within each <code style="color:#2D5AF0;">PageMatch</code>, compare every chunk pair by word-set Jaccard; record pairs &ge;&nbsp;30% as <code style="color:#2D5AF0;">ChunkMatch</code>.</span>
     </div>
   </div>
 
   <!-- ── Navigation ──────────────────────────────────────────────────── -->
   <div style="margin-bottom:2rem;display:flex;gap:1.5rem;flex-wrap:wrap;font-size:0.85rem;">
-    <a href="{% url 'reports:page_match_detail' cm.page_match.page_match_id %}" style="color:#6687fc;">
+    <a href="{% url 'reports:page_match_detail' cm.page_match.page_match_id %}" style="color:#2D5AF0;">
       View this page match in the comparison tool &rarr;
     </a>
-    <a href="{% url 'reports:methodology_image' %}" style="color:#9ca3af;">
+    <a href="{% url 'reports:methodology_image' %}" style="color:#43474f;">
       See how image similarity works &rarr;
     </a>
   </div>
@@ -790,7 +790,7 @@
   const pct = (matches / SLOTS * 100).toFixed(1);
 
   const note = document.createElement('div');
-  note.style.cssText = 'font-size:0.75rem;color:#6b7280;margin-top:0.4rem;';
+  note.style.cssText = 'font-size:0.75rem;color:#43474f;margin-top:0.4rem;';
   note.textContent = `Simulation: ${matches}/${SLOTS} slots match ≈ ${pct}% (target ≈ ${(TARGET_SIM*100).toFixed(1)}%)`;
   grid.parentNode.appendChild(note);
 })();

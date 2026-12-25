@@ -8,21 +8,21 @@
   <style>
     .wrap { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
     .page-title { margin: 0 0 0.2rem 0; font-size: 1.6rem; font-weight: 650; }
-    .page-sub   { margin: 0 0 1.25rem 0; color: #94a3b8; font-size: 0.95rem; }
+    .page-sub   { margin: 0 0 1.25rem 0; color: #43474f; font-size: 0.95rem; }
 
     /* --- Controls card --- */
     .card {
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 0.5rem;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,40,85,0.18);
       padding: 1rem 1.25rem;
       margin-bottom: 0.75rem;
     }
     .card-title {
       font-size: 0.8rem;
-      text-transform: uppercase;
+      font-family: 'Work Sans', sans-serif; text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #64748b;
+      color: #43474f;
       margin: 0 0 0.75rem 0;
       font-weight: 600;
     }
@@ -34,38 +34,38 @@
       margin-bottom: 0.75rem;
     }
     .ctrl { display: flex; flex-direction: column; gap: 0.3rem; }
-    .ctrl label { font-size: 0.82rem; color: #cbd5e1; }
+    .ctrl label { font-size: 0.82rem; color: #43474f; }
 
     select, input[type=number], input[type=text], textarea {
       border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(2, 6, 23, 0.7);
-      color: #e2e8f0;
+      border: 1px solid rgba(0,40,85,0.25);
+      background: rgba(255,255,255,0.7);
+      color: #1b1c1c;
       padding: 0.45rem 0.6rem;
       outline: none;
       font-size: 0.9rem;
       width: 100%;
       box-sizing: border-box;
     }
-    select:focus, input:focus, textarea:focus { border-color: rgba(56, 189, 248, 0.5); }
+    select:focus, input:focus, textarea:focus { border-color: rgba(45,90,240,0.5); }
     select[multiple] { height: 110px; }
 
     .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem; }
     .btn {
       border: 0; border-radius: 8px; padding: 0.55rem 1rem;
       cursor: pointer; font-weight: 600; font-size: 0.9rem;
-      background: #2563eb; color: white;
+      background: #2D5AF0; color: white;
       transition: opacity 0.15s ease;
     }
     .btn:hover { opacity: 0.85; }
     .btn.secondary {
-      background: rgba(148, 163, 184, 0.15); color: #e2e8f0;
-      border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(0,40,85,0.15); color: #1b1c1c;
+      border: 1px solid rgba(0,40,85,0.25);
     }
-    .btn.danger { background: #7f1d1d; color: #fca5a5; }
+    .btn.danger { background: #ba1a1a; color: #ffffff; }
 
     /* --- Plot area --- */
-    .status { font-size: 0.88rem; color: #94a3b8; min-height: 1.1rem; margin: 0.35rem 0; }
+    .status { font-size: 0.88rem; color: #43474f; min-height: 1.1rem; margin: 0.35rem 0; }
     #plot { width: 100%; height: 580px; }
 
     /* --- Saved configs grid --- */
@@ -75,26 +75,26 @@
       gap: 0.75rem;
     }
     .cfg-card {
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 0.5rem;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(0,40,85,0.15);
       padding: 0.85rem 1rem;
       display: flex; flex-direction: column; gap: 0.4rem;
     }
     .cfg-title { font-weight: 600; font-size: 0.95rem; }
-    .cfg-desc  { font-size: 0.83rem; color: #94a3b8; flex: 1; }
-    .cfg-meta  { font-size: 0.75rem; color: #475569; }
+    .cfg-desc  { font-size: 0.83rem; color: #43474f; flex: 1; }
+    .cfg-meta  { font-size: 0.75rem; color: #747780; }
     .cfg-actions { display: flex; gap: 0.4rem; margin-top: 0.25rem; }
 
     /* --- Save form --- */
     .save-form { display: flex; flex-direction: column; gap: 0.6rem; }
     .save-form textarea { min-height: 60px; resize: vertical; }
     .save-msg { font-size: 0.88rem; min-height: 1.2rem; }
-    .save-msg.ok  { color: #4ade80; }
-    .save-msg.err { color: #f87171; }
+    .save-msg.ok  { color: #166534; }
+    .save-msg.err { color: #ba1a1a; }
 
     /* configs loading state */
-    .configs-empty { color: #64748b; font-size: 0.9rem; padding: 0.5rem 0; }
+    .configs-empty { color: #43474f; font-size: 0.9rem; padding: 0.5rem 0; }
   </style>
 {% endblock %}
 
@@ -143,7 +143,7 @@
         <input id="yr-max" type="number" placeholder="e.g. 2025" min="2000" max="2100">
       </div>
       <div class="ctrl">
-        <label for="ev-filter">Filter Events <small style="color:#64748b;">(Ctrl+click)</small></label>
+        <label for="ev-filter">Filter Events <small style="color:#43474f;">(Ctrl+click)</small></label>
         <select id="ev-filter" multiple></select>
       </div>
     </div>
@@ -179,7 +179,7 @@
         <input id="save-title" type="text" maxlength="200" placeholder="Give this graph a descriptive name">
       </div>
       <div class="ctrl">
-        <label for="save-desc">Description <small style="color:#64748b;">(optional)</small></label>
+        <label for="save-desc">Description <small style="color:#43474f;">(optional)</small></label>
         <textarea id="save-desc" maxlength="500" placeholder="What does this graph show?"></textarea>
       </div>
       <div class="btn-row" style="margin-top: 0;">
@@ -188,8 +188,8 @@
       <div id="save-msg" class="save-msg"></div>
     </div>
     {% else %}
-    <p style="color:#94a3b8; font-size: 0.9rem;">
-      <a href="{% url 'login' %}?next={{ request.path }}" style="color:#6687fc;">Log in</a> to save and share graph configurations.
+    <p style="color:#43474f; font-size: 0.9rem;">
+      <a href="{% url 'login' %}?next={{ request.path }}" style="color:#2D5AF0;">Log in</a> to save and share graph configurations.
     </p>
     {% endif %}
   </div>
@@ -310,9 +310,9 @@
 
   function emptyPlot(msg) {
     Plotly.react(plotEl, [], {
-      title: { text: msg || "Select options and click Plot", font: { color: "#e2e8f0" } },
+      title: { text: msg || "Select options and click Plot", font: { color: "#1b1c1c" } },
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      font: { color: "#e2e8f0" },
+      font: { color: "#1b1c1c" },
     }, { responsive: true, displaylogo: false });
   }
   emptyPlot("Select options and click Plot");
@@ -353,15 +353,15 @@
 
       const srcDef = SOURCES[cfg.source];
       const layout = {
-        xaxis: { title: { text: axis_labels.x }, color: "#94a3b8",
-                 gridcolor: "rgba(148,163,184,0.1)", zerolinecolor: "rgba(148,163,184,0.2)" },
-        yaxis: { title: { text: axis_labels.y }, color: "#94a3b8",
-                 gridcolor: "rgba(148,163,184,0.1)", zerolinecolor: "rgba(148,163,184,0.2)" },
-        legend: { orientation: "v", font: { color: "#cbd5e1" }, bgcolor: "rgba(0,0,0,0)" },
+        xaxis: { title: { text: axis_labels.x }, color: "#43474f",
+                 gridcolor: "rgba(0,40,85,0.1)", zerolinecolor: "rgba(0,40,85,0.2)" },
+        yaxis: { title: { text: axis_labels.y }, color: "#43474f",
+                 gridcolor: "rgba(0,40,85,0.1)", zerolinecolor: "rgba(0,40,85,0.2)" },
+        legend: { orientation: "v", font: { color: "#43474f" }, bgcolor: "rgba(0,0,0,0)" },
         margin: { t: 30, l: 60, r: 20, b: 55 },
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor:  "rgba(0,0,0,0)",
-        font: { color: "#e2e8f0" },
+        font: { color: "#1b1c1c" },
       };
       if (bar_mode) layout.barmode = bar_mode;
 

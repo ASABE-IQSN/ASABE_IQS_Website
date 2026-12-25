@@ -6,23 +6,23 @@
 {% block extra_styles %}
   .breadcrumbs {
     font-size: 0.8rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 0.75rem;
     display: flex;
     align-items: center;
     gap: 0.25rem;
   }
-  .breadcrumbs a { color: #9ca3af; }
+  .breadcrumbs a { color: #43474f; }
 
   .hero {
     padding: 1rem 1.25rem;
-    border-radius: 0.9rem;
-    background: #0f172a;
-    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
     margin-bottom: 1.25rem;
   }
-  .hero h1 { margin: 0 0 0.2rem; font-size: 1.4rem; }
-  .hero-meta { font-size: 0.9rem; color: #9ca3af; }
+  .hero h1 { margin: 0 0 0.2rem; }
+  .hero-meta { font-size: 0.9rem; color: #43474f; }
 
   .class-tabs {
     display: flex;
@@ -33,54 +33,54 @@
   .class-tab {
     padding: 0.3rem 0.9rem;
     border-radius: 999px;
-    border: 1px solid #1f2937;
-    background: #0b1120;
-    color: #9ca3af;
+    border: 1px solid #c4c6d0;
+    background: #f6f3f2;
+    color: #43474f;
     font-size: 0.82rem;
     text-decoration: none;
   }
-  .class-tab.active { border-color: #3b82f6; color: #93c5fd; background: rgba(59,130,246,0.08); }
+  .class-tab.active { border-color: #2D5AF0; color: #2D5AF0; background: rgba(45,90,240,0.08); }
 
   .table-wrapper {
     overflow-x: auto;
-    border-radius: 0.75rem;
-    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    border: 1px solid #c4c6d0;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    background: #020617;
+    background: #ffffff;
     min-width: 500px;
   }
   th, td {
     padding: 0.5rem 0.7rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
     font-size: 0.85rem;
     white-space: nowrap;
   }
   th {
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #9ca3af;
-    background: #030712;
+    color: #43474f;
+    background: #ffffff;
     text-align: right;
   }
   th:first-child, th:nth-child(2) { text-align: left; }
   td { text-align: right; }
   td:first-child, td:nth-child(2) { text-align: left; }
   tr:last-child td { border-bottom: none; }
-  tbody tr:nth-child(even) { background: #0b1220; }
-  tbody tr:hover { background: #101c30; }
+  tbody tr:nth-child(even) { background: #f6f3f2; }
+  tbody tr:hover { background: #f6f3f2; }
 
-  .rank-cell { color: #6b7280; }
-  .team-link { color: #f3f6e7; text-decoration: none; }
-  .team-link:hover { color: #93c5fd; }
-  .cat-total { font-weight: 700; color: #f3f6e7; }
-  .max-hint { font-size: 0.72rem; color: #4b5563; }
+  .rank-cell { color: #43474f; }
+  .team-link { color: #1b1c1c; text-decoration: none; }
+  .team-link:hover { color: #2D5AF0; }
+  .cat-total { font-weight: 700; color: #1b1c1c; }
+  .max-hint { font-size: 0.72rem; color: #747780; }
   .pct-bar-bg {
     height: 4px;
-    background: #1f2937;
+    background: #f0eded;
     border-radius: 2px;
     margin-top: 3px;
     width: 80px;
@@ -89,10 +89,10 @@
   }
   .pct-bar-fill {
     height: 100%;
-    background: #3b82f6;
+    background: #2D5AF0;
     border-radius: 2px;
   }
-  .empty { font-size: 0.9rem; color: #9ca3af; margin-top: 1rem; }
+  .empty { font-size: 0.9rem; color: #43474f; margin-top: 1rem; }
 {% endblock %}
 
 {% block content %}
@@ -111,7 +111,7 @@
     <h1>{{ cat_instance.score_category.category_name }}</h1>
     <div class="hero-meta">{{ event.event_name }} &mdash; max {{ cat_instance.max_points }} pts
       &nbsp;|&nbsp;
-      <a href="{% url 'events:category_leaderboard' cat_instance.score_category_id %}" style="color:#93c5fd;">All-time leaderboard &rarr;</a>
+      <a href="{% url 'events:category_leaderboard' cat_instance.score_category_id %}" style="color:#2D5AF0;">All-time leaderboard &rarr;</a>
     </div>
   </section>
 
@@ -151,7 +151,7 @@
                   {{ et.team.team_name }}
                 </a>
                 {% if et.team.team_class %}
-                  <span style="font-size:0.72rem;color:#6b7280;margin-left:0.3rem;">{{ et.team.team_class.name }}</span>
+                  <span style="font-size:0.72rem;color:#43474f;margin-left:0.3rem;">{{ et.team.team_class.name }}</span>
                 {% endif %}
               </td>
               {% for si in sub_instances %}

@@ -43,19 +43,19 @@
         <li>
           {{ member.username }} ({{ member.email|default:"no email" }})
           {% if member.id in admin_user_ids %}
-            <strong style="color: #0066cc;">[Admin]</strong>
+            <strong style="color: #2D5AF0;">[Admin]</strong>
             <form method="post" style="display:inline;">
               {% csrf_token %}
               <input type="hidden" name="action" value="remove_admin">
               <input type="hidden" name="user_id" value="{{ member.id }}">
-              <button type="submit" style="background-color: #ff9900; color: white;">Remove Admin</button>
+              <button type="submit" style="background-color: #F0AD4E; color: #3b2400;">Remove Admin</button>
             </form>
           {% else %}
             <form method="post" style="display:inline;">
               {% csrf_token %}
               <input type="hidden" name="action" value="make_admin">
               <input type="hidden" name="user_id" value="{{ member.id }}">
-              <button type="submit" style="background-color: #0066cc; color: white;">Make Admin</button>
+              <button type="submit" style="background-color: #2D5AF0; color: white;">Make Admin</button>
             </form>
           {% endif %}
 

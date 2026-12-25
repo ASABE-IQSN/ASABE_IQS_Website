@@ -17,7 +17,7 @@
           <div class="sub-count">{{ row.completed }}/{{ row.total }} rules complete</div>
         </div>
         <div style="text-align:right;">
-          <span class="pct-badge" style="color: hsl({{ row.percent }},70%,55%);">{{ row.percent }}%</span>
+          <span class="pct-badge" style="color: hsl({{ row.percent }},75%,30%);">{{ row.percent }}%</span>
           <span class="arrow">→</span>
         </div>
       </a>
@@ -33,13 +33,13 @@
   .category-card {
     display: flex; justify-content: space-between; align-items: center;
     padding: 1rem 1.25rem;
-    border: 1px solid #4b5563; border-radius: 0.75rem;
-    background: #020617; text-decoration: none; color: inherit;
+    border: 1px solid #c4c6d0; border-radius: 0.5rem;
+    background: #ffffff; text-decoration: none; color: inherit;
   }
-  .category-card:hover { border-color: #6b7280; background: #0f172a; }
+  .category-card:hover { border-color: #c4c6d0; background: #f6f3f2; }
   .cat-name { font-size: 1.05rem; font-weight: 600; }
-  .sub-count { font-size: 0.85rem; color: #9ca3af; margin-top: 0.2rem; }
+  .sub-count { font-size: 0.85rem; color: #43474f; margin-top: 0.2rem; }
   .pct-badge { font-size: 1.1rem; font-weight: 700; margin-right: 0.5rem; }
-  .arrow { font-size: 1.2rem; color: #6b7280; }
+  .arrow { font-size: 1.2rem; color: #43474f; }
 </style>
 {% endblock %}

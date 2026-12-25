@@ -5,7 +5,7 @@
 {% block extra_styles %}
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -21,10 +21,10 @@
   .page-header h1 { margin: 0; }
 
   .btn-sm {
-    background: #6687fc;
-    border: 1px solid #6687fc;
-    color: #020617;
-    border-radius: 999px;
+    background: #2D5AF0;
+    border: 1px solid #2D5AF0;
+    color: #ffffff;
+    border-radius: 0.25rem;
     padding: 0.25rem 0.7rem;
     font-weight: 600;
     text-decoration: none;
@@ -38,9 +38,9 @@
     display: flex;
     gap: 1.5rem;
     flex-wrap: wrap;
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 0.7rem 1.2rem;
     margin-bottom: 1.25rem;
     font-size: 0.88rem;
@@ -50,20 +50,20 @@
 
   .stat-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #6b7280;
+    color: #43474f;
   }
 
-  .stat-value { font-size: 1rem; font-weight: 600; color: #f3f6e7; }
+  .stat-value { font-size: 1rem; font-weight: 600; color: #1b1c1c; }
 
   /* ── Analysis cards ─────────────────────────────────────────── */
 
   .cards-section-title {
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #4b5563;
+    color: #747780;
     margin-bottom: 0.6rem;
   }
 
@@ -75,9 +75,9 @@
   }
 
   .analysis-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.1rem;
     display: flex;
     flex-direction: column;
@@ -86,7 +86,7 @@
 
   .card-title {
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.07em;
     font-weight: 600;
     margin-bottom: 0.1rem;
@@ -100,7 +100,7 @@
 
   .card-detail {
     font-size: 0.78rem;
-    color: #6b7280;
+    color: #43474f;
     flex: 1;
   }
 
@@ -108,7 +108,7 @@
     display: inline-block;
     margin-top: 0.6rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: 0.25rem;
     padding: 0.2rem 0.65rem;
     font-size: 0.78rem;
     font-weight: 600;
@@ -118,42 +118,42 @@
 
   .card-link:hover { opacity: 0.8; }
 
-  .card-unanalyzed { color: #374151; }
+  .card-unanalyzed { color: #747780; }
 
   /* colour accents per card type */
-  .card-text  { border-color: rgba(52,211,153,0.3); }
-  .card-text  .card-title { color: #34d399; }
-  .card-text  .card-link  { color: #34d399; border-color: rgba(52,211,153,0.4); }
+  .card-text  { border-color: rgba(21,128,61,0.3); }
+  .card-text  .card-title { color: #166534; }
+  .card-text  .card-link  { color: #166534; border-color: rgba(21,128,61,0.4); }
 
-  .card-image { border-color: rgba(56,189,248,0.3); }
-  .card-image .card-title { color: #38bdf8; }
-  .card-image .card-link  { color: #38bdf8; border-color: rgba(56,189,248,0.4); }
+  .card-image { border-color: rgba(45,90,240,0.3); }
+  .card-image .card-title { color: #2D5AF0; }
+  .card-image .card-link  { color: #2D5AF0; border-color: rgba(45,90,240,0.4); }
 
-  .card-ai    { border-color: rgba(245,158,11,0.3); }
-  .card-ai    .card-title { color: #f59e0b; }
-  .card-ai    .card-link  { color: #f59e0b; border-color: rgba(245,158,11,0.4); }
+  .card-ai    { border-color: rgba(240,173,78,0.3); }
+  .card-ai    .card-title { color: #8a5300; }
+  .card-ai    .card-link  { color: #8a5300; border-color: rgba(240,173,78,0.4); }
 
-  .card-extracted { border-color: rgba(167,139,250,0.3); }
-  .card-extracted .card-title { color: #a78bfa; }
-  .card-extracted .card-link  { color: #a78bfa; border-color: rgba(167,139,250,0.4); }
+  .card-extracted { border-color: rgba(124,58,237,0.3); }
+  .card-extracted .card-title { color: #6d28d9; }
+  .card-extracted .card-link  { color: #6d28d9; border-color: rgba(124,58,237,0.4); }
 
   /* ── OCR note ───────────────────────────────────────────────── */
 
   .ocr-note {
-    background: rgba(71,85,105,0.12);
-    border: 1px solid #1f2937;
-    border-radius: 0.6rem;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 0.6rem 0.9rem;
     font-size: 0.8rem;
-    color: #6b7280;
+    color: #43474f;
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;
   }
 
-  .pct-low  { color: #22c55e; }
-  .pct-mid  { color: #f59e0b; }
-  .pct-high { color: #ef4444; }
+  .pct-low  { color: #166534; }
+  .pct-mid  { color: #8a5300; }
+  .pct-high { color: #ba1a1a; }
 {% endblock %}
 
 {% block content %}
@@ -164,13 +164,13 @@
   <div class="page-header">
     <h1>Report Overview</h1>
     <div style="display:flex;gap:0.5rem;">
-      <a class="btn-sm" href="{% url 'reports:report_export_pdf' report.report_id %}" style="background:#1e293b;color:#6687fc;border-color:#334155;">Export PDF &darr;</a>
+      <a class="btn-sm" href="{% url 'reports:report_export_pdf' report.report_id %}" style="background:#f0eded;color:#2D5AF0;border-color:#c4c6d0;">Export PDF &darr;</a>
       <a class="btn-sm" href="{% url 'reports:report_download' report.report_id %}" target="_blank">View Report &rarr;</a>
     </div>
   </div>
 
-  <p style="color:#9ca3af;margin:0 0 1rem;font-size:0.9rem;">
-    <strong style="color:#f3f6e7;">{{ report.event_team.team.team_name }}</strong>
+  <p style="color:#43474f;margin:0 0 1rem;font-size:0.9rem;">
+    <strong style="color:#1b1c1c;">{{ report.event_team.team.team_name }}</strong>
     &mdash; {{ report_type_label }}
     ({{ report.event_team.event.event_name }})
   </p>
@@ -200,9 +200,9 @@
       {% endif %}
     </div>
   {% else %}
-    <p style="color:#6b7280;font-size:0.88rem;margin-bottom:1rem;">
+    <p style="color:#43474f;font-size:0.88rem;margin-bottom:1rem;">
       This report has not been extracted yet. Run an extraction from the
-      <a href="{% url 'reports:analysis_dashboard' %}" style="color:#6687fc;">Analysis Dashboard</a>.
+      <a href="{% url 'reports:analysis_dashboard' %}" style="color:#2D5AF0;">Analysis Dashboard</a>.
     </p>
   {% endif %}
 
@@ -267,7 +267,7 @@
     <div class="analysis-card card-extracted">
       <span class="card-title">Extracted Content</span>
       {% if page_count %}
-        <span class="card-stat" style="color:#a78bfa;">{{ page_count }}p</span>
+        <span class="card-stat" style="color:#6d28d9;">{{ page_count }}p</span>
         <span class="card-detail">
           Raw text and layout data extracted from the PDF
         </span>
@@ -284,7 +284,7 @@
   <div class="ocr-note">
     <span style="flex-shrink:0;">&#9432;</span>
     <span>
-      <strong style="color:#9ca3af;">OCR tracking not yet implemented.</strong>
+      <strong style="color:#43474f;">OCR tracking not yet implemented.</strong>
       Word counts reflect text extracted directly from the PDF.
       Pages that consist of scanned images may not contribute to the word count.
     </span>

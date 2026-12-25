@@ -8,26 +8,26 @@
   <style>
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #020617;
-      color: #f3f6e7;
+      font-family: 'Open Sans', system-ui, sans-serif;
+      background: #fcf9f8;
+      color: #1b1c1c;
       min-height: 100vh;
     }
-    a { color: #6687fc; text-decoration: none; }
+    a { color: #2D5AF0; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
     header {
       padding: 1rem 1.5rem;
-      border-bottom: 1px solid #111827;
+      border-bottom: 1px solid #c4c6d0;
       display: flex;
       align-items: center;
       gap: 1.5rem;
     }
-    header a { font-size: 0.85rem; color: #6b7280; }
+    header a { font-size: 0.85rem; color: #43474f; }
 
     main { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
 
-    h1 { font-size: 1.4rem; margin: 0 0 1.5rem; color: #f87171; }
+    h1 { font-size: 1.4rem; margin: 0 0 1.5rem; color: #ba1a1a; }
 
     .meta-grid {
       display: grid;
@@ -36,8 +36,8 @@
       margin-bottom: 1.5rem;
     }
     .meta-card {
-      background: #0f172a;
-      border: 1px solid #1f2937;
+      background: #f6f3f2;
+      border: 1px solid #c4c6d0;
       border-radius: 0.5rem;
       padding: 0.75rem 1rem;
     }
@@ -45,12 +45,12 @@
       font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #6b7280;
+      color: #43474f;
       margin-bottom: 0.25rem;
     }
     .meta-value {
       font-size: 0.9rem;
-      color: #e5e7eb;
+      color: #1b1c1c;
       word-break: break-all;
     }
     .pill {
@@ -60,34 +60,34 @@
       font-size: 0.75rem;
       font-weight: 600;
     }
-    .pill-red { background: #450a0a; color: #f87171; }
+    .pill-red { background: #ffdad6; color: #ba1a1a; }
 
     .traceback-section { margin-top: 1rem; }
     .traceback-section h2 {
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #6b7280;
+      color: #43474f;
       margin-bottom: 0.5rem;
     }
     pre {
-      background: #0a0f1e;
-      border: 1px solid #1f2937;
+      background: #f6f3f2;
+      border: 1px solid #c4c6d0;
       border-radius: 0.5rem;
       padding: 1.25rem;
       overflow-x: auto;
       font-size: 0.8rem;
       line-height: 1.6;
-      color: #e5e7eb;
+      color: #1b1c1c;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .exc-line { color: #f87171; font-weight: 600; }
+    .exc-line { color: #ba1a1a; font-weight: 600; }
   </style>
 </head>
 <body>
   <header>
-    <img src="{% static 'events/images/ASABE-IQS-logo-white.png' %}" alt="IQS" style="max-height:40px;">
+    <img src="{% static 'events/images/ASABE-IQS-logo-navy.png' %}" alt="IQS" style="max-height:40px;">
     <a href="{% url 'stats:daily_activity' %}?date={{ error.occurred_at|date:'Y-m-d' }}#server-errors">← Back to daily activity</a>
   </header>
 
@@ -128,7 +128,7 @@
       </div>
       <div class="meta-card">
         <div class="meta-label">Exception</div>
-        <div class="meta-value" style="color:#f87171;">{{ error.exception_type|default:"—" }}</div>
+        <div class="meta-value" style="color:#ba1a1a;">{{ error.exception_type|default:"—" }}</div>
       </div>
     </div>
 

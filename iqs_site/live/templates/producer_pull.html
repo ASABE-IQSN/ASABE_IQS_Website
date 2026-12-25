@@ -20,14 +20,14 @@
       font-size: .8rem;
       font-weight: 700;
       color: var(--muted);
-      text-transform: uppercase;
+      font-family: 'Work Sans', sans-serif; text-transform: uppercase;
       letter-spacing: .06em;
     }
     .form-row select {
       padding: .6rem .75rem;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: rgba(255,255,255,.04);
+      background: rgba(0,40,85,.04);
       color: var(--text);
       font-size: 1rem;
     }
@@ -39,7 +39,7 @@
     }
     .btn {
       padding: .65rem 1.2rem;
-      border-radius: 10px;
+      border-radius: 0.5rem;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text);
@@ -48,11 +48,11 @@
       font-size: .95rem;
       transition: all .15s;
     }
-    .btn:hover { border-color: rgba(96,165,250,.5); background: rgba(96,165,250,.08); }
-    .btn-primary { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); color: #d1fae5; }
-    .btn-primary:hover { background: rgba(52,211,153,.3); }
-    .btn-stop { background: rgba(248,113,113,.15); border-color: rgba(248,113,113,.45); color: #fecaca; }
-    .btn-stop:hover { background: rgba(248,113,113,.28); }
+    .btn:hover { border-color: rgba(45,90,240,.5); background: rgba(45,90,240,.08); }
+    .btn-primary { background: rgba(21,128,61,.18); border-color: rgba(21,128,61,.5); color: #166534; }
+    .btn-primary:hover { background: rgba(21,128,61,.3); }
+    .btn-stop { background: rgba(186,26,26,.15); border-color: rgba(186,26,26,.45); color: #ba1a1a; }
+    .btn-stop:hover { background: rgba(186,26,26,.28); }
     .btn:disabled { opacity: .4; pointer-events: none; }
 
     #statusMsg {
@@ -62,15 +62,15 @@
       font-size: .9rem;
       display: none;
     }
-    #statusMsg.ok { display: block; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.4); color: #a7f3d0; }
-    #statusMsg.err { display: block; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: #fecaca; }
+    #statusMsg.ok { display: block; background: rgba(21,128,61,.12); border: 1px solid rgba(21,128,61,.4); color: #166534; }
+    #statusMsg.err { display: block; background: rgba(186,26,26,.12); border: 1px solid rgba(186,26,26,.4); color: #ba1a1a; }
 
     .warn-banner {
       padding: .75rem 1rem;
-      background: rgba(251,191,36,.1);
-      border: 1px solid rgba(251,191,36,.35);
-      border-radius: 10px;
-      color: #fde68a;
+      background: rgba(240,173,78,.1);
+      border: 1px solid rgba(240,173,78,.35);
+      border-radius: 0.5rem;
+      color: #8a5300;
       font-size: .9rem;
       margin-bottom: 1rem;
     }

@@ -2,9 +2,9 @@
 
 {% block extra_styles %}
   .staff-card {
-    background: #0b1120;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    background: #f6f3f2;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
     padding: 1rem 1.2rem;
     margin-bottom: 1.5rem;
   }
@@ -12,9 +12,9 @@
   .staff-card h2 {
     margin: 0 0 0.5rem;
     font-size: 0.85rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #6b7280;
+    color: #43474f;
     font-weight: 600;
   }
 
@@ -26,9 +26,9 @@
 
   .staff-link {
     background: transparent;
-    border: 1px solid #334155;
-    color: #9ca3af;
-    border-radius: 999px;
+    border: 1px solid #c4c6d0;
+    color: #43474f;
+    border-radius: 0.25rem;
     padding: 0.3rem 0.8rem;
     font-size: 0.85rem;
     font-weight: 500;
@@ -37,26 +37,26 @@
   }
 
   .staff-link:hover {
-    border-color: #6687fc;
-    color: #6687fc;
+    border-color: #2D5AF0;
+    color: #2D5AF0;
   }
 
   .staff-link.primary {
-    background: #6687fc;
-    border-color: #6687fc;
-    color: #020617;
+    background: #2D5AF0;
+    border-color: #2D5AF0;
+    color: #ffffff;
     font-weight: 600;
   }
 
   .staff-link.primary:hover {
-    background: #7c9dfd;
-    border-color: #7c9dfd;
+    background: #0037b9;
+    border-color: #2D5AF0;
   }
 {% endblock %}
 
 {% block content %}
   <h1>My Account</h1>
-  <p style="color: #6b7280; margin-top: -0.5rem;">{{ user.username }}</p>
+  <p style="color: #43474f; margin-top: -0.5rem;">{{ user.username }}</p>
 
   {% if user.is_staff %}
     <div class="staff-card">

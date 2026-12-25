@@ -9,13 +9,10 @@
   margin-bottom: 1.5rem;
 }
 .page-header h1 {
-  font-size: 1.6rem;
-  font-weight: 700;
   margin: 0 0 0.25rem;
-  color: #f3f6e7;
 }
 .page-header .subtitle {
-  color: #9ca3af;
+  color: #43474f;
   font-size: 0.9rem;
 }
 
@@ -27,23 +24,23 @@
   align-items: baseline;
   gap: 0.75rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
 .event-block-header h2 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 600;
-  color: #f3f6e7;
+  color: #001430;
 }
 .event-block-header .event-date {
   font-size: 0.85rem;
-  color: #9ca3af;
+  color: #43474f;
 }
 .event-block-header .event-link {
   margin-left: auto;
   font-size: 0.8rem;
-  color: #6687fc;
+  color: #2D5AF0;
 }
 
 .award-grid {
@@ -53,9 +50,9 @@
 }
 
 .award-card {
-  background: #0b1120;
-  border: 1px solid #1f2937;
-  border-radius: 0.9rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -74,7 +71,7 @@
   width: 90px;
   height: 90px;
   border-radius: 0.5rem;
-  background: #1f2937;
+  background: #f0eded;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,16 +80,16 @@
 .award-card .award-name {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #f3f6e7;
+  color: #001430;
   line-height: 1.3;
 }
 .award-card .award-team {
   font-size: 0.8rem;
-  color: #6687fc;
+  color: #2D5AF0;
 }
 .award-card .award-notes {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #43474f;
   font-style: italic;
 }
 .placement-badge {
@@ -102,9 +99,9 @@
   border-radius: 999px;
   letter-spacing: 0.03em;
 }
-.placement-1 { background: rgba(245,158,11,0.15); color: #f59e0b; }
-.placement-2 { background: rgba(156,163,175,0.15); color: #9ca3af; }
-.placement-3 { background: rgba(180,83,9,0.15); color: #b45309; }
+.placement-1 { background: rgba(240,173,78,0.15); color: #8a5300; }
+.placement-2 { background: rgba(0,40,85,0.15); color: #43474f; }
+.placement-3 { background: rgba(240,173,78,0.15); color: #8a5300; }
 {% endblock %}
 
 {% block content %}
@@ -141,7 +138,7 @@
               {{ award.award_type.short_name }}
             </a>
             {% if award.award_type.team_class %}
-              <span style="font-size: 0.7rem; color: #6b7280; background: #1f2937; padding: 0.1rem 0.4rem; border-radius: 4px;">{{ award.award_type.team_class.name }}</span>
+              <span style="font-size: 0.7rem; color: #43474f; background: #f0eded; padding: 0.1rem 0.4rem; border-radius: 4px;">{{ award.award_type.team_class.name }}</span>
             {% endif %}
             {% if award.placement %}
               <span class="placement-badge placement-{{ award.placement }}">{{ award.get_placement_display }}</span>

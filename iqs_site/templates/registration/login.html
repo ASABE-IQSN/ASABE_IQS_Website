@@ -3,19 +3,11 @@
 {% block title %}Login{% endblock %}
 
 {% block content %}
-<div style="
-    max-width: 420px;
-    margin: 3rem auto;
-    padding: 2rem;
-    border: 1px solid #334155;
-    border-radius: 0.5rem;
-    background: #0f172a;
-    color: #e2e8f0;
-">
-    <h1 style="margin-top: 0; margin-bottom: 1rem;">Login</h1>
+<div class="auth-card">
+    <h1>Login</h1>
 
     {% if next %}
-    <div style="background: #1e293b; border-left: 4px solid #38bdf8; padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 0.25rem; font-size: 0.9rem; color: #bae6fd;">
+    <div style="background: #f0eded; border-left: 4px solid #2D5AF0; padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 0.25rem; font-size: 0.9rem; color: #2D5AF0;">
         {% if "/awards/manage/" in next %}
             You need to log in to manage awards.
         {% elif "upload-report" in next %}
@@ -45,7 +37,7 @@
     {% endif %}
 
     {% if form.errors %}
-        <p style="color: #f87171;">Your username or password was incorrect.</p>
+        <p style="color: #ba1a1a;">Your username or password was incorrect.</p>
     {% endif %}
 
     <form method="post" action="{% url 'login' %}">
@@ -60,8 +52,7 @@
             {{ form.password }}
         </div>
 
-        <button type="submit"
-                style="padding: 0.4rem 1rem; background: #38bdf8; border: none; border-radius: 0.25rem;">
+        <button type="submit">
             Log In
         </button>
 

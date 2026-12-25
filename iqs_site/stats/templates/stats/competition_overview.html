@@ -12,12 +12,9 @@
 }
 .dashboard-header h1 {
   margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #f3f6e7;
 }
-.back-link { font-size: 0.85rem; color: #6b7280; }
-.back-link:hover { color: #9ca3af; }
+.back-link { font-size: 0.85rem; color: #43474f; }
+.back-link:hover { color: #43474f; }
 
 .date-nav {
   display: flex;
@@ -26,20 +23,20 @@
   margin-left: auto;
 }
 .date-nav a, .date-nav button {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #9ca3af;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #43474f;
   padding: 0.35rem 0.75rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
   text-decoration: none;
   cursor: pointer;
 }
-.date-nav a:hover, .date-nav button:hover { background: #1f2937; color: #f3f6e7; text-decoration: none; }
+.date-nav a:hover, .date-nav button:hover { background: #f0eded; color: #1b1c1c; text-decoration: none; }
 .date-nav input[type="date"] {
-  background: #111827;
-  border: 1px solid #1f2937;
-  color: #f3f6e7;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  color: #1b1c1c;
   padding: 0.35rem 0.5rem;
   border-radius: 0.4rem;
   font-size: 0.85rem;
@@ -48,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: #9ca3af;
+  color: #43474f;
   font-size: 0.82rem;
   cursor: pointer;
   user-select: none;
@@ -62,18 +59,18 @@
   margin-bottom: 2rem;
 }
 .stat-card {
-  background: #0f172a;
-  border: 1px solid #1f2937;
-  border-radius: 0.75rem;
+  background: #f6f3f2;
+  border: 1px solid #c4c6d0;
+  border-radius: 0.5rem;
   padding: 1rem 1.25rem;
   text-align: center;
 }
-.stat-card .num { font-size: 2rem; font-weight: 700; color: #6687fc; line-height: 1; }
+.stat-card .num { font-size: 2rem; font-weight: 700; color: #2D5AF0; line-height: 1; }
 .stat-card .num.small { font-size: 1.3rem; }
-.stat-card .label { font-size: 0.75rem; color: #9ca3af; margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.stat-card .split { font-size: 0.72rem; color: #6b7280; margin-top: 0.4rem; }
-.stat-card .split .li { color: #4ade80; }
-.stat-card .split .anon { color: #f59e0b; }
+.stat-card .label { font-size: 0.75rem; color: #43474f; margin-top: 0.35rem; font-family: 'Work Sans', sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card .split { font-size: 0.72rem; color: #43474f; margin-top: 0.4rem; }
+.stat-card .split .li { color: #166534; }
+.stat-card .split .anon { color: #8a5300; }
 
 .section { margin-bottom: 2.5rem; }
 .section-header {
@@ -81,29 +78,29 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #1f2937;
+  border-bottom: 1px solid #c4c6d0;
   padding-bottom: 0.5rem;
 }
-.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #e5e7eb; }
-.legend { font-size: 0.75rem; color: #6b7280; margin-left: auto; }
-.legend .li { color: #4ade80; }
-.legend .anon { color: #f59e0b; }
+.section-header h2 { margin: 0; font-size: 1rem; font-weight: 600; color: #001430; }
+.legend { font-size: 0.75rem; color: #43474f; margin-left: auto; }
+.legend .li { color: #166534; }
+.legend .anon { color: #8a5300; }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 th {
-  text-align: left; color: #6b7280; font-weight: 600;
-  padding: 0.4rem 0.6rem; border-bottom: 1px solid #1f2937;
+  text-align: left; color: #43474f; font-weight: 600;
+  padding: 0.4rem 0.6rem; border-bottom: 1px solid #c4c6d0;
   white-space: nowrap;
 }
 th.num, td.num { text-align: right; }
-td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #111827; color: #d1d5db; vertical-align: middle; }
-tr:hover td { background: #0f172a; }
-tfoot td { border-top: 2px solid #1f2937; font-weight: 700; color: #e5e7eb; }
-.mono { font-family: monospace; font-size: 0.82rem; color: #6687fc; }
-.sub { color: #6b7280; font-size: 0.75rem; }
-.li-val { color: #4ade80; }
-.anon-val { color: #f59e0b; }
-.time-val { color: #4ade80; white-space: nowrap; }
+td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #c4c6d0; color: #43474f; vertical-align: middle; }
+tr:hover td { background: #f6f3f2; }
+tfoot td { border-top: 2px solid #c4c6d0; font-weight: 700; color: #1b1c1c; }
+.mono { font-family: monospace; font-size: 0.82rem; color: #2D5AF0; }
+.sub { color: #43474f; font-size: 0.75rem; }
+.li-val { color: #166534; }
+.anon-val { color: #8a5300; }
+.time-val { color: #166534; white-space: nowrap; }
 
 .hist-cell { width: 150px; }
 .hist {
@@ -116,40 +113,40 @@ tfoot td { border-top: 2px solid #1f2937; font-weight: 700; color: #e5e7eb; }
 .hist .hbar {
   display: block;
   flex: 1;
-  background: #6687fc;
+  background: #2D5AF0;
   border-radius: 1px 1px 0 0;
   min-height: 0;
   transition: background 0.15s;
 }
 a.hbar { cursor: pointer; }
-.hist a.hbar:hover { background: #93acff; }
+.hist a.hbar:hover { background: #0037b9; }
 .hist-axis {
   display: flex;
   justify-content: space-between;
   width: 140px;
   font-size: 0.6rem;
-  color: #4b5563;
+  color: #747780;
   margin-top: 2px;
 }
 
 .bar-cell { width: 140px; }
-.bar-bg { background: #1f2937; border-radius: 3px; height: 8px; overflow: hidden; display: flex; }
-.bar-li { background: #4ade80; height: 100%; }
-.bar-anon { background: #f59e0b; height: 100%; }
+.bar-bg { background: #f0eded; border-radius: 3px; height: 8px; overflow: hidden; display: flex; }
+.bar-li { background: #15803d; height: 100%; }
+.bar-anon { background: #F0AD4E; height: 100%; }
 
-.window-note { font-size: 0.78rem; color: #4b5563; margin-bottom: 1.5rem; }
+.window-note { font-size: 0.78rem; color: #747780; margin-bottom: 1.5rem; }
 
 .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.85rem; }
 .breadcrumbs .crumb { font-family: monospace; }
-.breadcrumbs a.crumb { color: #6687fc; text-decoration: none; }
+.breadcrumbs a.crumb { color: #2D5AF0; text-decoration: none; }
 .breadcrumbs a.crumb:hover { text-decoration: underline; }
-.breadcrumbs .crumb.current { color: #e5e7eb; font-weight: 600; }
-.breadcrumbs .crumb-sep { color: #374151; }
+.breadcrumbs .crumb.current { color: #1b1c1c; font-weight: 600; }
+.breadcrumbs .crumb-sep { color: #747780; }
 
-.drill-link { color: #6687fc; text-decoration: none; }
+.drill-link { color: #2D5AF0; text-decoration: none; }
 .drill-link:hover { text-decoration: underline; }
-.drill-link::after { content: ' ›'; color: #4b5563; }
-.leaf-seg { color: #9ca3af; }
+.drill-link::after { content: ' ›'; color: #747780; }
+.leaf-seg { color: #43474f; }
 {% endblock %}
 
 {% block extra_head %}
@@ -164,7 +161,7 @@ a.hbar { cursor: pointer; }
 <div class="dashboard-header">
   <div>
     <a class="back-link" href="{% url 'stats:page_overview' %}">← Page Views</a>
-    <h1>Competition Week Overview{% if prefix %} <span style="color:#6687fc;font-family:monospace;font-size:1.1rem;">{{ prefix }}</span>{% endif %}</h1>
+    <h1>Competition Week Overview{% if prefix %} <span style="color:#2D5AF0;font-family:monospace;font-size:1.1rem;">{{ prefix }}</span>{% endif %}</h1>
   </div>
   <form class="date-nav" method="get" action="">
     <label class="su-toggle">
@@ -291,7 +288,7 @@ a.hbar { cursor: pointer; }
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="11" style="text-align:center;color:#6b7280;padding:1.5rem;">No traffic recorded for this week.</td></tr>
+      <tr><td colspan="11" style="text-align:center;color:#43474f;padding:1.5rem;">No traffic recorded for this week.</td></tr>
       {% endfor %}
     </tbody>
     {% if rows %}

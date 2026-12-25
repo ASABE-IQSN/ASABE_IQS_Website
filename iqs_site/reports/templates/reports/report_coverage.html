@@ -6,7 +6,7 @@
 {% block extra_styles %}
   .breadcrumb {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-bottom: 1rem;
   }
 
@@ -19,9 +19,9 @@
   }
 
   .toolbar select {
-    background: #020617;
-    color: #f3f6e7;
-    border: 1px solid #1f2937;
+    background: #ffffff;
+    color: #1b1c1c;
+    border: 1px solid #c4c6d0;
     border-radius: 0.5rem;
     padding: 0.4rem 0.6rem;
     font-size: 0.88rem;
@@ -29,8 +29,8 @@
 
   .table-wrap {
     overflow-x: auto;
-    border: 1px solid #1f2937;
-    border-radius: 0.9rem;
+    border: 1px solid #c4c6d0;
+    border-radius: 0.5rem;
   }
 
   table {
@@ -40,30 +40,30 @@
 
   th, td {
     padding: 0.4rem 0.55rem;
-    border-bottom: 1px solid #1f2937;
-    border-right: 1px solid #1f2937;
+    border-bottom: 1px solid #c4c6d0;
+    border-right: 1px solid #c4c6d0;
     font-size: 0.82rem;
     text-align: center;
   }
 
   th {
-    color: #9ca3af;
+    color: #43474f;
     font-size: 0.72rem;
-    text-transform: uppercase;
+    font-family: 'Work Sans', sans-serif; text-transform: uppercase;
     letter-spacing: 0.06em;
-    background: #0b1120;
+    background: #f6f3f2;
   }
 
   /* Sticky event-name column */
   td:first-child, th:first-child {
     text-align: left;
     font-weight: 600;
-    background: #0b1120;
+    background: #f6f3f2;
     position: sticky;
     left: 0;
     z-index: 1;
     min-width: 10rem;
-    border-right: 2px solid #1f2937;
+    border-right: 2px solid #c4c6d0;
   }
   th:first-child { z-index: 2; }
 
@@ -71,15 +71,15 @@
     min-width: 3.2rem;
   }
 
-  .cell-yes  { color: #22c55e; font-size: 1rem; }
-  .cell-no   { color: #ef4444; font-size: 0.85rem; }
-  .cell-none { color: #1f2937; }
+  .cell-yes  { color: #166534; font-size: 1rem; }
+  .cell-no   { color: #ba1a1a; font-size: 0.85rem; }
+  .cell-none { color: #43474f; }
 
   .legend {
     display: flex;
     gap: 1.5rem;
     font-size: 0.8rem;
-    color: #9ca3af;
+    color: #43474f;
     margin-top: 0.75rem;
   }
   .legend span { display: flex; align-items: center; gap: 0.4rem; }
@@ -91,12 +91,12 @@
   </div>
 
   <h1 style="margin:0 0 0.2rem;">Report Coverage</h1>
-  <p style="color:#9ca3af;margin:0 0 1rem;font-size:0.9rem;">
+  <p style="color:#43474f;margin:0 0 1rem;font-size:0.9rem;">
     Which teams have submitted a report for each event.
   </p>
 
   <form class="toolbar" method="get">
-    <label style="color:#9ca3af;font-size:0.85rem;">Report type</label>
+    <label style="color:#43474f;font-size:0.85rem;">Report type</label>
     <select name="report_type" onchange="this.form.submit()">
       {% for rt, label in report_type_choices %}
         <option value="{{ rt }}" {% if rt == report_type %}selected{% endif %}>{{ label }}</option>
@@ -106,7 +106,7 @@
   </form>
 
   {% if not rows %}
-    <p style="color:#9ca3af;">No events found.</p>
+    <p style="color:#43474f;">No events found.</p>
   {% else %}
     <div class="table-wrap">
       <table>
@@ -142,7 +142,7 @@
     <div class="legend">
       <span><span class="cell-yes">✓</span> Report submitted</span>
       <span><span class="cell-no">✗</span> Participated, no report</span>
-      <span><span class="cell-none" style="color:#6b7280;">—</span> Did not participate</span>
+      <span><span class="cell-none" style="color:#43474f;">—</span> Did not participate</span>
     </div>
   {% endif %}
 {% endblock %}
