@@ -80,7 +80,7 @@ function startSSE() {
 
     // Update status field if present
     if (s.status !== undefined) {
-      setField("status", s.status);
+      setField("status", s.status === 1 ? "Running" : s.status === 0 ? "Standing by" : s.status);
     }
   });
 
@@ -91,7 +91,7 @@ function startSSE() {
     setField("team_name", info.team_name || "Unknown");
     setField("team_number", info.team_number || "-");
     setField("tractor_name", info.tractor_name || "None");
-    setField("event", info.event || "-");
+    setField("event", info.event_name || info.event || "-");
 
     renderUpNext(info.up_next);
   });

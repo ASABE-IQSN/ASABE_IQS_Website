@@ -9,11 +9,10 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  function stateBadge(state) {
+  function stateBadge(state, label) {
     if (state === "RUNNING") return '<span class="badge badge-green">Running</span>';
     if (state === "COMPLETED") return '<span class="badge badge-gray">Completed</span>';
-    const label = state ? state[0] + state.slice(1).toLowerCase() : "";
-    return `<span class="badge badge-yellow">${escapeHtml(label)}</span>`;
+    return `<span class="badge badge-yellow">${escapeHtml(label || state)}</span>`;
   }
 
   function percentBadge(p) {
@@ -75,7 +74,7 @@
             (r) =>
               `<tr${r.state === "RUNNING" ? ' class="highlight"' : ""}><td>${
                 r.run_order
-              }</td><td>${escapeHtml(r.team_name)}</td><td>${stateBadge(r.state)}</td></tr>`
+              }</td><td>${escapeHtml(r.team_name)}</td><td>${stateBadge(r.state, r.state_label)}</td></tr>`
           )
           .join("");
       }
@@ -92,7 +91,7 @@
                 r.run_order
               }</td><td>${escapeHtml(r.team_name)}</td><td>${
                 r.total_laps == null ? "–" : r.total_laps
-              }</td><td>${stateBadge(r.state)}</td></tr>`
+              }</td><td>${stateBadge(r.state, r.state_label)}</td></tr>`
           )
           .join("");
       }

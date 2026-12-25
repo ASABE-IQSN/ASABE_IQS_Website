@@ -19,6 +19,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from .models import Hook, Pull, PullData, PullExportJob, Team
+from events.run_states import ACTIVE, DONE, UPCOMING
 
 logger = logging.getLogger(__name__)
 
@@ -271,7 +272,7 @@ def _publish_pull_schedule(hook: Hook, pulls: list[Pull]) -> None:
     max_retries=3,
 )
 def recompute_pull_etas(self, hook_id: int) -> dict:
-    """Recompute expected_start_time for SCHEDULED pulls in `hook_id`.
+    """Recompute expected_start_time for upcoming pulls in `hook_id`.
 
     Uses average pull duration and average between-pull gap from COMPLETED
     pulls in the hook to project ETAs forward. With no completed history,
@@ -304,13 +305,21 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
 
         completed = [
             p for p in pulls
-            if p.state == Pull.States.COMPLETED
+            if p.state in DONE
             and p.start_time and p.end_time
         ]
+        # Pulls can be left at STARTED after they end, so only trust one that
+        # has no result and that nothing later in the order has finished after.
+        last_done = max((p.run_order for p in pulls if p.state in DONE), default=-1)
         running = next(
-            (p for p in pulls if p.state == Pull.States.RUNNING), None
+            (p for p in reversed(pulls)
+             if p.state in ACTIVE
+             and p.final_distance is None
+             and not p.end_time
+             and p.run_order > last_done),
+            None,
         )
-        scheduled = [p for p in pulls if p.state == Pull.States.SCHEDULED]
+        scheduled = [p for p in pulls if p.state in UPCOMING]
 
         # ── Case A: cold start ─────────────────────────────────────────
         if not completed and not running:
@@ -370,10 +379,10 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
                 p.expected_start_time = int(est)
                 cursor_end = est + avg_dur
 
-        # ── persist only SCHEDULED rows ────────────────────────────────
+        # ── persist only upcoming rows ─────────────────────────────────
         for p in pulls:
             if (
-                p.state == Pull.States.SCHEDULED
+                p.state in UPCOMING
                 and p.expected_start_time is not None
             ):
                 Pull.objects.filter(pk=p.pk).update(

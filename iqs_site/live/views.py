@@ -2,11 +2,18 @@ from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 import datetime
+import logging
+from zoneinfo import ZoneInfo
+
+import redis as redis_lib
+import requests
 from events.models import (
     Team, Event, EventTeam, Hook, Pull,
     TractorEvent, ManeuverabilityRun, DurabilityRun,
 )
+from events.run_states import ACTIVE, DONE, SCRATCHED
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
 from django.conf import settings
@@ -15,6 +22,8 @@ from django.contrib.staticfiles import finders
 import os
 import json
 # Create your views here.
+
+logger = logging.getLogger(__name__)
 
 
 def _asset_version(*static_paths):
@@ -34,6 +43,38 @@ def _asset_version(*static_paths):
 
 LEADERBOARD_LIMIT = 10
 RUNS_LIMIT = 8
+
+# Latest status published by the live feed (keys match Flask SSE_app.py).
+_LIVE_STATUS = {
+    "pull": ("pull:status:latest", "pull_id"),
+    "man": ("man:status:latest", "run_id"),
+    "dur": ("dur:status:latest", "run_id"),
+}
+# A feed that died mid-run leaves status=1 behind; stop believing it after this.
+_LIVE_STATUS_MAX_AGE = 2 * 60 * 60
+
+
+def _live_run_id(kind):
+    """ID of the run on track right now according to the live feed, else None.
+
+    The DB state can't answer this: runs are often left at STARTED after they end.
+    """
+    key, id_field = _LIVE_STATUS[kind]
+    try:
+        raw = redis_lib.Redis.from_url(
+            settings.REDIS_URL, decode_responses=True, socket_timeout=1,
+            socket_connect_timeout=1,
+        ).get(key)
+        status = json.loads(raw) if raw else {}
+        if status.get("status") != 1:
+            return None
+        ts = status.get("ts")
+        if ts and timezone.now().timestamp() - float(ts) > _LIVE_STATUS_MAX_AGE:
+            return None
+        return int(status[id_field])
+    except (redis_lib.RedisError, ValueError, TypeError, KeyError, AttributeError):
+        logger.warning("Could not read live status %s", key, exc_info=True)
+        return None
 
 
 def _leaderboard(event):
@@ -57,10 +98,13 @@ def _leaderboard(event):
 
 
 def _current_pull(event):
+    pull_id = _live_run_id("pull")
+    if pull_id is None:
+        return None
     p = (
         Pull.objects
         .select_related("team", "hook")
-        .filter(event=event, state=Pull.States.RUNNING)
+        .filter(event=event, pk=pull_id)
         .first()
     )
     if not p:
@@ -72,18 +116,35 @@ def _current_pull(event):
     }
 
 
-def _run_summary(qs, fields):
-    """Build a list of dicts from a ManeuverabilityRun/DurabilityRun queryset.
+def _run_summary(qs, live_id, fields=()):
+    """Up to RUNS_LIMIT rows centred on "now": live run, next up, latest done.
 
     fields: list of model attributes to include in addition to team/state/run_order.
+    `state` is normalised to RUNNING / COMPLETED / the upcoming state.
     """
+    live, upcoming, done = [], [], []
+    for r in qs.select_related("team").exclude(state=SCRATCHED).order_by("run_order"):
+        if r.pk == live_id:
+            live.append((r, "RUNNING"))
+        elif r.state in DONE or r.state in ACTIVE:
+            # STARTED but not the run the feed says is on track: it's over.
+            done.append((r, "COMPLETED"))
+        else:
+            upcoming.append((r, r.state))
+
+    done.reverse()  # most recent first
+    room = RUNS_LIMIT - len(live)
+    next_up = upcoming[:max(room // 2, room - len(done))]
+    rows = live + next_up + done[:room - len(next_up)]
+
     out = []
-    for r in qs:
+    for r, state in rows:
         row = {
             "team_name": r.team.team_name if r.team_id else "",
             "team_number": r.team.team_number if r.team_id else "",
             "run_order": r.run_order,
-            "state": r.state,
+            "state": state,
+            "state_label": (state or "").replace("_", " ").capitalize(),
         }
         for f in fields:
             row[f] = getattr(r, f, None)
@@ -92,25 +153,13 @@ def _run_summary(qs, fields):
 
 
 def _maneuverability_summary(event):
-    qs = (
-        ManeuverabilityRun.objects
-        .select_related("team")
-        .filter(event=event)
-        .exclude(state="SCRATCHED")
-        .order_by("-state", "run_order")[:RUNS_LIMIT]
-    )
-    return _run_summary(qs, [])
+    return _run_summary(
+        ManeuverabilityRun.objects.filter(event=event), _live_run_id("man"))
 
 
 def _durability_summary(event):
-    qs = (
-        DurabilityRun.objects
-        .select_related("team")
-        .filter(event=event)
-        .exclude(state="SCRATCHED")
-        .order_by("-state", "run_order")[:RUNS_LIMIT]
-    )
-    return _run_summary(qs, ["total_laps"])
+    return _run_summary(
+        DurabilityRun.objects.filter(event=event), _live_run_id("dur"), ["total_laps"])
 
 
 def _tech_status(event):
@@ -150,6 +199,10 @@ def _tech_status(event):
     return rows
 
 
+def _event_now():
+    return timezone.localtime(timezone=ZoneInfo(settings.EVENT_TIME_ZONE))
+
+
 def _classify_schedule_type(name: str) -> str:
     n = (name or "").lower()
     if "design" in n:
@@ -167,7 +220,7 @@ def _resolve_today(request):
             return datetime.date.fromisoformat(date_str)
         except ValueError:
             pass
-    return timezone.localdate()
+    return _event_now().date()
 
 
 def _schedule_today(event, today):
@@ -206,7 +259,7 @@ def live_landing(request):
         general, dod, pres = _schedule_today(event, today)
         durability_summary = _durability_summary(event)
         context["schedule_date"] = today
-        context["schedule_date_overridden"] = today != timezone.localdate()
+        context["schedule_date_overridden"] = today != _event_now().date()
         context.update({
             "leaderboard": _leaderboard(event),
             "current_pull": _current_pull(event),
@@ -217,7 +270,7 @@ def live_landing(request):
             "schedule_today": general,
             "dod_today": dod,
             "presentations_today": pres,
-            "last_updated": timezone.localtime().strftime("%H:%M:%S"),
+            "last_updated": _event_now().strftime("%H:%M:%S"),
         })
     return render(request, "live_landing.html", context)
 
@@ -322,6 +375,32 @@ def producer_pull(request):
         "hooks_json": json.dumps(hooks_data),
     }
     return render(request, "producer_pull.html", context)
+
+
+@staff_member_required
+@require_POST
+def producer_pull_send(request):
+    """Relay a manual pull status to ingest, keeping the ingest key off the browser."""
+    try:
+        pull_id = int(request.POST["pull_id"])
+        status = int(request.POST["status"])
+        if status not in (0, 1):
+            raise ValueError
+    except (KeyError, ValueError):
+        return JsonResponse({"error": "pull_id and status (0 or 1) required"}, status=400)
+    try:
+        res = requests.post(
+            f"{settings.INGEST_URL}/api/ingest/pull/status",
+            json={"pull_id": pull_id, "status": status},
+            headers={"X-Ingest-Key": settings.INGEST_KEY},
+            timeout=5,
+        )
+    except requests.RequestException:
+        logger.warning("Manual pull status: ingest unreachable", exc_info=True)
+        return JsonResponse({"error": "ingest service unreachable"}, status=502)
+    if not res.ok:
+        return JsonResponse({"error": f"ingest returned {res.status_code}"}, status=502)
+    return JsonResponse({"ok": True})
 
 
 @staff_member_required

@@ -15,6 +15,7 @@ urlpatterns = [
     path('monitor', views.live_monitor, name="monitor"),
     path('overlay/producer', views.overlay_producer, name="overlay_producer"),
     path('producer/pull', views.producer_pull, name="producer_pull"),
+    path('producer/pull/send', views.producer_pull_send, name="producer_pull_send"),
     path('announcer/pull', views.announcer_pull, name="announcer_pull"),
     path('announcer/maneuverability', views.announcer_maneuverability, name="announcer_maneuverability"),
     path('announcer/durability', views.announcer_durability, name="announcer_durability"),

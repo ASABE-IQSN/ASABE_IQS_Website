@@ -48,7 +48,7 @@ function startSSE() {
     const s = JSON.parse(e.data);
     if (s.run_id === currentRunId && s.total_laps != null) {
       setField("total_laps", s.total_laps);
-      setField("run_state", s.state || "—");
+      if (s.state) setField("run_state", s.state);
     }
   });
 

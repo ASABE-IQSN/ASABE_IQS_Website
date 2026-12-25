@@ -126,7 +126,6 @@
 
 <script id="hooksData" type="application/json">{{ hooks_json|safe }}</script>
 <script>
-  window.IQS = { apiUrl: "{{ api_url }}" };
   (function() {
     const hooks = JSON.parse(document.getElementById("hooksData").textContent || "[]");
     const hookSel = document.getElementById("hookSel");
@@ -178,14 +177,10 @@
       sendActive.disabled = true;
       sendIdle.disabled = true;
       try {
-        const res = await fetch(`${window.IQS.apiUrl}/api/ingest/pull/status`, {
+        const res = await fetch("{% url 'live:producer_pull_send' %}", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            pull_id: pullId,
-            status: statusVal,
-            ts: Date.now() / 1000,
-          }),
+          headers: { "X-CSRFToken": "{{ csrf_token }}" },
+          body: new URLSearchParams({ pull_id: pullId, status: statusVal }),
         });
         if (!res.ok) {
           const txt = await res.text();

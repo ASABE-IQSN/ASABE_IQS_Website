@@ -9,12 +9,9 @@ from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
 from .models import Pull
+from .run_states import ACTIVE, DONE, SCRATCHED
 
-_TRIGGER_STATES = {
-    Pull.States.RUNNING,
-    Pull.States.COMPLETED,
-    Pull.States.SCRATCHED,
-}
+_TRIGGER_STATES = ACTIVE | DONE | {SCRATCHED}
 
 
 @receiver(pre_save, sender=Pull)

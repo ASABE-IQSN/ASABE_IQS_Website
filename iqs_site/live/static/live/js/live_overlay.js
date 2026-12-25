@@ -38,7 +38,7 @@ function initChart() {
     data: {
       datasets: [
         {
-          label: "Speed (ft/s)",
+          label: "Speed (mph)",
           data: [],
           yAxisID: "ySpeed",
           showLine: true,
@@ -87,7 +87,7 @@ function initChart() {
         },
         ySpeed: {
           position: "left",
-          title: { text: "Speed (ft/s)", display: true, color: "rgba(148,163,184,0.95)" },
+          title: { text: "Speed (mph)", display: true, color: "rgba(148,163,184,0.95)" },
           ticks: { color: "rgba(148,163,184,0.95)" },
           grid: { color: "rgba(148,163,184,0.12)" },
           bounds: "data",        // fit exactly to data range
@@ -195,7 +195,7 @@ function startSSE() {
   es.addEventListener("data", (e) => {
     const data = JSON.parse(e.data);
 
-    const speed = Number(data.speed);
+    const speed = Number(data.speed_mph); // converted from ft/s by the ingest API
     const force = Number(data.force);
     const distance = Number(data.distance);
 
@@ -204,9 +204,8 @@ function startSSE() {
     lastDataMs = Date.now();
     if (pull_active) setStatus("live", "LIVE");
 
-    // update page fields (telemetry speed is ft/s; HUD displays mph)
-    // TEMP: speed scaled ×10 for now
-    setField("speed", speed * 0.681818 * 10, 1);
+    // update page fields
+    setField("speed", speed, 1);
     setField("force", force, 0);
     setField("distance", distance, 1);
 
@@ -642,6 +641,8 @@ function applyOverlayToggle(state) {
 // --- up next card ---
 const ocUpNextCard = document.getElementById("ocUpNextCard");
 const unList       = document.getElementById("unList");
+// Mirrors UPCOMING in events/run_states.py
+const UPCOMING_STATES = new Set(["SCHEDULED", "CHECKED_IN", "ON_DECK"]);
 let upNextEnabled = false;
 let latestSchedule = null;
 
@@ -671,7 +672,7 @@ function refreshUpNextCard() {
     ? latestSchedule.pulls : [];
 
   const upcoming = pulls
-    .filter(p => p.state === "SCHEDULED")
+    .filter(p => UPCOMING_STATES.has(p.state))
     .sort((a, b) => (a.run_order ?? 0) - (b.run_order ?? 0))
     .slice(0, 5);
 
@@ -889,6 +890,9 @@ function clearDurChart() {
 
 function pushDurPoint(t, speed, pressure, power) {
   if (!durChart) return;
+  // Time went backwards: a staged run started and its clock reset to zero.
+  const prev = durChart.data.datasets[0].data.at(-1);
+  if (prev && t < prev.x) clearDurChart();
   durChart.data.datasets[0].data.push({ x: t, y: speed });
   durChart.data.datasets[1].data.push({ x: t, y: pressure });
   durChart.data.datasets[2].data.push({ x: t, y: power });
@@ -980,7 +984,7 @@ function handleManInfo(info) {
   setManField("team_name", info.team_name || "—");
   setManField("team_number", info.team_number ? "#" + info.team_number : "");
   setManField("tractor_name", info.tractor_name || "—");
-  if (info.event !== undefined && info.event !== null) setManField("event", info.event);
+  if (info.event !== undefined && info.event !== null) setManField("event", info.event_name || info.event);
 }
 
 // --- boot ---
