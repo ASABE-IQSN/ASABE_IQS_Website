@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Event Enrollment – IQS Connect{% endblock %}
+
+{% block extra_styles %}
+.page-header { margin-bottom: 1.5rem; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.25rem; }
+.page-header .subtitle { color: #9ca3af; font-size: 0.9rem; max-width: 620px; line-height: 1.5; }
+
+.event-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #0b1120;
+  border: 1px solid #1f2937;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.event-row:hover { border-color: #6687fc; background: rgba(102,135,252,0.05); text-decoration: none; }
+.event-name { font-weight: 600; color: #f3f6e7; font-size: 0.97rem; }
+.event-date { color: #6b7280; font-size: 0.78rem; margin-top: 0.15rem; }
+.event-counts { color: #9ca3af; font-size: 0.82rem; text-align: right; flex-shrink: 0; }
+.badge-inactive {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  border: 1px solid #374151;
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  margin-left: 0.5rem;
+}
+.hint { color: #6b7280; font-size: 0.85rem; margin-top: 1.5rem; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Event Enrollment</h1>
+  <p class="subtitle">
+    Pick an event to manage which teams and tractors are entered in it. Create
+    the event itself in <a href="/admin/events/event/">Django admin</a> first.
+  </p>
+</div>
+
+<div class="event-list">
+  {% for event in events %}
+    <a class="event-row" href="{% url 'events:manage_enrollment' event.event_id %}">
+      <div>
+        <div class="event-name">
+          {{ event.event_name|default:"Untitled event" }}
+          {% if not event.event_active %}<span class="badge-inactive">inactive</span>{% endif %}
+        </div>
+        <div class="event-date">{{ event.event_datetime|date:"M j, Y"|default:"no date" }}</div>
+      </div>
+      <div class="event-counts">
+        {{ event.team_count }} team{{ event.team_count|pluralize }}<br>
+        {{ event.tractor_count }} tractor{{ event.tractor_count|pluralize }}
+      </div>
+    </a>
+  {% empty %}
+    <p class="hint">No events yet. Create one in Django admin.</p>
+  {% endfor %}
+</div>
+{% endblock %}
