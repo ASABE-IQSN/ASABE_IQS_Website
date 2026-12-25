@@ -73,6 +73,20 @@ class EventAdmin(admin.ModelAdmin):
             return ("event_id",)
         return ()  # Creating a new object
 
+    def save_model(self, request, obj, form, change):
+        # events.event_id is an AutoField but the DB column isn't
+        # AUTO_INCREMENT, so new rows need an explicit id. ModelForm.save()
+        # can't set this for us: Django's construct_instance() skips AutoField
+        # pks unconditionally, even though EventForm overrides the field with
+        # a plain IntegerField — so obj.event_id is still None here. Apply the
+        # submitted value ourselves before saving.
+        if not change:
+            event_id = form.cleaned_data.get("event_id")
+            if not event_id:
+                event_id = (Event.objects.order_by("-event_id").first().event_id or 0) + 1
+            obj.event_id = event_id
+        super().save_model(request, obj, form, change)
+
 
 @admin.register(Hook)
 class HookAdmin(admin.ModelAdmin):

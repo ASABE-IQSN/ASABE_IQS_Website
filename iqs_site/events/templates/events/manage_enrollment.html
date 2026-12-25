@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Enrollment – {{ event.event_name }} – IQS Connect{% endblock %}
+
+{% block extra_styles %}
+.page-header { margin-bottom: 1.25rem; }
+.page-header .back { font-size: 0.8rem; color: #6b7280; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0.3rem 0 0.25rem; }
+.page-header .subtitle { color: #9ca3af; font-size: 0.88rem; }
+
+.messages { margin-bottom: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.msg {
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.88rem;
+  border: 1px solid transparent;
+}
+.msg-success { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: #4ade80; }
+.msg-error   { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #f87171; }
+.msg-info    { background: rgba(102,135,252,0.1); border-color: rgba(102,135,252,0.3); color: #93aaff; }
+.msg-warning { background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.3); color: #facc15; }
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+  border-bottom: 1px solid #1f2937;
+  padding-bottom: 0.4rem;
+  margin: 1.75rem 0 0.9rem;
+}
+
+.card {
+  background: #0b1120;
+  border: 1px solid #1f2937;
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.7rem;
+}
+
+/* Form controls */
+select, input[type="text"], input[type="number"] {
+  background: #111827;
+  border: 1px solid #1f2937;
+  color: #f3f6e7;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.86rem;
+  font-family: inherit;
+  min-width: 0;
+}
+select:focus, input:focus { outline: none; border-color: #6687fc; }
+select { cursor: pointer; }
+
+.row-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.row-form .grow { flex: 1; min-width: 180px; }
+
+.btn {
+  background: #1f2937;
+  border: 1px solid #374151;
+  color: #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.btn:hover { border-color: #6687fc; color: #93aaff; }
+.btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.btn-primary:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn-link {
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+.btn-link:hover { color: #93aaff; }
+.btn-x {
+  background: none;
+  border: 1px solid #374151;
+  color: #6b7280;
+  border-radius: 0.35rem;
+  width: 24px; height: 24px;
+  line-height: 1;
+  font-size: 0.95rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-x:hover { border-color: #ef4444; color: #ef4444; }
+
+.toggle-form { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #1f2937; }
+.toggle-form[hidden] { display: none; }
+
+/* Enrolled team cards */
+.team-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.team-name { font-weight: 600; color: #f3f6e7; font-size: 0.97rem; }
+.team-meta { color: #6b7280; font-size: 0.78rem; margin-top: 0.15rem; }
+.class-badge {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #93aaff;
+  border: 1px solid rgba(102,135,252,0.35);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  margin-left: 0.4rem;
+}
+
+.tractor-list { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.7rem; }
+.tractor-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+.tractor-chip a { color: #cbd5e1; }
+.no-tractors { color: #9ca3af; font-size: 0.82rem; margin-bottom: 0.7rem; }
+.empty { color: #6b7280; font-size: 0.88rem; }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a class="back" href="{% url 'events:manage_enrollment_list' %}">← All events</a>
+  <h1>{{ event.event_name|default:"Untitled event" }}</h1>
+  <p class="subtitle">
+    {{ rows|length }} team{{ rows|length|pluralize }} ·
+    {{ tractor_event_count }} tractor{{ tractor_event_count|pluralize }} entered ·
+    <a href="{% url 'events:event_detail' event.event_id %}">view event page</a>
+  </p>
+</div>
+
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="msg msg-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="section-title">Add a team</div>
+<div class="card">
+  <form method="post" class="row-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_team">
+    <select name="team_id" class="grow" required>
+      <option value="">Select a team…</option>
+      {% for team in available_teams %}
+        <option value="{{ team.team_id }}">
+          {{ team.team_name }} ({{ team.team_number }}){% if team.team_class %} – {{ team.team_class.name }}{% endif %}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Add to event</button>
+  </form>
+
+  <div class="toggle-form">
+    <button type="button" class="btn-link" data-toggle="#new-team-form">
+      or create a brand-new team
+    </button>
+    <form method="post" class="row-form" id="new-team-form" hidden style="margin-top:0.7rem;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_team">
+      <input type="hidden" name="create_new" value="1">
+      <input type="text" name="team_name" placeholder="Team name" class="grow" maxlength="45" required>
+      <input type="text" name="team_number" placeholder="Number" style="width:90px" maxlength="45" required>
+      <input type="text" name="team_abbreviation" placeholder="Abbrev." style="width:100px" maxlength="45">
+      <select name="team_class" required>
+        <option value="">Team class…</option>
+        {% for tc in team_classes %}
+          <option value="{{ tc.team_class_id }}">{{ tc.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Create &amp; add</button>
+    </form>
+  </div>
+</div>
+
+<div class="section-title">Enrolled teams</div>
+
+{% for row in rows %}
+  <div class="card">
+    <div class="team-card-head">
+      <div>
+        <div class="team-name">
+          <a href="{% url 'events:team_detail' row.team.team_id %}">{{ row.team.team_name }}</a>
+          {% if row.team.team_class %}<span class="class-badge">{{ row.team.team_class.name }}</span>{% endif %}
+        </div>
+        <div class="team-meta">
+          #{{ row.team.team_number }}
+          · <a href="{% url 'events:team_event_detail' event.event_id row.team.team_id %}">team-event page</a>
+        </div>
+      </div>
+      <form method="post" onsubmit="return confirm('Remove {{ row.team.team_name|escapejs }} from this event? Its tractor entries will be removed too.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove_team">
+        <input type="hidden" name="event_team_id" value="{{ row.event_team.event_team_id }}">
+        <button type="submit" class="btn-x" title="Remove team from event">×</button>
+      </form>
+    </div>
+
+    {% if row.tractor_events %}
+      <div class="tractor-list">
+        {% for te in row.tractor_events %}
+          <div class="tractor-chip">
+            <a href="{% url 'events:tractor_detail' te.tractor.tractor_id %}">
+              {{ te.tractor.tractor_name|default:"Unnamed tractor" }}{% if te.tractor.year %} ({{ te.tractor.year }}){% endif %}
+            </a>
+            <form method="post" onsubmit="return confirm('Remove this tractor from the event?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove_tractor">
+              <input type="hidden" name="tractor_event_id" value="{{ te.tractor_event_id }}">
+              <button type="submit" class="btn-x" title="Remove tractor entry">×</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="no-tractors">No tractor entered yet.</div>
+    {% endif %}
+
+    <form method="post" class="row-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_tractor">
+      <input type="hidden" name="event_team_id" value="{{ row.event_team.event_team_id }}">
+      <select name="tractor_id" class="grow tractor-select"
+              data-team-id="{{ row.team.team_id }}"
+              data-enrolled="{% for te in row.tractor_events %}{{ te.tractor_id }}{% if not forloop.last %},{% endif %}{% endfor %}"
+              required>
+        <option value="">Select a tractor…</option>
+      </select>
+      <button type="submit" class="btn">Add tractor</button>
+      <button type="button" class="btn-link" data-toggle="#new-tractor-{{ row.team.team_id }}">
+        or create new
+      </button>
+    </form>
+
+    <form method="post" class="row-form" id="new-tractor-{{ row.team.team_id }}" hidden style="margin-top:0.6rem;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_tractor">
+      <input type="hidden" name="create_new" value="1">
+      <input type="hidden" name="event_team_id" value="{{ row.event_team.event_team_id }}">
+      <input type="text" name="tractor_name" placeholder="New tractor name" class="grow" maxlength="45" required>
+      <input type="number" name="year" placeholder="Year" value="{{ default_year|default_if_none:'' }}"
+             style="width:95px" required>
+      <button type="submit" class="btn btn-primary">Create &amp; add</button>
+    </form>
+  </div>
+{% empty %}
+  <p class="empty">No teams enrolled yet. Add one above.</p>
+{% endfor %}
+
+{{ tractor_choices|json_script:"tractor-data" }}
+<script>
+(function () {
+  var tractors = JSON.parse(document.getElementById('tractor-data').textContent);
+
+  document.querySelectorAll('.tractor-select').forEach(function (select) {
+    var teamId = parseInt(select.dataset.teamId, 10);
+    var enrolled = (select.dataset.enrolled || '')
+      .split(',').filter(Boolean).map(Number);
+
+    var own = [], others = [];
+    tractors.forEach(function (t) {
+      if (enrolled.indexOf(t.id) !== -1) return;
+      (t.team === teamId ? own : others).push(t);
+    });
+
+    function addGroup(label, list) {
+      if (!list.length) return;
+      var group = document.createElement('optgroup');
+      group.label = label;
+      list.forEach(function (t) {
+        var opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.label;
+        group.appendChild(opt);
+      });
+      select.appendChild(group);
+    }
+
+    addGroup("This team's tractors", own);
+    addGroup('All other tractors', others);
+  });
+
+  document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.querySelector(btn.dataset.toggle);
+      if (target) { target.hidden = !target.hidden; }
+    });
+  });
+})();
+</script>
+{% endblock %}

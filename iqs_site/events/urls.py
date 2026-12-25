@@ -1,11 +1,14 @@
 from django.urls import path
 from . import views
+from . import manage_views
 
 app_name = "events"
 
 urlpatterns = [
     path("", views.landing, name="landing"),
     path("events/", views.event_list, name="event_list"),
+    path("events/manage/enrollment/", manage_views.manage_enrollment_list, name="manage_enrollment_list"),
+    path("events/manage/enrollment/<int:event_id>/", manage_views.manage_enrollment, name="manage_enrollment"),
     path("events/<int:event_id>/", views.event_detail, name="event_detail"),
     path("teams/", views.team_list, name="team_list"),
     path("teams/<int:team_id>/", views.team_detail_page, name="team_detail"),
