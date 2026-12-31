@@ -52,6 +52,11 @@ function startSSE() {
     }
   });
 
+  watchTrack(es, "durability", (track, state) => {
+    setField("track", TRACK_LABELS[track]);
+    if (state) setField("run_state", state);
+  });
+
   es.onopen = () => {
     sseStatus.textContent = "LIVE";
     sseStatus.classList.add("chip-live");

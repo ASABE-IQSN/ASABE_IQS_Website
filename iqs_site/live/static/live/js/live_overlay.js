@@ -132,6 +132,12 @@ function pushPoint(distance, speed, force) {
 // --- live state ---
 let pull_id = null;
 let pull_active = false;
+let pull_held = false;
+
+const OVERLAY_TRACK = {
+  pull: { running: "LIVE", held: "On hold", stopped: "Standing by" },
+  other: { running: "RUNNING", held: "On hold", stopped: "Standing by" },
+};
 
 // Track last data time to show "stale" if stream stops updating
 let lastDataMs = 0;
@@ -139,7 +145,7 @@ const STALE_AFTER_MS = 2500;
 
 function startStaleMonitor() {
   setInterval(() => {
-    if (!lastDataMs) return;
+    if (!lastDataMs || pull_held) return;
     const age = Date.now() - lastDataMs;
     if (age > STALE_AFTER_MS) {
       setStatus("stale", "Signal paused");
@@ -147,11 +153,25 @@ function startStaleMonitor() {
   }, 500);
 }
 
+// Inside the producer page, the messages come from that page instead of the feed:
+// it decides what a preview shows, and a browser allows few feeds at a time.
+function embeddedFeed() {
+  const es = new EventTarget();
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    if (!e.data || !e.data.overlayEvent) return;
+    es.dispatchEvent(new MessageEvent(e.data.overlayEvent, { data: e.data.data }));
+  });
+  window.parent.postMessage({ overlayReady: true }, location.origin);
+  return es;
+}
+
 // --- SSE hookup ---
 function startSSE() {
   setStatus("neutral", "Connecting…");
 
-  const es = new EventSource(window.IQS.apiUrl + "/api/stream");
+  const es = window.IQS.embed ? embeddedFeed()
+    : new EventSource(window.IQS.apiUrl + "/api/stream");
 
   es.addEventListener("open", () => {
     setStatus("neutral", "Connected");
@@ -170,11 +190,15 @@ function startSSE() {
     }
 
     pull_active = s.status === 1;
-
-    // You can use this for UI messaging too
-    if (pull_active) setStatus("live", "LIVE");
-    else setStatus("neutral", "Standing by");
   });
+  watchTrack(es, "pull", (track) => {
+    pull_held = track === "held";
+    setStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.pull[track]);
+  });
+  watchTrack(es, "durability", (track) =>
+    setDurStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.other[track]));
+  watchTrack(es, "maneuverability", (track) =>
+    setManStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.other[track]));
 
   es.addEventListener("info", (e) => {
     const info = JSON.parse(e.data);
@@ -259,9 +283,6 @@ function startSSE() {
   });
 
   // ── Maneuverability scene (HUD stub — no telemetry stream) ─────────
-  es.addEventListener("man_status", (e) => {
-    try { handleManStatus(JSON.parse(e.data) || {}); } catch (_) {}
-  });
   es.addEventListener("man_info", (e) => {
     try { handleManInfo(JSON.parse(e.data) || {}); } catch (_) {}
   });
@@ -517,7 +538,7 @@ function updateReactionCounts(data) {
     }
   });
 
-  if (!ocReactionBurst) return;
+  if (!ocReactionBurst || window.IQS.embed === "preview") return;
   // Only burst when the producer has enabled reactions.
   if (!reactionsEnabled) {
     if (reactionBurstTimeline) reactionBurstTimeline.kill();
@@ -537,6 +558,7 @@ let pollCardTimeline = null;
 
 function updatePollCard(data) {
   if (!ocPollCard) return;
+  latestPoll = data;
 
   // Suppress entirely when the producer hasn't enabled the poll card.
   if (!pollEnabled) {
@@ -607,6 +629,7 @@ const STATIC_CARD_IDS = {
 // Enable flags for the animated / event-driven common cards.
 let reactionsEnabled = false;
 let pollEnabled      = false;
+let latestPoll       = null;
 
 function applyOverlayToggle(state) {
   state = state || {};
@@ -617,6 +640,9 @@ function applyOverlayToggle(state) {
     if (el) el.classList.toggle("card-off", state[key] !== true);
   }
 
+  document.querySelector(".overlay").classList.toggle("corner-busy",
+    ["pull_chart", "dur_chart", "man_hud"].some((key) => state[key] === true));
+
   // Animated common cards keep their own .show mechanism via refreshers.
   tractorEnabled = state.tractor_card === true;
   refreshTractorCard();
@@ -624,14 +650,22 @@ function applyOverlayToggle(state) {
   refreshUpNextCard();
 
   // Reaction burst — hide immediately when disabled.
+  const reactionsWereOn = reactionsEnabled;
   reactionsEnabled = state.reactions === true;
+  // On air it appears when someone reacts. A preview has to show it right away.
+  if (window.IQS.embed === "preview" && reactionsEnabled && !reactionsWereOn) {
+    gsap.set(ocReactionBurst, { opacity: 1 });
+  }
   if (!reactionsEnabled && ocReactionBurst) {
     if (reactionBurstTimeline) reactionBurstTimeline.kill();
     gsap.set(ocReactionBurst, { opacity: 0 });
   }
 
   // Poll card — hide immediately when disabled.
+  const pollWasOn = pollEnabled;
   pollEnabled = state.poll === true;
+  // Don't wait for the next vote to show it.
+  if (pollEnabled && !pollWasOn && latestPoll) updatePollCard(latestPoll);
   if (!pollEnabled && ocPollCard) {
     if (pollCardTimeline) pollCardTimeline.kill();
     gsap.set(ocPollCard, { opacity: 0, visibility: "hidden" });
@@ -908,9 +942,6 @@ function handleDurStatus(s) {
     durRunId = s.run_id;
     clearDurChart();
   }
-  if (s.status !== undefined) {
-    setDurStatus(s.status === 1 ? "live" : "neutral", s.status === 1 ? "RUNNING" : "Standing by");
-  }
   if (s.current_lap !== undefined) setDurField("current_lap", s.current_lap);
   if (s.total_laps !== undefined) setDurField("total_laps", s.total_laps);
   if (s.elapsed_time !== undefined) setDurField("elapsed_time", Number(s.elapsed_time), 1);
@@ -973,12 +1004,6 @@ function setManStatus(mode, text) {
   if (mode === "live") manStatusPill.classList.add("status-live");
   if (mode === "stale") manStatusPill.classList.add("status-stale");
   if (manStatusText) manStatusText.textContent = text;
-}
-
-function handleManStatus(s) {
-  if (s.status !== undefined) {
-    setManStatus(s.status === 1 ? "live" : "neutral", s.status === 1 ? "RUNNING" : "Standing by");
-  }
 }
 
 function handleManInfo(info) {

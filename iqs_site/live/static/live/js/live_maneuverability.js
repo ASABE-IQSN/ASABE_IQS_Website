@@ -77,12 +77,9 @@ function startSSE() {
       console.log("Run changed:", s.run_id);
       run_id = s.run_id;
     }
-
-    // Update status field if present
-    if (s.status !== undefined) {
-      setField("status", s.status === 1 ? "Running" : s.status === 0 ? "Standing by" : s.status);
-    }
   });
+
+  watchTrack(es, "maneuverability", (track) => setField("status", TRACK_LABELS[track]));
 
   // Listen for man_info event
   es.addEventListener("man_info", (e) => {

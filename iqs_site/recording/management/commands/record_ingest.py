@@ -1,33 +1,56 @@
-"""Drain ingest Redis Streams into the recording tables using the Django ORM.
+"""Save every reading that ingest receives, by draining its Redis Streams.
 
 Run as its own long-lived service:
 
     python manage.py record_ingest
 
-Properties:
-- Consumer group (XREADGROUP + XACK): unacked messages are redelivered after a
-  crash/redeploy, so no data loss and no duplicates (stream_id is also unique).
-- Batched bulk_create: one INSERT per stream per read, so 10Hz x many runs is
-  trivial DB load.
-- close_old_connections() between reads keeps the long-lived process from
-  tripping MySQL's wait_timeout ("server has gone away").
+- A reading is acknowledged only once it is in the database. After a crash or a
+  lost connection, whatever was in hand is read again, and `stream_id` keeps it
+  from being saved twice.
+- If Redis or MySQL goes away it keeps retrying. Readings wait in Redis.
+- A reading that can't be stored must not hold up the ones behind it: it is saved
+  as raw JSON only, or failing that, written to the log.
 
-NOTE: this must read from the SAME Redis DB index that Flask writes to. Flask's
-REDIS_URL defaults to db 0; Django settings default to db 1. Pass --redis-url or
-make sure both env vars point at the same db.
+This has to read the SAME Redis database that ingest writes to. With no REDIS_URL
+set, Flask uses database 0 and Django uses 1, so set it for both.
 """
 
 import json
+import math
+import signal
 import time
 
 import redis
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.db import close_old_connections
+from django.db import DatabaseError, DataError, Error, close_old_connections, connection
 
 from recording.streams import REGISTRY
 
 GROUP = "recorder"
+
+# Errors that mean "this row is bad". Anything else means the database is, and the
+# readings have to wait until it works again.
+BAD_ROW = (DataError, ValueError, TypeError, OverflowError)
+BAD_JSON_CODES = {3140, 4025}  # MySQL and MariaDB refusing a JSON value
+
+
+def _is_bad_row(e):
+    return isinstance(e, BAD_ROW) or (
+        isinstance(e, DatabaseError) and bool(e.args) and e.args[0] in BAD_JSON_CODES)
+
+
+def _finite(text):
+    value = float(text)
+    return value if math.isfinite(value) else None
+
+
+def _decode(text):
+    """Python's json lets NaN and Infinity through. MySQL doesn't, so they become null."""
+    payload = json.loads(text, parse_constant=lambda _: None, parse_float=_finite)
+    if not isinstance(payload, dict):
+        raise ValueError("not a JSON object")
+    return payload
 
 
 class Command(BaseCommand):
@@ -35,55 +58,117 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--redis-url", default=getattr(settings, "REDIS_URL", None),
-                            help="Override Redis URL (must match Flask's db index).")
+                            help="Override Redis URL (must match ingest's database number).")
         parser.add_argument("--consumer", default="recorder-1",
-                            help="Consumer name within the group.")
-        parser.add_argument("--block-ms", type=int, default=5000,
-                            help="XREADGROUP block timeout per poll.")
+                            help="Consumer name within the group. Keep it the same between "
+                                 "restarts, or unfinished readings are not picked up again.")
+        parser.add_argument("--block-ms", type=int, default=2000,
+                            help="How long to wait for new readings per poll.")
         parser.add_argument("--count", type=int, default=500,
                             help="Max entries read per stream per poll.")
+        parser.add_argument("--retry-seconds", type=float, default=5,
+                            help="Wait after losing Redis or the database.")
 
     def handle(self, *args, **opts):
-        r = redis.from_url(opts["redis_url"], decode_responses=True)
-        streams = list(REGISTRY.keys())
+        self.stopping = False
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(sig, self._stop)
 
-        # Create the group on each stream (MKSTREAM so it works before any data).
-        for key in streams:
+        # The timeout has to be longer than block_ms. It notices a dead connection.
+        r = redis.from_url(opts["redis_url"], decode_responses=True,
+                           socket_timeout=opts["block_ms"] / 1000 + 10,
+                           socket_connect_timeout=10)
+        where = r.connection_pool.connection_kwargs
+        self._log(f"reading {len(REGISTRY)} streams from Redis at {where.get('host')}, "
+                  f"database {where.get('db', 0)}. Ingest must use the same one")
+
+        while not self.stopping:
+            try:
+                self._consume(r, opts)
+            except (redis.RedisError, Error) as e:
+                self._log(f"will retry in {opts['retry_seconds']:g} s: {e!r}")
+                connection.close()
+                time.sleep(opts["retry_seconds"])
+        self._log("stopped")
+
+    def _stop(self, *_):
+        self.stopping = True
+
+    def _log(self, message):
+        self.stdout.write(f"record_ingest: {message}")
+        self.stdout.flush()
+
+    def _consume(self, r, opts):
+        # Done on every (re)connect, because a replaced Redis has lost the groups.
+        for key in REGISTRY:
             try:
                 r.xgroup_create(key, GROUP, id="0", mkstream=True)
             except redis.ResponseError as e:
                 if "BUSYGROUP" not in str(e):
                     raise
 
-        self.stdout.write(self.style.SUCCESS(
-            f"record_ingest: consuming {len(streams)} streams as {GROUP}/{opts['consumer']}"))
-
-        read_keys = {key: ">" for key in streams}
-        while True:
-            resp = r.xreadgroup(GROUP, opts["consumer"], read_keys,
+        # "0" is what we were given before and never acknowledged; ">" is new readings.
+        position, saved = "0", 0
+        while not self.stopping:
+            resp = r.xreadgroup(GROUP, opts["consumer"], {key: position for key in REGISTRY},
                                 count=opts["count"], block=opts["block_ms"])
-            if not resp:
-                close_old_connections()
-                continue
-
             close_old_connections()
-            for stream_key, entries in resp:
-                self._persist(r, stream_key, entries)
+            batches = [(key, entries) for key, entries in resp or [] if entries]
+            for key, entries in batches:
+                saved += self._persist(r, key, entries)
+            if batches:
+                continue
+            if position == "0":
+                position = ">"
+            if saved:  # caught up; say so once per burst, not once per batch
+                self._log(f"saved {saved} readings, up to date")
+                saved = 0
 
     def _persist(self, r, stream_key, entries):
+        """Save one batch, then acknowledge it. Returns how many were saved."""
         model, parse = REGISTRY[stream_key]
-        rows, ack_ids = [], []
+        have = set(model.objects.filter(stream_id__in=[i for i, _ in entries])
+                   .values_list("stream_id", flat=True))
+        rows = []
         for entry_id, fields in entries:
+            if entry_id in have:
+                continue
+            if not fields:
+                self._log(f"[{stream_key}] lost {entry_id}: Redis dropped it before it was saved")
+                continue
             try:
-                payload = json.loads(fields["data"])
-                rows.append(model(stream_id=entry_id, raw=payload, **parse(payload)))
-                ack_ids.append(entry_id)
-            except Exception as e:  # noqa: BLE001 - bad entry must not stall the stream
-                self.stderr.write(f"[{stream_key}] skipping {entry_id}: {e!r}")
-                ack_ids.append(entry_id)  # ack so it doesn't redeliver forever
+                payload = _decode(fields["data"])
+            except (KeyError, ValueError) as e:
+                self._log(f"[{stream_key}] can't read {entry_id}: {e!r} {fields!r}")
+                continue
+            try:
+                columns = parse(payload)
+            except BAD_ROW as e:
+                self._log(f"[{stream_key}] saving {entry_id} as raw JSON only: {e!r}")
+                columns = {}
+            rows.append(model(stream_id=entry_id, raw=payload, **columns))
 
-        if rows:
-            # ignore_conflicts: re-delivered entries (same unique stream_id) are no-ops.
-            model.objects.bulk_create(rows, ignore_conflicts=True)
-        if ack_ids:
-            r.xack(stream_key, GROUP, *ack_ids)
+        try:
+            model.objects.bulk_create(rows)
+            saved = len(rows)
+        except Exception as e:  # noqa: BLE001 - re-raised unless a row is to blame
+            if not _is_bad_row(e):
+                raise
+            saved = sum(self._save_one(stream_key, model, row) for row in rows)
+        r.xack(stream_key, GROUP, *[entry_id for entry_id, _ in entries])
+        return saved
+
+    def _save_one(self, stream_key, model, row):
+        raw_only = model(stream_id=row.stream_id, raw=row.raw)
+        for attempt in (row, raw_only):
+            try:
+                attempt.save(force_insert=True)
+                return True
+            except Exception as e:  # noqa: BLE001 - re-raised unless the row is to blame
+                if not _is_bad_row(e):
+                    raise
+                error = e
+            if attempt is row:
+                self._log(f"[{stream_key}] saving {row.stream_id} as raw JSON only: {error!r}")
+        self._log(f"[{stream_key}] can't save {row.stream_id}: {error!r} {row.raw!r}")
+        return False

@@ -1,338 +1,364 @@
 "use strict";
+/* Overlay producer. Cards are set up in a preview only this operator sees, then
+   put on the stream. Both screens are the real overlay page in a frame, fed from
+   here (see embeddedFeed in live_overlay.js), so the page needs only one feed. */
 
-// ── DOM refs ──────────────────────────────────────────────────────────
-const sseStatus     = document.getElementById("sseStatus");
-const activeTeamName = document.getElementById("activeTeamName");
-const teamNameInline = document.getElementById("teamNameInline");
-const responsesBody = document.getElementById("responsesBody");
-const refreshBtn    = document.getElementById("refreshBtn");
-const sentToast     = document.getElementById("sentToast");
-const allOffBtn = document.getElementById("allOffBtn");
+// key: a flag in _OVERLAY_TOGGLE_KEYS (api/views.py). data() says whether the card
+// has anything to show: [true or false, words].
+const CARDS = [
+  { key: "pull_hud", name: "Pull info", group: "Pull", data: () => readings("sled") },
+  { key: "pull_chart", name: "Pull chart", group: "Pull", data: () => readings("sled") },
+  { key: "load_toad", name: "Load Toad", group: "Durability", data: () => readings("load_toad") },
+  { key: "dur_hud", name: "Durability info", group: "Durability", data: () => runLive("dur_status", "durability") },
+  { key: "dur_chart", name: "Durability chart", group: "Durability", data: () => readings("load_toad") },
+  { key: "man_hud", name: "Maneuverability info", group: "Man.", data: () => runLive("man_status", "maneuverability") },
+  { key: "tractor_card", name: "Tractor", group: "Any", data: tractorData },
+  { key: "up_next", name: "Up next", group: "Any", data: upNextData },
+  { key: "reactions", name: "Reactions", group: "Any", data: () => [true, "Appears when someone reacts"] },
+  { key: "poll", name: "Poll", group: "Any", data: pollData },
+];
+const SETS = [
+  ["Pull", ["pull_hud", "pull_chart"]],
+  ["Durability", ["dur_hud", "dur_chart"]],
+  ["Maneuverability", ["man_hud"]],
+  ["Between runs", ["tractor_card", "up_next"]],
+];
+// Everything the overlay listens for, apart from the two this page decides on.
+const FORWARDED = [
+  "status", "info", "data", "load_toad", "pull_schedule", "reactions", "poll", "run_state",
+  "dur_status", "dur_info", "dur_data", "dur_clock", "man_status", "man_info",
+];
 
-// Map of toggle key → checkbox element. Every overlay card is its own module
-// and defaults OFF; the producer turns each one on individually.
-const TOGGLES = {
-  // Pull data cards
-  pull_hud:     { el: document.getElementById("togglePullHud") },
-  pull_chart:   { el: document.getElementById("togglePullChart") },
-  load_toad:    { el: document.getElementById("toggleLoadToad") },
-  // Durability data cards
-  dur_hud:      { el: document.getElementById("toggleDurHud") },
-  dur_chart:    { el: document.getElementById("toggleDurChart") },
-  // Maneuverability data card
-  man_hud:      { el: document.getElementById("toggleManHud") },
-  // Common cards (shared across all events)
-  tractor_card: { el: document.getElementById("toggleTractorCard") },
-  up_next:      { el: document.getElementById("toggleUpNext") },
-  reactions:    { el: document.getElementById("toggleReactions") },
-  poll:         { el: document.getElementById("togglePoll") },
-};
+const frames = { preview: $("previewFrame"), stream: $("streamFrame") };
+const ready = { preview: false, stream: false };
+const latest = {};    // event name -> last message, as text
+let live = null;      // keys on the stream, or null until we know
+let next = null;      // keys in the preview
+let busy = false;
+let problem = "";
+let feed = null;
+let feedOpen = false;
 
-// ── State ─────────────────────────────────────────────────────────────
-// The producer follows whichever activity a team is currently running.
-// activeSource.type is "pull" | "dur" | "man"; id is the matching run id.
-let activeSource    = { type: null, id: null };
-let currentTeamName = null;
-let toastTimer      = null;
-
-// Query-param name the active-responses endpoint expects per activity type.
-const SOURCE_PARAM = { pull: "pull_id", dur: "dur_run_id", man: "man_run_id" };
-
-// ── CSRF ──────────────────────────────────────────────────────────────
-function getCsrf() {
-  return document.cookie.split("; ")
-    .find(r => r.startsWith("csrftoken="))
-    ?.split("=")[1] ?? "";
+function message(name) {
+  try { return JSON.parse(latest[name]) || {}; } catch (_) { return {}; }
 }
 
-// ── SSE ───────────────────────────────────────────────────────────────
-function startSSE() {
-  const es = new EventSource(window.IQS.apiUrl + "/api/stream");
+// ── What each card has to show ────────────────────────────────────────────────
 
-  // Status events identify the team's active run. Pull streams carry pull_id;
-  // durability/maneuverability streams carry run_id. Whichever activity reports
-  // a valid id most recently becomes the source we show responses for.
-  function statusHandler(type, idField) {
-    return (e) => {
-      const s = JSON.parse(e.data);
-      const newId = s[idField] ?? null;
-      if (type !== activeSource.type || newId !== activeSource.id) {
-        activeSource = { type: newId == null ? null : type, id: newId };
-        fetchResponses();
-      }
-    };
+function readings(source) {
+  const what = source === "sled" ? "Sled" : "Load Toad";
+  if (!feedOpen) return [false, "Not connected"];
+  if (!lastReading[source]) return [false, `${what} has sent nothing yet`];
+  const age = Date.now() - lastReading[source];
+  return age < QUIET_MS ? [true, `${what} is sending`] : [false, `No ${what.toLowerCase()} readings for ${ago(age)}`];
+}
+
+function runLive(event, name) {
+  return message(event).status === 1 ? [true, "A run is live"] : [false, `No ${name} run is live`];
+}
+
+function tractorData() {
+  const info = message("info");
+  return info.tractor_id ? [true, info.tractor_name || "Ready"] : [false, "This pull has no tractor set"];
+}
+
+function upNextData() {
+  // Mirrors UPCOMING in events/run_states.py
+  const pulls = (message("pull_schedule").pulls || [])
+    .filter(p => ["SCHEDULED", "CHECKED_IN", "ON_DECK"].includes(p.state));
+  const n = Math.min(5, pulls.length);
+  return n ? [true, n === 1 ? "1 pull listed" : `${n} pulls listed`] : [false, "No upcoming pulls"];
+}
+
+function pollData() {
+  const p = message("poll");
+  if (!p.question || p.status === "closed") return [false, "No poll is open"];
+  return [true, `Poll is open, ${p.total_votes ?? 0} votes`];
+}
+
+// ── The two screens ───────────────────────────────────────────────────────────
+
+function send(where, event, data) {
+  if (ready[where]) frames[where].contentWindow.postMessage({ overlayEvent: event, data }, location.origin);
+}
+
+const flags = keys => JSON.stringify(Object.fromEntries(CARDS.map(c => [c.key, keys.has(c.key)])));
+
+function showCards() {
+  if (!live) return;
+  send("preview", "overlay_toggle", flags(next));
+  send("stream", "overlay_toggle", flags(live));
+}
+
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data?.overlayReady) return;
+  const where = Object.keys(frames).find(k => frames[k].contentWindow === e.source);
+  if (!where) return;
+  ready[where] = true;
+  for (const name of FORWARDED) if (latest[name]) send(where, name, latest[name]);
+  showCards();
+});
+
+function fitFrames() {
+  for (const f of Object.values(frames)) f.style.transform = `scale(${f.parentElement.clientWidth / 1920})`;
+}
+new ResizeObserver(fitFrames).observe(frames.preview.parentElement);
+// A frame that loaded before this script ran has already said it was ready.
+for (const f of Object.values(frames)) f.src = f.src;
+
+// ── Choosing cards ────────────────────────────────────────────────────────────
+
+/** The stream changed, here or on another operator's screen. */
+function setLive(state) {
+  const now = new Set(CARDS.map(c => c.key).filter(k => state[k] === true));
+  if (!live) next = new Set(now);
+  // Follow the change in the preview too, but keep this operator's own changes.
+  else for (const { key } of CARDS) {
+    if (live.has(key) !== now.has(key)) now.has(key) ? next.add(key) : next.delete(key);
   }
+  live = now;
+  showCards();
+  draw();
+}
 
-  es.addEventListener("status",      statusHandler("pull", "pull_id"));
-  es.addEventListener("pull_status", statusHandler("pull", "pull_id"));
-  es.addEventListener("dur_status",  statusHandler("dur",  "run_id"));
-  es.addEventListener("man_status",  statusHandler("man",  "run_id"));
+function setNext(keys) {
+  next = new Set(keys);
+  showCards();
+  draw();
+}
 
-  // info events carry team name for the header display only
-  function handleInfo(e) {
-    const info = JSON.parse(e.data);
-    currentTeamName = info.team_name ?? null;
-    updateTeamHeader();
+/** POST as JSON. Returns the answer, or null after saying what went wrong. */
+async function post(url, body, what) {
+  const csrf = document.cookie.split("; ").find(r => r.startsWith("csrftoken="))?.split("=")[1] ?? "";
+  problem = "";
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) return await res.json();
+    problem = res.status === 401 || res.status === 403 ? "login" : `${what} The website has a problem. Try again.`;
+  } catch (_) {
+    problem = `${what} No answer from the website. Check "On the stream", then try again.`;
   }
-
-  es.addEventListener("info",      handleInfo);
-  es.addEventListener("pull_info", handleInfo);
-  es.addEventListener("dur_info",  handleInfo);
-  es.addEventListener("man_info",  handleInfo);
-
-  es.addEventListener("overlay_toggle", (e) => {
-    try {
-      const state = JSON.parse(e.data) || {};
-      syncToggleUI(state);
-    } catch (_) {}
-  });
-
-  es.onopen = () => {
-    sseStatus.textContent = "LIVE";
-    sseStatus.classList.add("chip-live");
-  };
-
-  es.onerror = () => {
-    sseStatus.textContent = "OFF";
-    sseStatus.classList.remove("chip-live");
-  };
+  draw();
+  return null;
 }
 
-// ── Team header ────────────────────────────────────────────────────────
-function updateTeamHeader() {
-  activeTeamName.textContent = currentTeamName ?? "—";
-  teamNameInline.textContent = currentTeamName ?? "current team";
+async function putOnStream(keys) {
+  // Only what differs, so another operator's change isn't undone.
+  const state = {};
+  for (const { key } of CARDS) if (live.has(key) !== keys.has(key)) state[key] = keys.has(key);
+  if (!Object.keys(state).length) return;
+  busy = true;
+  draw();
+  const answer = await post("/api/v1/overlay/toggle/", { state }, "The stream may not have changed.");
+  busy = false;
+  if (answer) setLive(answer);
+  draw();
 }
 
-// ── Fetch responses ────────────────────────────────────────────────────
-async function fetchResponses() {
-  const param = SOURCE_PARAM[activeSource.type];
-  if (!param || !activeSource.id) {
-    responsesBody.innerHTML = '<div class="empty">No active run.</div>';
+/** Turn every card off, even if this page is wrong about what is on. */
+async function clearStream() {
+  const state = Object.fromEntries(CARDS.map(c => [c.key, false]));
+  const answer = await post("/api/v1/overlay/toggle/", { state }, "The stream may not be clear.");
+  if (answer) setLive(answer);
+}
+
+// ── Drawing ───────────────────────────────────────────────────────────────────
+
+const names = keys => keys.map(k => CARDS.find(c => c.key === k).name).join(", ");
+
+function changesText() {
+  const add = CARDS.map(c => c.key).filter(k => next.has(k) && !live.has(k));
+  const off = CARDS.map(c => c.key).filter(k => live.has(k) && !next.has(k));
+  return [add.length && `Will appear: ${names(add)}.`, off.length && `Will leave: ${names(off)}.`]
+    .filter(Boolean).join(" ");
+}
+
+const tiles = {};
+for (const c of CARDS) {
+  const where = el("span", { class: "where" });
+  const data = el("span", { class: "data" });
+  const button = el("button", {
+    type: "button", class: "tile",
+    onclick: () => { const keys = new Set(next); keys.delete(c.key) || keys.add(c.key); setNext(keys); },
+  },
+    el("span", { class: "pic" }, el("img", { src: `${window.IQS.thumbs}${c.key}.png`, alt: "" })),
+    el("span", { class: "words" },
+      el("span", { class: "top" }, el("strong", {}, c.name), el("span", { class: "group" }, c.group)),
+      where, data));
+  tiles[c.key] = { button, where, data };
+  $("tiles").append(button);
+}
+const setButtons = SETS.map(([name, keys]) => {
+  const button = el("button", { type: "button", class: "btn", onclick: () => setNext(keys) }, name);
+  $("sets").append(button);
+  return [button, keys];
+});
+
+function draw() {
+  const link = $("link");
+  setText(link, feedOpen ? "Live" : "Reconnecting");
+  link.className = `link ${feedOpen ? "live" : "off"}`;
+
+  const banner = $("banner");
+  banner.hidden = !problem;
+  if (problem === "login") {
+    banner.replaceChildren("You are logged out. ", el("a", { href: window.IQS.loginUrl }, "Log in again"));
+  } else setText(banner, problem);
+
+  const known = live !== null;
+  const changes = known ? changesText() : "";
+  setText($("diff"), !known ? "Loading…" : busy ? "Sending…" : changes || "The preview matches the stream.");
+  $("take").disabled = $("undo").disabled = !changes || busy;
+
+  for (const [button, keys] of setButtons) {
+    button.disabled = !known;
+    button.setAttribute("aria-pressed", known && next.size === keys.length && keys.every(k => next.has(k)));
+  }
+  for (const c of CARDS) {
+    const t = tiles[c.key];
+    const isLive = known && live.has(c.key), isNext = known && next.has(c.key);
+    t.button.disabled = !known;
+    t.button.setAttribute("aria-pressed", isNext);
+    setText(t.where, isLive ? (isNext ? "On the stream" : "On the stream, will leave") : isNext ? "In the preview" : "Off");
+    t.where.className = `where ${isLive ? "live" : isNext ? "next" : ""}`;
+    const [ok, words] = c.data();
+    setText(t.data, words);
+    t.data.className = `data ${ok ? "ok" : ""}`;
+  }
+}
+
+// ── Team cards ────────────────────────────────────────────────────────────────
+
+// The page follows whichever event reported a run most recently.
+let active = { param: null, id: null };
+let teamName = "";
+let loadCount = 0;
+
+function follow(param, idField, s) {
+  const id = s[idField] ?? null;
+  if (id === null || (param === active.param && id === active.id)) return;
+  active = { param, id };
+  loadResponses();
+}
+
+function drawTeam() {
+  setText($("active"), teamName ? `Team: ${teamName}` : "No run yet");
+  setText($("teamName"), teamName ? ` for ${teamName}` : "");
+}
+
+async function loadResponses() {
+  const box = $("responses");
+  if (!active.param) {
+    box.replaceChildren("They appear here when a run is chosen.");
     return;
   }
-  responsesBody.innerHTML = '<div class="empty">Loading…</div>';
+  const mine = ++loadCount;
+  box.replaceChildren("Loading…");
   try {
-    const res = await fetch(`/api/v1/overlay/active-responses/?${param}=${activeSource.id}`);
+    const res = await fetch(`/api/v1/overlay/active-responses/?${active.param}=${active.id}`);
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
-
-    if (data.team) {
-      currentTeamName = data.team.team_name;
-      updateTeamHeader();
-    }
-
-    renderAll(data);
+    if (mine !== loadCount) return;  // the run changed meanwhile
+    if (data.team) { teamName = data.team.team_name; drawTeam(); }
+    const cards = [
+      ...(data.layout_groups || []).map(layoutCard),
+      ...(data.individual_responses || []).map(answerCard),
+    ];
+    box.replaceChildren(...(cards.length ? cards : ["This team has no form answers."]));
   } catch (_) {
-    responsesBody.innerHTML = '<div class="empty">Failed to load responses.</div>';
+    if (mine === loadCount) box.replaceChildren("Could not load them. Press Refresh to try again.");
   }
 }
 
-// ── Render everything ─────────────────────────────────────────────────
-function renderAll(data) {
-  const individual = data.individual_responses || [];
-  const groups     = data.layout_groups || [];
+const isImage = v => /\.(jpe?g|png|gif|webp)(\?|$)/i.test(v) || (v.startsWith("http") && v.includes("/media/"));
 
-  if (!individual.length && !groups.length) {
-    responsesBody.innerHTML = '<div class="empty">No form responses for this team.</div>';
-    return;
-  }
+function responseCard(form, title, body, payload) {
+  const show = el("button", { type: "button", class: "btn" }, "Show");
+  const preview = el("button", { type: "button", class: "btn" }, "Preview");
+  payload = { form_name: form, team_name: teamName, ...payload };
 
-  const list = document.createElement("div");
-  list.className = "response-list";
-
-  // Layout group cards (multi-field combined)
-  for (const g of groups) {
-    const card = document.createElement("div");
-    card.className = "response-card response-card--layout";
-    const fieldRows = Object.entries(g.fields)
-      .map(([role, val]) => {
-        const isImg = /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(val) || val.startsWith("http") && val.includes("/media/");
-        return isImg
-          ? `<div class="layout-field"><span class="layout-role">${escHtml(role)}</span><img src="${escHtml(val)}" style="max-height:80px;border-radius:6px;margin-top:4px;display:block;"></div>`
-          : `<div class="layout-field"><span class="layout-role">${escHtml(role)}</span><span class="layout-val">${escHtml(val)}</span></div>`;
-      }).join("");
-
-    // Reference-only fields (e.g. which events the driver is running). Shown
-    // here to help the operator but never sent to the on-air overlay.
-    const infoEntries = Object.entries(g.info || {});
-    const infoHtml = infoEntries.length
-      ? `<div class="layout-info" style="margin-top:.5rem;padding-top:.5rem;border-top:1px dashed rgba(0,40,85,.35);">
-           <div class="layout-info-note" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:#43474f;margin-bottom:.25rem;">Reference only · not shown on overlay</div>
-           ${infoEntries.map(([role, val]) =>
-             `<div class="layout-field"><span class="layout-role">${escHtml(role)}</span><span class="layout-val">${escHtml(val)}</span></div>`
-           ).join("")}
-         </div>`
-      : "";
-
-    card.innerHTML = `
-      <div class="response-card-body">
-        <div class="response-badge">${escHtml(g.form_name)} &mdash; ${escHtml(g.layout_name)}</div>
-        <div class="response-question" style="margin-bottom:.5rem;">${escHtml(g.group_name)}</div>
-        <div class="layout-fields">${fieldRows}</div>
-        ${infoHtml}
-      </div>
-      <button class="send-btn" title="Send layout to overlay">Send</button>
-    `;
-    const btn = card.querySelector(".send-btn");
-    btn.addEventListener("click", () => sendLayoutCard(g, btn));
-    list.appendChild(card);
-  }
-
-  // Individual Q&A / image cards
-  for (const r of individual) {
-    const card = document.createElement("div");
-    card.className = "response-card";
-    const answerHtml = r.image_url
-      ? `<img src="${escHtml(r.image_url)}" style="max-height:80px;border-radius:6px;margin-top:4px;display:block;">`
-      : `<p class="response-answer">${escHtml(r.answer)}</p>`;
-
-    card.innerHTML = `
-      <div class="response-card-body">
-        <div class="response-badge">${escHtml(r.form_name)}</div>
-        <p class="response-question">${escHtml(r.question)}</p>
-        ${answerHtml}
-      </div>
-      <button class="send-btn" title="Send to overlay">Send</button>
-    `;
-    const btn = card.querySelector(".send-btn");
-    btn.addEventListener("click", () => sendIndividualCard(r, btn));
-    list.appendChild(card);
-  }
-
-  responsesBody.innerHTML = "";
-  responsesBody.appendChild(list);
-}
-
-// ── Send helpers ──────────────────────────────────────────────────────
-async function sendIndividualCard(response, btn) {
-  await _postCard({
-    layout:    response.image_url ? "image" : "stat",
-    question:  response.question,
-    answer:    response.answer,
-    image_url: response.image_url || "",
-    form_name: response.form_name,
-    team_name: currentTeamName ?? "",
-  }, btn);
-}
-
-async function sendLayoutCard(group, btn) {
-  await _postCard({
-    layout:      group.layout_type,
-    layout_name: group.layout_name,
-    layout_id:   group.layout_id,
-    group_name:  group.group_name,
-    fields:      group.fields,
-    form_name:   group.form_name,
-    team_name:   currentTeamName ?? "",
-  }, btn);
-}
-
-async function _postCard(payload, btn) {
-  btn.disabled = true;
-  btn.textContent = "Sending…";
-  try {
-    const res = await fetch("/api/v1/overlay/card/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrf() },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error(res.status);
-    btn.textContent = "Sent ✓";
-    btn.classList.add("sent");
-    showToast();
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.textContent = "Send";
-      btn.classList.remove("sent");
-    }, 3000);
-  } catch (_) {
-    btn.disabled = false;
-    btn.textContent = "Error – retry";
-  }
-}
-
-// ── Toast ─────────────────────────────────────────────────────────────
-function showToast() {
-  clearTimeout(toastTimer);
-  sentToast.classList.add("show");
-  toastTimer = setTimeout(() => sentToast.classList.remove("show"), 2500);
-}
-
-// ── Escape HTML ───────────────────────────────────────────────────────
-function escHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// ── Overlay toggles ───────────────────────────────────────────────────
-let suppressToggleEvents = false;
-
-function syncToggleUI(state) {
-  suppressToggleEvents = true;
-  for (const [key, cfg] of Object.entries(TOGGLES)) {
-    if (cfg.el) cfg.el.checked = state[key] === true;
-  }
-  suppressToggleEvents = false;
-}
-
-async function allOff() {
-  // Build a bulk state object turning every known card off.
-  const offState = {};
-  for (const key of Object.keys(TOGGLES)) offState[key] = false;
-  try {
-    const res = await fetch("/api/v1/overlay/toggle/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrf() },
-      body: JSON.stringify({ state: offState }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    syncToggleUI(await res.json());
-  } catch (err) {
-    console.warn("All Off failed", err);
-  }
-}
-
-async function sendToggle(key, value) {
-  try {
-    const res = await fetch("/api/v1/overlay/toggle/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrf() },
-      body: JSON.stringify({ key, value }),
-    });
-    if (!res.ok) throw new Error(res.status);
-    const state = await res.json();
-    syncToggleUI(state);
-  } catch (err) {
-    console.warn("Toggle failed", err);
-    suppressToggleEvents = true;
-    const cfg = TOGGLES[key];
-    if (cfg && cfg.el) cfg.el.checked = !value; // roll back
-    suppressToggleEvents = false;
-  }
-}
-
-async function loadToggleState() {
-  try {
-    const res = await fetch("/api/v1/overlay/toggle/");
-    if (!res.ok) return;
-    syncToggleUI(await res.json());
-  } catch (_) {}
-}
-
-for (const [key, cfg] of Object.entries(TOGGLES)) {
-  if (!cfg.el) continue;
-  cfg.el.addEventListener("change", () => {
-    if (suppressToggleEvents) return;
-    sendToggle(key, cfg.el.checked);
+  show.addEventListener("click", async () => {
+    show.disabled = true;
+    const answer = await post("/api/v1/overlay/card/", payload, "The card may not have been shown.");
+    if (answer) { show.textContent = "Shown"; draw(); }
+    setTimeout(() => { show.disabled = false; show.textContent = "Show"; }, answer ? 3000 : 0);
   });
+  preview.addEventListener("click", async () => {
+    const answer = await post("/api/v1/overlay/card/", { ...payload, preview: true }, "No preview.");
+    if (answer) {
+      // The overlay ignores old cards, so go by this computer's clock.
+      send("preview", "overlay_card", JSON.stringify({ ...answer.card, ts: Date.now() / 1000 }));
+      draw();
+    }
+  });
+  return el("div", { class: "response" },
+    el("div", { class: "body" }, el("div", { class: "form" }, form), el("strong", {}, title), ...body),
+    el("div", { class: "btns" }, preview, show));
 }
 
-// ── Boot ──────────────────────────────────────────────────────────────
-refreshBtn.addEventListener("click", fetchResponses);
-if (allOffBtn) allOffBtn.addEventListener("click", allOff);
-startSSE();
-loadToggleState();
+function layoutCard(g) {
+  const row = ([role, value]) => {
+    const v = String(value ?? "");
+    return el("div", { class: "answer" }, el("span", { class: "role" }, `${role}: `),
+      isImage(v) ? el("img", { src: v, alt: "" }) : v);
+  };
+  const info = Object.entries(g.info || {});
+  return responseCard(g.form_name, g.group_name || g.layout_name,
+    [...Object.entries(g.fields).map(row),
+      info.length > 0 && el("div", { class: "only-here" }, "Only shown here, never on the stream", ...info.map(row))],
+    { layout: g.layout_type, layout_name: g.layout_name, layout_id: g.layout_id, group_name: g.group_name, fields: g.fields });
+}
+
+function answerCard(r) {
+  return responseCard(r.form_name, r.question,
+    [el("div", { class: "answer" }, r.image_url ? el("img", { src: r.image_url, alt: "" }) : r.answer)],
+    { layout: r.image_url ? "image" : "stat", question: r.question, answer: r.answer, image_url: r.image_url || "" });
+}
+
+// ── The live feed ─────────────────────────────────────────────────────────────
+
+function connect() {
+  feed = new EventSource(`${window.IQS.apiUrl}/api/stream`);
+  feed.onopen = () => { feedOpen = true; newConnection(); draw(); };
+  feed.onerror = () => { feedOpen = false; draw(); };
+
+  const on = (name, handle) => feed.addEventListener(name, e => {
+    try { handle(JSON.parse(e.data) || {}, e.data); } catch (err) { console.warn(name, err); }
+  });
+
+  for (const name of FORWARDED) {
+    on(name, (_, text) => {
+      latest[name] = text;
+      send("preview", name, text);
+      send("stream", name, text);
+    });
+  }
+  on("overlay_toggle", setLive);
+  on("overlay_card", (_, text) => send("stream", "overlay_card", text));
+  on("pull_data", d => readingArrived("sled", d));
+  on("data", d => readingArrived("sled", d));
+  on("load_toad", d => readingArrived("load_toad", d));
+  on("status", s => follow("pull_id", "pull_id", s));
+  on("dur_status", s => follow("dur_run_id", "run_id", s));
+  on("man_status", s => follow("man_run_id", "run_id", s));
+}
+
+$("take").addEventListener("click", () => putOnStream(next));
+$("undo").addEventListener("click", () => setNext(live));
+$("clear").addEventListener("click", clearStream);
+$("refresh").addEventListener("click", loadResponses);
+
+setInterval(() => {
+  if (feed.readyState === EventSource.CLOSED) connect();
+  draw();
+}, 1000);
+
+fitFrames();
+connect();
+loadResponses();
+draw();

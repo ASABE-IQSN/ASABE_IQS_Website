@@ -35,7 +35,7 @@ class IngestRecord(models.Model):
 # --- Pull -------------------------------------------------------------------
 
 class PullStatusEvent(IngestRecord):
-    pull_id = models.IntegerField(null=True, blank=True, db_index=True)
+    pull_id = models.IntegerField(null=True, blank=True)
     status = models.IntegerField(null=True, blank=True)
 
     class Meta:
@@ -48,7 +48,7 @@ class PullDataPoint(IngestRecord):
     # NOTE: pull/data currently has no pull_id in the payload. Either add it on
     # the ingest side or have the recorder stamp the active pull. Nullable until
     # then.
-    pull_id = models.IntegerField(null=True, blank=True, db_index=True)
+    pull_id = models.IntegerField(null=True, blank=True)
     speed = models.FloatField(null=True, blank=True)
     force = models.FloatField(null=True, blank=True)
     distance = models.FloatField(null=True, blank=True)
@@ -62,7 +62,7 @@ class PullDataPoint(IngestRecord):
 # --- Durability -------------------------------------------------------------
 
 class DurabilityStatusEvent(IngestRecord):
-    run_id = models.IntegerField(null=True, blank=True, db_index=True)
+    run_id = models.IntegerField(null=True, blank=True)
     status = models.IntegerField(null=True, blank=True)
     current_lap = models.IntegerField(null=True, blank=True)
     total_laps = models.IntegerField(null=True, blank=True)
@@ -77,7 +77,7 @@ class DurabilityStatusEvent(IngestRecord):
 class DurabilityDataPoint(IngestRecord):
     # Same id gap as PullDataPoint. Also partly derived from load_toad today --
     # decide which is the canonical recorded source before relying on both.
-    run_id = models.IntegerField(null=True, blank=True, db_index=True)
+    run_id = models.IntegerField(null=True, blank=True)
     speed = models.FloatField(null=True, blank=True)
     pressure = models.FloatField(null=True, blank=True)
     power = models.FloatField(null=True, blank=True)
@@ -91,7 +91,7 @@ class DurabilityDataPoint(IngestRecord):
 # --- Maneuverability --------------------------------------------------------
 
 class ManeuverabilityStatusEvent(IngestRecord):
-    run_id = models.IntegerField(null=True, blank=True, db_index=True)
+    run_id = models.IntegerField(null=True, blank=True)
     status = models.IntegerField(null=True, blank=True)
 
     class Meta:
@@ -103,7 +103,7 @@ class ManeuverabilityStatusEvent(IngestRecord):
 # --- Load toad (raw durability telemetry source) ----------------------------
 
 class LoadToadDataPoint(IngestRecord):
-    run_id = models.IntegerField(null=True, blank=True, db_index=True)
+    run_id = models.IntegerField(null=True, blank=True)
     speed = models.FloatField(null=True, blank=True)
     drive_pressure = models.FloatField(null=True, blank=True)
 
@@ -117,9 +117,38 @@ class LoadToadDataPoint(IngestRecord):
 
 class EngineDataPoint(IngestRecord):
     # Fields still loose; lean on `raw` until they settle.
-    run_id = models.IntegerField(null=True, blank=True, db_index=True)
+    # Engines run in more than one event, so run_id means nothing without run_type.
+    run_type = models.CharField(max_length=20, null=True, blank=True)
+    run_id = models.IntegerField(null=True, blank=True)
 
     class Meta:
         managed = True
         db_table = "rec_engine_data"
-        indexes = [models.Index(fields=["run_id", "event_ts"])]
+        indexes = [models.Index(fields=["run_type", "run_id", "event_ts"])]
+
+
+class EngineSerialReport(IngestRecord):
+    """Which engine a device saw, and where. Repeats every 10 s while connected."""
+
+    device = models.CharField(max_length=100, null=True, blank=True)
+    location = models.CharField(max_length=32, null=True, blank=True)
+    serial = models.CharField(max_length=100, null=True, blank=True)
+
+    class Meta:
+        managed = True
+        db_table = "rec_engine_serial"
+        indexes = [models.Index(fields=["serial", "event_ts"])]
+
+
+# --- Timing pylons ----------------------------------------------------------
+
+class PylonPass(IngestRecord):
+    pylon_id = models.IntegerField(null=True, blank=True)
+    boot_id = models.CharField(max_length=100, null=True, blank=True)
+    seq = models.BigIntegerField(null=True, blank=True)
+    distance_cm = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        managed = True
+        db_table = "rec_pylon_pass"
+        indexes = [models.Index(fields=["pylon_id", "event_ts"])]

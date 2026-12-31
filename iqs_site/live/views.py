@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 import datetime
@@ -17,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import run_state
+from . import devices, run_state
 from .models import LiveStream
 from django.conf import settings
 from compforms.models import OverlayScene
@@ -363,6 +364,24 @@ def run_control(request):
     })
 
 
+def live_devices(request):
+    """What every on-site device last said, for the sensors page. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(devices.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def sensors(request):
+    return render(request, "sensors.html", {
+        "api_url": settings.APIURL,
+        "asset_v": _asset_version("live/js/sensors.js", "live/css/sensors.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
 def live_pull(request):
     context = {"api_url": settings.APIURL, "stream_id": LiveStream.id_for("pull")}
     return render(request, "live_pull.html", context)
@@ -375,10 +394,13 @@ def live_durability(request):
     context = {"api_url": settings.APIURL, "stream_id": LiveStream.id_for("durability")}
     return render(request, "live_durability.html", context)
 
+@xframe_options_sameorigin  # the producer page shows it in frames
 def overlay(request):
     context = {
         "api_url": settings.APIURL,
-        "asset_v": _asset_version("live/js/live_overlay.js"),
+        # "preview" or "stream" when shown on the producer page, which then feeds it.
+        "embed": request.GET.get("embed", ""),
+        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js"),
     }
     return render(request, "overlay.html", context)
 
@@ -396,10 +418,12 @@ def live_monitor(request):
 
 
 @staff_member_required
+@ensure_csrf_cookie
 def overlay_producer(request):
     context = {
         "api_url": settings.APIURL,
-        "asset_v": _asset_version("live/js/overlay_producer.js"),
+        "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
     }
     return render(request, "overlay_producer.html", context)
 
