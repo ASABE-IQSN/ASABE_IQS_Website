@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, rules, run_state, scene_rules, scenes
+from . import devices, overview, rules, run_state, scene_rules, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -482,6 +482,31 @@ def scenes_page(request):
     return render(request, "scenes.html", {
         "asset_v": _asset_version("live/js/scenes.js", "live/css/scenes.css",
                                   "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_overview(request):
+    """The scene, cameras, replays and submissions, for the overview page. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        res = JsonResponse({**overview.report(), "rule": scene_rules.report(),
+                            "rules_running": rules.is_alive()})
+    except redis_lib.RedisError:
+        logger.exception("Could not read what the devices sent")
+        res = JsonResponse({"error": "The website can't read what the devices sent."}, status=503)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def overview_page(request):
+    """Everything going on, on one page for a large monitor."""
+    return render(request, "overview.html", {
+        "api_url": settings.APIURL,
+        "asset_v": _asset_version("live/js/overview.js", "live/css/overview.css",
+                                  "live/js/operator.js", "live/css/operator.css",
+                                  "live/js/track.js", "live/js/durability_clock.js"),
     })
 
 
