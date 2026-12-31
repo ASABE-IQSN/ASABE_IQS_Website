@@ -48,6 +48,7 @@ h2 { display: none; margin: 0 0 .5rem; font-size: 1.1rem; color: var(--navy); }
 .clock { float: right; font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .team { margin: .4rem 0 .1rem; font-size: 1.7rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .muted { margin: 0; color: var(--muted); }
+.now + .muted { margin-top: .5rem; }
 .next { margin: .75rem 0 0; font-size: 1.1rem; }
 
 h3 { margin: 1.1rem 0 .3rem; font-size: 1rem; }
