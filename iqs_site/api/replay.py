@@ -21,11 +21,8 @@ from events.models import PullData, TractorEvent
 from events.run_states import DNC, DONE
 from live.run_state import MODELS, ended_at, started_at
 from recording.models import LoadToadDataPoint, SavedRun
-from recording.results import has_time_column, lap_reports, readings
-
-# pull_data has the sled's speed as it was sent: ft/s, but 10 times too low. The live
-# API's SLED_SPEED_SCALE makes the same correction for the live pages.
-SLED_SPEED_TO_MPH = 10 * 3600 / 5280
+from recording.results import (
+    SLED_SPEED_TO_MPH, has_time_column, lap_reports, readings, speed_is_mph)
 
 # A durability run is 20 minutes long, so its readings are thinned out to this.
 DURABILITY_STEP_S = 0.1
@@ -36,7 +33,8 @@ def _pull(pull, start):
     ts = (RawSQL(f"{connection.ops.quote_name(PullData._meta.db_table)}."
                  f"{connection.ops.quote_name('time')}", [])
           if has_time_column() else Value(None, output_field=FloatField()))
-    rows = [(at, t or 0, distance, None if speed is None else round(speed * SLED_SPEED_TO_MPH, 2),
+    to_mph = 1 if speed_is_mph(pull.pk) else SLED_SPEED_TO_MPH
+    rows = [(at, t or 0, distance, None if speed is None else round(speed * to_mph, 2),
              force)
             for at, t, distance, speed, force in PullData.objects.filter(pull=pull)
             .annotate(ts=ts).values_list("ts", "pull_time", "distance", "speed", "chain_force")]

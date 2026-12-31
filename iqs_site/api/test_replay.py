@@ -93,6 +93,11 @@ class ReplayRunTests(TransactionTestCase):
         d = self.get("pull", self.pull.pk)
         self.assertEqual((d["started_at"], d["samples"]["t"]), (T0, [0.25, 2.5]))
 
+    def test_speed_from_pull_recorder_is_corrected(self):
+        """Its rows have the sled's own speed. Ours, in the first test, are already mph."""
+        PullData.objects.create(pull=self.pull, pull_time=0, distance=1, speed=1.1)
+        self.assertEqual(self.get("pull", self.pull.pk)["samples"]["speed_mph"], [7.5])
+
     def test_pull_whose_readings_have_no_time_of_their_own(self):
         for t in (2.5, 0.25):
             PullData.objects.create(pull=self.pull, pull_time=t, distance=t)
