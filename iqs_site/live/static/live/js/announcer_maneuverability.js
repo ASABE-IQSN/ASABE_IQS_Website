@@ -48,6 +48,8 @@ function startSSE() {
     if (state) setField("run_state", state);
   });
 
+  watchUpNext(es, "maneuverability");
+
   es.onopen = () => {
     sseStatus.textContent = "LIVE";
     sseStatus.classList.add("chip-live");

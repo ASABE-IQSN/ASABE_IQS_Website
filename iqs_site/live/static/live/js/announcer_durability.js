@@ -57,6 +57,11 @@ function startSSE() {
     if (state) setField("run_state", state);
   });
 
+  watchDurabilityClock(es, (left, running) => {
+    setField("clock", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}${running ? "" : " (stopped)"}`);
+  });
+  watchUpNext(es, "durability");
+
   es.onopen = () => {
     sseStatus.textContent = "LIVE";
     sseStatus.classList.add("chip-live");

@@ -58,6 +58,14 @@ li { border-bottom: 1px solid var(--line); }
 .row .name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .row .tag { font-size: .9rem; color: var(--muted); }
 .row .tag.isnext { padding: 0 .5rem; border-radius: 6px; font-weight: 700; color: #fff; background: var(--navy); }
+.row .tag.here { font-weight: 700; color: var(--go); }
+.auto { display: flex; align-items: center; gap: .6rem; min-height: 48px; font-weight: 600; }
+.auto input { width: 1.5rem; height: 1.5rem; margin: 0; }
+.btn.add { width: 100%; margin-top: .75rem; }
+.addform { margin-top: .75rem; }
+.timer { align-items: center; }
+.timer .left { flex: 1; font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer .left.off { color: var(--muted); }
 .rowbtns { display: flex; gap: .5rem; padding: 0 0 .6rem; }
 .note { margin: 0; padding: 0 0 .6rem; font-size: .95rem; color: var(--muted); }
 

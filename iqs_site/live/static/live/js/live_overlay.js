@@ -281,6 +281,7 @@ function startSSE() {
   es.addEventListener("dur_clock", (e) => {
     try { handleDurClock(JSON.parse(e.data) || {}); } catch (_) {}
   });
+  watchDurabilityClock(es, (remaining) => setDurField("time_remaining", fmtClock(remaining)));
 
   // ── Maneuverability scene (no telemetry stream) ───────────────────
   es.addEventListener("man_info", (e) => {
@@ -990,9 +991,6 @@ function fmtClock(seconds) {
 function handleDurClock(clock) {
   if (clock.lap_count !== undefined && Number.isFinite(Number(clock.lap_count))) {
     setDurField("current_lap", Number(clock.lap_count));
-  }
-  if (clock.time_remaining !== undefined && Number.isFinite(Number(clock.time_remaining))) {
-    setDurField("time_remaining", fmtClock(clock.time_remaining));
   }
 }
 

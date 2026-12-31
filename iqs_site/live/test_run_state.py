@@ -5,7 +5,8 @@ import redis
 import requests
 from django.contrib.auth import get_user_model
 
-from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull
+from events.models import (
+    DurabilityRun, Event, EventTeam, Hook, ManeuverabilityRun, Pull, Tractor, TractorEvent)
 from live import run_state
 from live.models import StateChange
 from live.tests import LiveTestCase
@@ -124,14 +125,16 @@ class ActionTests(RunStateTestCase):
         self.assertEqual(self.press(PULL, "set_next", run_id=c.pk)["state"][PULL]["next_run_id"], c.pk)
         self.assertEqual(self.press(PULL, "set_next", run_id=d.pk)["state"][PULL]["next_run_id"], d.pk)
         self.assertEqual([self.row_state(p) for p in self.pulls],
-                         ["SCHEDULED", "SCHEDULED", "CHECKED_IN", "ON_DECK"])
+                         ["SCHEDULED", "SCHEDULED", "SCHEDULED", "ON_DECK"])
         self.press(PULL, "set_next", expect=400, run_id=a.pk)
         # Nobody is skipped for good: the earliest run left comes up again.
         self.assertEqual(self.press(PULL, "start", run_id=d.pk)["state"][PULL]["next_run_id"], a.pk)
 
     def test_auto_and_flags(self):
-        s = self.press(DUR, "set_auto", item="finish", value=True)["state"][DUR]
-        self.assertEqual(s["auto"], {"team": False, "start_stop": False, "finish": True})
+        self.press(DUR, "set_auto", item="finish", value=True)  # already so
+        self.assertEqual(self.state()["seq"], 0)
+        s = self.press(DUR, "set_auto", item="team", value=True)["state"][DUR]
+        self.assertEqual(s["auto"], {"team": True, "start_stop": False, "finish": True})
         self.press(MAN, "set_auto", expect=400, item="start_stop", value=True)
         self.press(DUR, "set_auto", expect=400, item="finish", value=1)
 
@@ -261,6 +264,167 @@ class LiveFeedTests(RunStateTestCase):
         self.assertEqual(r["state"][PULL]["track"], "held")
 
 
+class ClockTests(RunStateTestCase):
+    """The durability clock. Time only moves when a test moves it."""
+
+    def setUp(self):
+        super().setUp()
+        self.now = 1_800_000_000.0
+        p = mock.patch("live.run_state.time.time", side_effect=lambda: self.now)
+        p.start()
+        self.addCleanup(p.stop)
+        self.press(DUR, "start", run_id=self.durs[0].pk)
+
+    def dur(self):
+        return self.state()[DUR]
+
+    def clock(self, action, **kw):
+        return self.press(DUR, f"clock_{action}", **kw)
+
+    def test_start_stop_reset(self):
+        full = {"running": False, "remaining_s": 1200, "as_of": None}
+        self.assertEqual(self.dur()["clock"], full)
+        c = self.clock("start")["state"][DUR]["clock"]
+        self.assertEqual(c, {"running": True, "remaining_s": 1200, "as_of": self.now})
+        self.assertEqual(self.redis.published[-1][1][DUR]["clock"], c)
+        self.now += 100
+        self.assertEqual(self.clock("start")["state"][DUR]["clock"], c)  # already running
+        self.assertEqual(self.clock("stop")["state"][DUR]["clock"],
+                         {"running": False, "remaining_s": 1100, "as_of": None})
+        self.now += 50
+        self.assertEqual(self.clock("start")["state"][DUR]["clock"]["remaining_s"], 1100)
+        self.assertEqual(self.clock("reset")["state"][DUR]["clock"], full)
+
+    def test_hold_leaves_it_running_and_stop_stops_it(self):
+        self.clock("start")
+        self.now += 60
+        self.assertTrue(self.press(DUR, "hold")["state"][DUR]["clock"]["running"])
+        self.now += 60
+        self.assertEqual(self.press(DUR, "stop")["state"][DUR]["clock"]["remaining_s"], 1080)
+        self.clock("start", expect=400)
+
+    def test_running_out_finishes_the_run_when_it_ran_out(self):
+        self.clock("start")
+        end = self.now + 1200
+        self.now = end - 1
+        run_state.check_clock()
+        self.assertEqual(self.dur()["state"], "RUNNING")
+        self.clock("out", expect=400)
+        self.now = end + 5  # a late task
+        run_state.check_clock()
+        run_state.check_clock()
+        d = self.dur()
+        self.assertEqual((d["state"], d["ended_at"], d["clock"]["running"], d["clock"]["remaining_s"]),
+                         ("COMPLETED", end, False, 0))
+        change = StateChange.objects.first()
+        self.assertEqual((change.action, change.made_by, change.by_device), ("clock_out", "clock", True))
+        self.assertEqual(StateChange.objects.filter(action="clock_out").count(), 1)
+        # Reopened, it stays live until the clock is reset and runs out again.
+        self.press(DUR, "reopen")
+        self.clock("start", expect=400)
+        run_state.check_clock()
+        self.assertEqual(self.dur()["track"], "running")
+
+    def test_running_out_only_stops_the_clock_when_switched_off(self):
+        self.press(DUR, "set_auto", item="finish", value=False)
+        self.clock("start")
+        self.now += 1300
+        self.client.get("/live/api/state/runs")  # an open run control page is enough
+        self.assertEqual((self.dur()["state"], self.dur()["clock"]["remaining_s"]), ("RUNNING", 0))
+
+    def test_task_is_set_for_when_it_runs_out(self):
+        with mock.patch("live.run_state.check_durability_clock.apply_async") as task:
+            with self.captureOnCommitCallbacks(execute=True):
+                self.clock("start")
+            self.assertAlmostEqual(task.call_args.kwargs["countdown"], 1200, delta=2)
+            self.assertGreater(task.call_args.kwargs["countdown"], 1200)  # never early
+            with self.captureOnCommitCallbacks(execute=True):
+                self.clock("stop")
+            self.assertEqual(task.call_count, 1)
+
+    def test_each_run_keeps_its_time(self):
+        self.clock("start")
+        self.now += 200
+        self.assertEqual(self.press(DUR, "finish")["state"][DUR]["clock"]["remaining_s"], 1000)
+        self.assertEqual(self.press(DUR, "start", run_id=self.durs[1].pk)["state"][DUR]["clock"]["remaining_s"], 1200)
+        self.press(DUR, "finish")
+        self.assertEqual(self.press(DUR, "reopen", run_id=self.durs[0].pk)["state"][DUR]["clock"],
+                         {"running": False, "remaining_s": 1000, "as_of": None})
+
+    def test_only_a_live_durability_run_has_one(self):
+        self.press(DUR, "finish")
+        self.clock("start", expect=400)
+        self.press(MAN, "start", run_id=self.mans[0].pk)
+        self.press(MAN, "clock_start", expect=400)
+        self.assertNotIn("clock", self.state()[MAN])
+
+
+class CheckInTests(RunStateTestCase):
+    def arrived(self, kind=PULL):
+        runs = self.client.get("/live/api/state/runs").json()["runs"][kind]
+        return [r["run_id"] for r in runs if r["checked_in"]]
+
+    def test_check_in_and_undo(self):
+        a, b = self.pulls[:2]
+        self.press(PULL, "check_in", run_id=b.pk)
+        self.assertEqual((self.row_state(b), self.arrived()), ("CHECKED_IN", [b.pk]))
+        change = StateChange.objects.get()
+        self.assertEqual((change.run_id, change.team_name, change.old["checked_in"], change.new["checked_in"]),
+                         (b.pk, "Team 2", False, True))
+        self.assertEqual(self.redis.published[-1][1]["seq"], 1)  # other screens look again
+        self.press(PULL, "check_in", run_id=b.pk)
+        self.assertEqual(self.state()["seq"], 1)
+        self.press(PULL, "undo_check_in", run_id=b.pk)
+        self.assertEqual((self.row_state(b), self.arrived()), ("SCHEDULED", []))
+        self.press(PULL, "start", run_id=a.pk)
+        self.press(PULL, "check_in", expect=400, run_id=a.pk)
+
+    def test_being_next_keeps_the_check_in(self):
+        a, b, c = self.durs
+        self.press(DUR, "check_in", run_id=b.pk)
+        self.press(DUR, "set_next", run_id=b.pk)
+        self.assertEqual((self.row_state(b), self.arrived(DUR)), ("ON_DECK", [b.pk]))
+        self.press(DUR, "set_next", run_id=c.pk)
+        self.assertEqual((self.row_state(b), self.arrived(DUR)), ("CHECKED_IN", [b.pk]))
+        self.press(DUR, "check_in", run_id=c.pk)  # already on deck
+        self.assertEqual((self.row_state(c), self.arrived(DUR)), ("ON_DECK", [b.pk, c.pk]))
+        self.press(DUR, "undo_check_in", run_id=c.pk)
+        self.press(DUR, "set_next", run_id=a.pk)
+        self.assertEqual((self.row_state(c), self.arrived(DUR)), ("SCHEDULED", [b.pk]))
+
+
+class AddRunTests(RunStateTestCase):
+    def setUp(self):
+        super().setUp()
+        self.team = self.teams[1]
+        EventTeam.objects.create(event=self.event, team=self.team)
+        self.tractor = Tractor.objects.create(tractor_name="Big Red", year=2027)
+        TractorEvent.objects.create(event=self.event, team=self.team, tractor=self.tractor)
+
+    def test_adds_a_run_last_in_the_order(self):
+        self.press(PULL, "add_run", expect=400, team_id=self.team.pk)  # no hook yet
+        self.press(PULL, "set_hook", hook_id=self.hook.pk)
+        for kind, model, order in ((PULL, Pull, 5), (DUR, DurabilityRun, 4)):
+            self.press(kind, "add_run", team_id=self.team.pk)
+            row = model.objects.order_by("-pk").first()
+            self.assertEqual((row.team, row.event, row.run_order, row.state, row.tractor, row.updated_by_source),
+                             (self.team, self.event, order, "SCHEDULED", self.tractor, "website"))
+            change = StateChange.objects.first()
+            self.assertEqual((change.action, change.run_id, change.team_name), ("add_run", row.pk, "Team 2"))
+            self.press(kind, "start", run_id=row.pk)
+            self.press(kind, "finish")
+        self.assertEqual(Pull.objects.order_by("-pk").first().hook, self.hook)
+
+    def test_refused(self):
+        for kind, team_id in ((MAN, self.team.pk), (DUR, self.teams[5].pk), (DUR, None)):
+            self.press(kind, "add_run", expect=400, team_id=team_id)
+        self.assertEqual(DurabilityRun.objects.count(), 3)
+
+    def test_teams_are_listed(self):
+        self.assertEqual(self.client.get("/live/api/state/runs").json()["teams"],
+                         [{"team_id": self.team.pk, "name": "Team 2", "number": "2"}])
+
+
 class RunControlPageTests(RunStateTestCase):
     def test_page_and_lists_are_for_staff(self):
         Pull.objects.filter(pk=self.pulls[0].pk).update(state="FINISHED")
@@ -273,7 +437,8 @@ class RunControlPageTests(RunStateTestCase):
         self.assertEqual(d["hooks"], [{"hook_id": self.hook.pk, "name": "Hook 1"}])
         self.assertEqual(d["runs"][PULL][0], {
             "run_id": self.pulls[0].pk, "state": "COMPLETED", "run_order": 1,
-            "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk})
+            "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk,
+            "checked_in": False})
         self.assertEqual([len(d["runs"][k]) for k in (PULL, MAN, DUR)], [4, 3, 3])
         self.assertNotIn("open", self.redis.published[-1][1][PULL])
 

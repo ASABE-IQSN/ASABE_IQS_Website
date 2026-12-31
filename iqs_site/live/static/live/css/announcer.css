@@ -389,3 +389,10 @@
     font-size: 1.2rem;
   }
 }
+
+/* ── Up next ──────────────────────────────────────────────────────────── */
+.up-next { display: flex; align-items: baseline; gap: 1rem; padding: .75rem 1.4rem; margin-bottom: 1rem; }
+.up-next strong { white-space: nowrap; }
+.up-next ol { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.up-next small { color: var(--muted); }
+.up-next .here small { color: var(--good); font-weight: 700; }
