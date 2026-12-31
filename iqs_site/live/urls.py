@@ -16,6 +16,7 @@ urlpatterns = [
     path('api/devices', views.live_devices, name='api_devices'),
     path('api/scenes', views.live_scenes, name='api_scenes'),
     path('api/scenes/change', views.live_scene_change, name='api_scene_change'),
+    path('api/scenes/rule', views.live_scene_rule, name='api_scene_rule'),
     path('sensors', views.sensors, name='sensors'),
     path('scenes', views.scenes_page, name='scenes'),
     path('control', views.run_control, name='run_control'),

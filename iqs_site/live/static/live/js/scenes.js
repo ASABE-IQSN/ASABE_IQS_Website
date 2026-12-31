@@ -60,6 +60,17 @@ function checkAnswer() {
   }
 }
 
+function post(url, body) {
+  return get(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** What went wrong, in words for the operator. */
+const reason = err => err instanceof SyntaxError || err.name !== "Error" ? "Check your connection and try again." : err.message;
+
 async function press(scene) {
   if (waiting || scene === site?.obs?.details?.scene) return;
   failed = "";
@@ -67,19 +78,74 @@ async function press(scene) {
   waiting = { scene, id: 0, since: Date.now() };
   draw();
   try {
-    const res = await get(window.IQS.changeUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "" },
-      body: JSON.stringify({ scene }),
-    });
+    const res = await post(window.IQS.changeUrl, { scene });
     const answer = await res.json();
     if (!res.ok) throw new Error(answer.error);
     waiting.id = answer.id;
   } catch (err) {
     waiting = null;
-    if (err.message !== "login") failed = `Couldn't ask for ${scene}. ${err instanceof SyntaxError || err.name !== "Error" ? "Check your connection and try again." : err.message}`;
+    if (err.message !== "login") failed = `Couldn't ask for ${scene}. ${reason(err)}`;
   }
   ask();
+}
+
+// ── Changing by itself during a pull ──────────────────────────────────────────
+
+const form = $("ruleForm");
+let edited = false;         // the form has changes that aren't saved
+let saving = false;
+
+async function saveRule(changes) {
+  if (saving) return;
+  saving = true;
+  failed = "";
+  drawRule();
+  try {
+    const res = await post(window.IQS.ruleUrl, changes);
+    const answer = await res.json();
+    if (!res.ok) throw new Error(answer.error);
+    site.rule = answer.rule;
+    if (!("on" in changes)) edited = false;
+  } catch (err) {
+    if (err.message !== "login") failed = `Couldn't save the automatic changes. ${reason(err)}`;
+  }
+  saving = false;
+  draw();
+}
+
+$("auto").addEventListener("click", () => saveRule({ on: !site.rule.on }));
+form.addEventListener("input", () => { edited = true; drawRule(); });
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  saveRule({ ...values, distance_ft: Number(values.distance_ft) });
+});
+
+function drawRule() {
+  const rule = site?.rule;
+  if (!rule) return;
+  const scenes = site.obs?.details?.scenes || [];
+  $("auto").disabled = saving;
+  $("auto").setAttribute("aria-pressed", rule.on);
+  setText($("auto"), rule.on ? "Automatic: on" : "Automatic: off");
+  const missing = [...new Set([rule.waiting_scene, rule.start_scene, rule.far_scene])].filter(s => s && scenes.length && !scenes.includes(s));
+  setText($("autoText"), [
+    rule.on ? "The scene changes by itself at each step below. A scene you press stays until the next step." : "The scene only changes when someone presses one.",
+    missing.length && `OBS has no scene called ${missing.join(" or ")}, so ${missing.length > 1 ? "those steps do" : "that step does"} nothing.`,
+  ].filter(Boolean).join(" "));
+
+  $("saveRule").hidden = !edited;
+  $("saveRule").disabled = saving;
+  for (const name of ["waiting_scene", "start_scene", "far_scene"]) {
+    const select = form.elements[name], value = edited ? select.value : rule[name];
+    const names = [...new Set(["", ...scenes, rule[name], value])];
+    if (JSON.stringify([...select.options].map(o => o.value)) !== JSON.stringify(names)) {
+      select.replaceChildren(...names.map(s => el("option", { value: s }, !s ? "Don't change" : scenes.length && !scenes.includes(s) ? `${s} (not in OBS)` : s)));
+    }
+    if (select.value !== value) select.value = value;
+  }
+  const distance = form.elements.distance_ft;
+  if (!edited && distance.value !== String(rule.distance_ft)) distance.value = rule.distance_ft;
 }
 
 function draw() {
@@ -100,6 +166,7 @@ function draw() {
   else if (!banner.querySelector("a")) banner.replaceChildren("You are logged out. ", el("a", { href: window.IQS.loginUrl }, "Log in again"));
 
   if (!site) return;
+  drawRule();
   const scenes = details.scenes || [];
   $("now").hidden = !details.scene;
   if (details.scene && $("now").dataset.scene !== `${late} ${details.scene}`) {
@@ -125,7 +192,7 @@ function draw() {
   }
 
   const asked = site.asked;
-  setText($("asked"), asked ? `Last change from this website: ${asked.scene}, by ${asked.by}, ${ago(age(asked) * 1000)} ago.` : "");
+  setText($("asked"), asked ? `Last change from this website: ${asked.scene}, ${asked.by === "automatic" ? "by itself" : `by ${asked.by}`}, ${ago(age(asked) * 1000)} ago.` : "");
 }
 
 ask();

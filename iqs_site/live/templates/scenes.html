@@ -24,6 +24,20 @@
     <p id="now" class="now" role="status">Loading&hellip;</p>
     <div id="scenes" class="scenes"></div>
     <p id="asked" class="muted"></p>
+    <section class="panel rule">
+      <div class="panel-head">
+        <h2>During a pull</h2>
+        <button type="button" id="auto" class="btn" aria-pressed="false" disabled>Loading&hellip;</button>
+      </div>
+      <p id="autoText">&nbsp;</p>
+      <form id="ruleForm">
+        <label>When the next pull is picked <select name="waiting_scene"></select></label>
+        <label>When it starts <select name="start_scene"></select></label>
+        <label>Past <span><input name="distance_ft" type="number" inputmode="decimal" min="1" max="1000" step="any" required> ft</span></label>
+        <label>Then <select name="far_scene"></select></label>
+        <button type="submit" id="saveRule" class="btn" hidden>Save</button>
+      </form>
+    </section>
   </main>
   <noscript><p class="banner">This page needs JavaScript.</p></noscript>
 
@@ -31,6 +45,7 @@
     window.IQS = {
       scenesUrl: "{% url 'live:api_scenes' %}",
       changeUrl: "{% url 'live:api_scene_change' %}",
+      ruleUrl: "{% url 'live:api_scene_rule' %}",
       loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",
     };
   </script>

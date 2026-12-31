@@ -15,7 +15,13 @@ main { max-width: 1280px; width: 100%; }
 .scene.on { color: #fff; background: var(--stop); border-color: var(--stop); }
 .scene.waiting { background: #fff3cf; border-color: var(--hold); }
 .old .scene.on { color: var(--text); background: #dfe2e7; border-color: var(--line); }
+.rule form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.25rem; }
+.rule label { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; }
+.rule select, .rule input { min-height: 48px; padding: 0 .5rem; font: inherit; font-weight: 400; background: #fff; border: 2px solid var(--line); border-radius: 8px; }
+.rule select { min-width: 12rem; max-width: 100%; }
+.rule input { width: 6rem; }
 @media (max-width: 520px) {
   .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scene { padding: .6rem .7rem; font-size: 1rem; }
+  .rule label, .rule select { width: 100%; }
 }

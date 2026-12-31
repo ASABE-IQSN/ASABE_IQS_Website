@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, run_state, scenes
+from . import devices, run_state, scene_rules, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -435,7 +435,7 @@ def live_scenes(request):
     """The scene that is on, and the scenes there are. Staff only."""
     if not request.user.is_staff:
         return JsonResponse({"error": "Staff login required."}, status=403)
-    res = JsonResponse(scenes.report())
+    res = JsonResponse({**scenes.report(), "rule": scene_rules.report()})
     res["Cache-Control"] = "no-store"
     return res
 
@@ -456,6 +456,20 @@ def live_scene_change(request):
         logger.exception("Could not send the scene change")
         return JsonResponse({"error": "The website couldn't send the change. Try again."}, status=503)
     return JsonResponse({"ok": True, "id": request_id})
+
+
+@require_POST
+def live_scene_rule(request):
+    """Settings for changing the scene by itself during a pull."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        scene_rules.save(json.loads(request.body), request.user.get_username())
+    except ValueError:
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"ok": True, "rule": scene_rules.report()})
 
 
 @staff_member_required

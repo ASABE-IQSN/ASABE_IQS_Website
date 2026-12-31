@@ -9,7 +9,8 @@ from django.utils import timezone
 
 from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team, Tractor
 from events.tasks import recompute_pull_etas
-from live import views
+from live import scene_rules, views
+from live.models import SceneRule
 
 
 class FakeRedis:
@@ -269,7 +270,8 @@ class ScenesTests(LiveTestCase):
 
     def test_nothing_reported_yet(self):
         self.login()
-        self.assertEqual(self.client.get(self.URL).json(), {"obs": None, "asked": None})
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["obs"], got["asked"], got["rule"]["on"]), (None, None, False))
         r = self.change("High_Track")
         self.assertEqual((r.status_code, r.json()["error"]), (400, "OBS isn't connected to the website."))
 
@@ -299,6 +301,116 @@ class ScenesTests(LiveTestCase):
         self.obs_says()
         with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
             self.assertEqual(self.change("High_Track").status_code, 503)
+
+
+class SceneRuleTests(TestCase):
+    URL = "/live/api/scenes/rule"
+
+    def setUp(self):
+        p = mock.patch("live.scenes.change")
+        self.change = p.start()
+        self.addCleanup(p.stop)
+        self.rules = scene_rules.SceneRules()
+        SceneRule.objects.create(pk=1, on=True)
+
+    def state(self, state, run_id=1, track="running"):
+        self.rules.on_state({"pull": {"run_id": run_id, "state": state, "track": track}})
+
+    def sled(self, *distances, pull_id=1):
+        for d in distances:
+            self.rules.on_sled({"pull_id": pull_id, "distance": d})
+
+    def scenes(self):
+        """The changes since the last call."""
+        got = [c.args[0] for c in self.change.call_args_list]
+        self.change.reset_mock()
+        return got
+
+    def test_two_pulls(self):
+        self.state("ON_DECK")
+        self.assertEqual(self.scenes(), [])     # just started
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), ["Low_Track"])
+        self.sled(0, 60, 99.9, 100)
+        self.assertEqual(self.scenes(), [])
+        self.sled(100.1, 98, 101, 180)          # a distance that jumps around changes it once
+        self.assertEqual(self.scenes(), ["High_Track"])
+        self.state("COMPLETED", track="stopped")
+        self.assertEqual(self.scenes(), [])
+        self.state("CHECKED_IN", run_id=2, track="stopped")
+        self.assertEqual(self.scenes(), ["Down_Track"])
+        self.state("RUNNING", run_id=2)
+        self.sled(180, pull_id=1)               # a late reading from the pull before
+        self.assertEqual(self.scenes(), ["Low_Track"])
+        self.change.assert_not_called()
+
+    def test_operator_keeps_the_scene_until_the_next_step(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.sled(150)
+        self.scenes()
+        self.sled(151, 160)
+        for track in ("held", "running"):       # and a hold isn't a step
+            self.state("RUNNING", track=track)
+        self.state("COMPLETED", track="stopped")
+        self.state("RUNNING")                   # reopened
+        self.assertEqual(self.scenes(), [])
+
+    def test_sled_that_starts_over(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.sled(120, 5, 130)
+        self.assertEqual(self.scenes(), ["Low_Track", "High_Track", "Low_Track", "High_Track"])
+
+    def test_started_in_the_middle_of_a_pull(self):
+        self.state("RUNNING")
+        self.sled(150)
+        self.assertEqual(self.scenes(), [])
+        self.state("RUNNING", run_id=2)
+        self.assertEqual(self.scenes(), ["Low_Track"])
+
+    def test_off_and_settings(self):
+        self.state("ON_DECK")
+        SceneRule.objects.update(on=False)
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), [])
+        SceneRule.objects.update(on=True, distance_ft=50)   # doesn't act until the next step
+        self.sled(40)
+        self.assertEqual(self.scenes(), [])
+        self.sled(51)
+        self.assertEqual(self.scenes(), ["High_Track"])
+        SceneRule.objects.update(waiting_scene="")
+        self.state("ON_DECK", run_id=2)
+        self.assertEqual(self.scenes(), [])
+
+    def test_obs_away(self):
+        self.state("ON_DECK")
+        self.change.side_effect = scene_rules.scenes.Refused("OBS isn't connected")
+        self.state("RUNNING")
+        self.change.side_effect = redis.ConnectionError
+        self.sled(150)
+        self.assertEqual(self.scenes(), ["Low_Track", "High_Track"])
+
+    def test_nothing_selected(self):
+        self.rules.on_state({"pull": None})
+        self.state(None, run_id=None)
+        self.rules.on_sled({"distance": 150, "pull_id": None})
+        self.rules.on_sled({"distance": None})
+        self.assertEqual(self.scenes(), [])
+
+    def test_saving(self):
+        def save(**data):
+            return self.client.post(self.URL, data, content_type="application/json").status_code
+        self.assertEqual(save(on=False), 403)
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+        self.assertEqual(save(on=False), 200)
+        self.assertEqual(save(distance_ft=80.5, far_scene="Wide"), 200)
+        for bad in ({"distance_ft": 0}, {"distance_ft": "80"}, {"distance_ft": True}, {"on": 1},
+                    {"far_scene": None}, {"changed_by": "x"}, {"id": 2}):
+            self.assertEqual(save(**bad), 400, bad)
+        self.assertEqual(scene_rules.report(), {
+            "on": False, "distance_ft": 80.5, "waiting_scene": "Down_Track",
+            "start_scene": "Low_Track", "far_scene": "Wide", "changed_by": "dana"})
 
 
 class ProducerPullSendTests(LiveTestCase):

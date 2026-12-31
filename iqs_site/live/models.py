@@ -41,3 +41,18 @@ class StateChange(models.Model):
 
     def __str__(self):
         return f"{self.kind} {self.action} #{self.seq}"
+
+
+class SceneRule(models.Model):
+    """When the scene in the stream OBS changes by itself. One row (pk 1). See live.scene_rules."""
+
+    on = models.BooleanField(default=False)
+    distance_ft = models.FloatField(default=100)
+    # Names of scenes in OBS. Empty: leave the scene as it is.
+    waiting_scene = models.CharField(max_length=255, blank=True, default="Down_Track")
+    start_scene = models.CharField(max_length=255, blank=True, default="Low_Track")
+    far_scene = models.CharField(max_length=255, blank=True, default="High_Track")
+    changed_by = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        db_table = "live_scene_rule"
