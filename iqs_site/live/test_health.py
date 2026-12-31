@@ -159,7 +159,8 @@ class PageTests(HealthTestCase):
     def test_every_operator_page_has_alerts(self):
         for page, show in {"control": "phone", "sensors": "all", "overlay/producer": "desk", "monitor": "desk",
                            "producer/pull": "desk", "announcer/pull": "desk", "announcer/maneuverability": "desk",
-                           "announcer/durability": "desk", "overlay/scenes/": "desk"}.items():
+                           "announcer/durability": "desk", "overlay/scenes/": "desk", "engines": "desk",
+                           "scenes": "desk", "cameras": "desk", "overview": "desk"}.items():
             with self.subTest(page):
                 self.assertContains(self.client.get(f"/live/{page}"), f'data-show="{show}"', count=1)
         self.assertContains(self.client.get("/live/check"), "check.js")
