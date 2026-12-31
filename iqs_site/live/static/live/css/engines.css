@@ -1,0 +1,16 @@
+/* Engines. Goes with operator.css. */
+main { max-width: 900px; }
+ul { margin: 0; padding: 0; list-style: none; }
+.panel .none { margin: 0; }
+.muted, .where { color: var(--muted); }
+.engine { padding: .75rem 0; border-top: 1px solid var(--line); }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+.serial { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
+.where.here { padding: .1rem .75rem; border-radius: 6px; font-weight: 700; color: #fff; background: var(--go); }
+.on { overflow-wrap: anywhere; }
+.pick { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .5rem; }
+.pick select { flex: 1 1 16rem; min-width: 0; min-height: 48px; padding: 0 .5rem; font: inherit; color: inherit; background: #fff; border: 2px solid var(--line); border-radius: 8px; }
+.pick .btn { flex: 0 1 auto; }
+.pick .btn.go { font-size: inherit; }
+.engine .problem { margin: .5rem 0 0; font-weight: 600; color: var(--stop); }
+.known { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }

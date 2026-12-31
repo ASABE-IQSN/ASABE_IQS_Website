@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, run_state
+from . import devices, engines, run_state
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -429,6 +429,44 @@ def sensors(request):
         "asset_v": _asset_version("live/js/sensors.js", "live/css/sensors.css",
                                   "live/js/operator.js", "live/css/operator.css"),
     })
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def engines_page(request):
+    """Assign engines to tractors."""
+    return render(request, "engines.html", {
+        "asset_v": _asset_version("live/js/engines.js", "live/css/engines.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_engines(request):
+    """The engines seen lately and the tractors at the active event. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(engines.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_POST
+def live_engines_assign(request):
+    """Put an engine on a tractor: {"serial": "...", "tractor_id": 1}. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        data = json.loads(request.body)
+        serial, tractor_id = data["serial"], data["tractor_id"]
+    except (ValueError, KeyError, TypeError):
+        serial = tractor_id = None
+    if not isinstance(serial, str) or type(tractor_id) is not int:
+        return JsonResponse({"error": "serial and tractor_id are required."}, status=400)
+    try:
+        engines.assign(serial, tractor_id, request.user)
+    except engines.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"ok": True})
 
 
 def live_pull(request):
