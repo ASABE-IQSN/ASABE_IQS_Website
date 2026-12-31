@@ -1,5 +1,8 @@
 /* Overlay producer. Goes with operator.css. */
 .sets, #sets { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.sets a.btn { display: inline-flex; align-items: center; color: var(--navy); text-decoration: none; }
+.sets a.btn[aria-current] { color: #fff; background: var(--navy); }
+.panel code { overflow-wrap: anywhere; }
 .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 1rem; }
 .screen { padding: .75rem; background: #fff; border: 4px solid var(--navy); border-radius: 12px; }
 .screen.stream { border-color: var(--stop); }

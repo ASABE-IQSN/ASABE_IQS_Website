@@ -204,6 +204,59 @@ class OverlayFrameTests(LiveTestCase):
         self.assertContains(self.client.get("/live/overlay/producer"), "overlay_producer.js")
 
 
+class ReplayOverlayTests(LiveTestCase):
+    TOGGLE = "/api/v1/overlay/toggle/"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+
+    def toggle(self, **data):
+        return self.client.post(self.TOGGLE, data, content_type="application/json")
+
+    def test_each_overlay_has_its_own_cards(self):
+        self.login()
+        self.toggle(key="pull_hud", value=True)
+        self.toggle(state={"pull_chart": True}, target="replay1")
+        self.toggle(key="man_hud", value=True, target="replay2")
+        self.assertEqual(self.redis.published, [
+            ("overlay:toggle", {"pull_hud": True}),
+            ("replay:1:toggle", {"pull_chart": True}),
+            ("replay:2:toggle", {"man_hud": True})])
+        self.assertEqual(self.client.get(self.TOGGLE).json(), {"pull_hud": True})
+        self.assertEqual(self.client.get(self.TOGGLE, {"target": "replay2"}).json(), {"man_hud": True})
+
+    def test_what_a_replay_cannot_show_is_refused(self):
+        self.login()
+        for bad in ({"key": "poll", "target": "replay1"}, {"key": "pull_hud", "target": "replay3"},
+                    {"key": "pull_hud", "target": ["live"]}):
+            self.assertEqual(self.toggle(value=True, **bad).status_code, 400, bad)
+        self.assertEqual(self.redis.published, [])
+
+    def test_what_a_replay_shows(self):
+        url = "/live/api/replay/1"
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.login()
+        self.assertEqual(self.client.get(url).json(), {"clock": None, "cards": {}})
+        now = timezone.now().timestamp()
+        self.redis.kv = {"replay:1:clock:latest": json.dumps({"run_id": 7, "t": 6.4, "ts": now - 2}),
+                         "replay:1:toggle:latest": json.dumps({"pull_hud": True})}
+        got = self.client.get(url).json()
+        self.assertEqual((got["clock"]["t"], got["cards"]), (6.4, {"pull_hud": True}))
+        self.assertAlmostEqual(got["clock"]["age_s"], 2, delta=1)
+        self.assertEqual(self.client.get("/live/api/replay/2").json()["clock"], None)
+        self.assertEqual(self.client.get("/live/api/replay/3").status_code, 404)
+
+    def test_pages(self):
+        self.assertContains(self.client.get("/live/overlay", {"replay": "2"}), "replay: 2 }")
+        for other in ({}, {"replay": "3"}, {"replay": "x"}):
+            self.assertNotContains(self.client.get("/live/overlay", other), "replay_overlay.js")
+        self.login()
+        page = self.client.get("/live/overlay/producer", {"replay": "1"})
+        self.assertContains(page, "Put on replay 1")
+        self.assertContains(page, "http://testserver/live/overlay?replay=1#key=")
+        self.assertContains(self.client.get("/live/overlay/producer"), "Put on stream")
+
+
 class DevicesTests(LiveTestCase):
     URL = "/live/api/devices"
 

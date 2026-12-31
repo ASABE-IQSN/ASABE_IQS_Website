@@ -219,13 +219,22 @@ def _save_row(row, state, **fields):
     row.save(update_fields=["state", "updated_at", "updated_by_source", *fields])
 
 
-def started_at(kind, run_id):
-    """When run control first started a run, or None if it never did."""
+def _last_saved(field, kind, run_id):
     for new in (StateChange.objects.filter(kind=kind, run_id=run_id)
                 .order_by("-id").values_list("new", flat=True)):
-        if new.get("started_at"):
-            return new["started_at"]
+        if new.get(field):
+            return new[field]
     return None
+
+
+def started_at(kind, run_id):
+    """When run control first started a run, or None if it never did."""
+    return _last_saved("started_at", kind, run_id)
+
+
+def ended_at(kind, run_id):
+    """When run control last ended a run, or None. It may have been reopened since."""
+    return _last_saved("ended_at", kind, run_id)
 
 
 def _first_start(kind, row):

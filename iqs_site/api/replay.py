@@ -17,9 +17,9 @@ from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from events.models import PullData
+from events.models import PullData, TractorEvent
 from events.run_states import DNC, DONE
-from live.run_state import MODELS, started_at
+from live.run_state import MODELS, ended_at, started_at
 from recording.models import DurabilityClockReport, LoadToadDataPoint, SavedRun
 from recording.results import has_time_column, readings
 
@@ -84,12 +84,18 @@ def replay_run(request, run_type, run_id):
                if hasattr(MODELS[run_type], name)]
     run = get_object_or_404(MODELS[run_type].objects.select_related(*related), pk=run_id)
     # Read before the samples, so they can't be older than what this says.
-    complete = run.shown_state in DONE | DNC and not SavedRun.objects.filter(
+    over = run.shown_state in DONE | DNC
+    complete = over and not SavedRun.objects.filter(
         kind=run_type, run_id=run_id, stale=True).exists()
 
     read, names = SAMPLES[run_type]
     start, rows = read(run, started_at(run_type, run_id))
+    end = (ended_at(run_type, run_id) or getattr(run, "end_time", None)) if over else None
     hook, tractor = getattr(run, "hook", None), getattr(run, "tractor", None)
+    if tractor is None:  # then it is the one the team entered in the event
+        entry = (TractorEvent.objects.filter(event_id=run.event_id, team_id=run.team_id)
+                 .select_related("tractor").order_by("pk").first())
+        tractor = entry and entry.tractor
     response = Response({
         "run_type": run_type,
         "run_id": run_id,
@@ -97,12 +103,14 @@ def replay_run(request, run_type, run_id):
         "team_id": run.team_id,
         "team_name": run.team.team_name,
         "team_number": run.team.team_number,
+        "tractor_id": tractor.pk if tractor else None,
         "tractor_name": tractor.tractor_name if tractor else None,
         "hook_id": hook.pk if hook else None,
         "hook_name": hook.hook_name if hook else None,
         "state": run.shown_state,
         "complete": complete,
         "started_at": round(start, 3) if start else None,
+        "ended_at": round(end, 3) if end else None,
         "samples": {
             "t": [round(row[0] - start, 3) for row in rows],
             **{name: [row[i] for row in rows] for i, name in enumerate(names, 1)},
