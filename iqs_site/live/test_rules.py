@@ -351,6 +351,16 @@ class DurabilityEngineTests(RulesTestCase):
         self.serial("E2", DUR)
         self.assertEqual(self.of(DUR), (self.durs[1].pk, "RUNNING", "running"))
 
+    def test_next_tractor_starts_its_run_without_waiting_for_a_serial(self):
+        self.serial("E1", DUR)
+        self.engine(900)
+        self.press(DUR, "finish")
+        self.press(DUR, "select_run", run_id=self.durs[1].pk)
+        self.now += 60
+        self.serial("E2", DUR)
+        self.engine(900)
+        self.assertEqual(self.of(DUR), (self.durs[1].pk, "RUNNING", "running"))
+
     def test_operator_hold_stays(self):
         self.serial("E1", DUR)
         self.engine(900)

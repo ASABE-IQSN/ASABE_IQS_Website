@@ -126,6 +126,8 @@ class Rules:
             return
         gap, self.engine_at = ts - self.engine_at, ts
         on = rpm >= ENGINE_ON_RPM
+        if gap > MAX_AGE_S:
+            self.engine_on = None  # it may be another tractor's engine now
         if on != self.engine_last or gap > MAX_AGE_S:
             self.engine_last, self.engine_since = on, ts
         elif on != self.engine_on and ts - self.engine_since >= SETTLE_S:
