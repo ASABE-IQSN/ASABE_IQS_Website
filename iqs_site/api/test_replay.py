@@ -135,7 +135,7 @@ class ReplayRunTests(TransactionTestCase):
                                            state="COMPLETED", updated_at=timezone.now())
         self.record("ingest:dur:clock",
                     {"run_id": run.pk, "ts": T0, "lap_count": 7, "time_remaining": 1200},
-                    {"run_id": run.pk, "ts": T0, "lap_count": 3, "time_remaining": 1200,
+                    {"run_id": run.pk, "ts": T0 + 0.01, "lap_count": 3, "time_remaining": 1200,
                      "source": "website"})
         self.finish(self.record("ingest:load_toad", {
             "run_id": run.pk, "ts": T0 + 1, "speed": 5, "drive_pressure": 10}))
