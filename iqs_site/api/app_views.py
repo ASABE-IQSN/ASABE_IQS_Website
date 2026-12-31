@@ -1,4 +1,5 @@
 """API made for the mobile app: the Live tab, and the newest photos."""
+from django.core.cache import cache
 from django.db.models import F
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -12,7 +13,7 @@ from events.models import (
 from events.photos import photo_sizes
 from events.run_states import DNC, UPCOMING, current_name
 from live import run_state
-from live.models import LiveStream
+from live.models import LiveState, LiveStream
 from live.views import _event_now
 from schedule.models import ScheduleItem
 
@@ -46,6 +47,9 @@ def _run_row(kind, run, tractors):
     if kind == "durability":
         row["laps"] = run.total_laps
     return row
+
+
+LIVE_SHARED_SECONDS = 3
 
 
 def _live_event(event):
@@ -102,7 +106,17 @@ def live(request):
 
     After this, the live feed keeps it up to date. The app asks again whenever
     a run_state event arrives, because results and who is next may have changed.
+    Every phone asks at about the same moment, so the answer is shared for a few
+    seconds. It is never shared across a change of run state.
     """
+    seq = LiveState.objects.filter(pk=1).values_list("seq", flat=True).first() or 0
+    body = cache.get_or_set(f"app-live:{seq}", _live_body, LIVE_SHARED_SECONDS)
+    response = Response(body)
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+def _live_body():
     shown = Event.objects.filter(enabled=True).order_by("event_datetime")
     event = Event.objects.filter(event_active=True).first()
     now = timezone.now()
@@ -115,9 +129,7 @@ def live(request):
     }
     if event:
         body.update(_live_event(event))
-    response = Response(body)
-    response["Cache-Control"] = "no-store"
-    return response
+    return body
 
 
 # ── Newest photos ────────────────────────────────────────────────────────────
