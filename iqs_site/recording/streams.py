@@ -24,7 +24,7 @@ def _ts(payload, *keys):
             continue
         try:
             return datetime.fromtimestamp(float(v), tz=timezone.utc)
-        except (TypeError, ValueError, OSError):
+        except (TypeError, ValueError, OSError, OverflowError):
             continue
     return None
 
@@ -49,7 +49,8 @@ def _dur_status(p):
 def _dur_data(p):
     return {"run_id": p.get("run_id"), "speed": p.get("speed"),
             "pressure": p.get("pressure"), "power": p.get("power"),
-            "event_ts": _ts(p, "timestamp", "ts")}
+            # `timestamp` is seconds into the run, not a time of day; it stays in `raw`.
+            "event_ts": _ts(p, "ts")}
 
 
 def _man_status(p):
@@ -63,7 +64,18 @@ def _load_toad(p):
 
 
 def _engine_data(p):
-    return {"run_id": p.get("run_id"), "event_ts": _ts(p, "ts")}
+    return {"run_type": p.get("run_type"), "run_id": p.get("run_id"), "event_ts": _ts(p, "ts")}
+
+
+def _engine_serial(p):
+    return {"device": p.get("device"), "location": p.get("location"),
+            "serial": p.get("serial"), "event_ts": _ts(p, "ts")}
+
+
+def _pylon_pass(p):
+    return {"pylon_id": p.get("pylon_id"), "boot_id": p.get("boot_id"),
+            "seq": p.get("seq"), "distance_cm": p.get("distance_cm"),
+            "event_ts": _ts(p, "ts")}
 
 
 # stream key -> (model, parser)
@@ -75,8 +87,6 @@ REGISTRY = {
     "ingest:man:status":   (models.ManeuverabilityStatusEvent, _man_status),
     "ingest:load_toad":    (models.LoadToadDataPoint,          _load_toad),
     "ingest:engine:data":  (models.EngineDataPoint,            _engine_data),
+    "ingest:engine:serial": (models.EngineSerialReport,        _engine_serial),
+    "ingest:pylon:pass":   (models.PylonPass,                  _pylon_pass),
 }
-
-# Cap stream length on the Flask side (XADD MAXLEN ~) so an offline recorder
-# can't grow Redis unbounded. Tune per expected backlog tolerance.
-STREAM_MAXLEN = 100_000
