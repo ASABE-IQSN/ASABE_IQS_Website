@@ -1,43 +1,26 @@
-name: Update main working copy on merge to main
+name: Deploy main
 
+# The site runs in Docker from the private deployment repository. This only asks
+# that repository to deploy; the steps and setup are documented there.
 on:
-  pull_request:
-    types:
-      - closed
+  push:
     branches:
       - main
 
+permissions: {}
+
 jobs:
-  deploy-main:
-    # Run only if the PR was actually merged into main
-    if: >
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.base.ref == 'main'
-
-    runs-on: [self-hosted]  # add other labels if needed, e.g. [self-hosted, linux]
-
+  trigger:
+    if: github.repository == 'ASABE-IQSN/ASABE_IQS_Website'
+    runs-on: ubuntu-latest
     steps:
-      - name: Show runner info
+      - name: Start the deploy
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TRIGGER_TOKEN }}
         run: |
-          echo "Running on $(hostname)"
-          pwd
-          echo "PR merged into: ${{ github.event.pull_request.base.ref }}"
-          echo "Head branch was: ${{ github.event.pull_request.head.ref }}"
-
-      - name: Update repo in target directory (main)
-        run: |
-          
-          TARGET_DIR="/home/david/IQS-Prod"
-
-          cd "$TARGET_DIR"
-
-          git checkout main
-
-          git fetch origin main
-          git reset --hard origin/main
-
-          . /home/david/IQS-Prod/.venv/bin/activate
-          /home/david/IQS-Prod/.venv/bin/pip install -r requirements.txt
-
-          sudo systemctl restart gunicorn-iqs-production.service
-
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The DEPLOY_TRIGGER_TOKEN secret is not set, so nothing was deployed."
+            exit 1
+          fi
+          gh workflow run deploy-website.yml \
+            --repo ASABE-IQSN/ASABE_IQS_Server_Deployment --ref main
