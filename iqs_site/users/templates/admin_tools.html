@@ -76,8 +76,10 @@
     </div>
 
     <div class="tools-card">
-      <h2>Producer / Announcer</h2>
+      <h2>Run the Event and Stream</h2>
       <ul>
+        <li><a href="{% url 'live:overview' %}">Overview<span class="desc">Everything going on, for a large monitor</span></a></li>
+        <li><a href="{% url 'live:monitor' %}">Stream Monitor<span class="desc">Is video arriving?</span></a></li>
         <li><a href="{% url 'live:check' %}">Pre-event Check<span class="desc">Is everything connected?</span></a></li>
         <li><a href="{% url 'live:run_control' %}">Run Control<span class="desc">Start, hold and finish runs</span></a></li>
         <li><a href="{% url 'live:scenes' %}">Scenes<span class="desc">Change the scene in the stream OBS</span></a></li>
