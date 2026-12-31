@@ -12,11 +12,13 @@ const CARDS = [
   { key: "load_toad", name: "Load Toad", group: "Durability", data: () => readings("load_toad") },
   { key: "dur_hud", name: "Durability info", group: "Durability", data: () => runLive("dur_status", "durability") },
   { key: "dur_chart", name: "Durability chart", group: "Durability", data: () => readings("load_toad") },
+  { key: "dur_leaderboard", name: "Durability leaderboard", group: "Durability", data: durLeadersData },
   { key: "man_hud", name: "Maneuverability info", group: "Man.", data: () => runLive("man_status", "maneuverability") },
   { key: "tractor_card", name: "Tractor", group: "Any", data: tractorData },
   { key: "up_next", name: "Up next", group: "Any", data: upNextData },
   { key: "reactions", name: "Reactions", group: "Any", data: () => [true, "Appears when someone reacts"] },
   { key: "poll", name: "Poll", group: "Any", data: pollData },
+  { key: "preliminary", name: "Preliminary results", group: "Any", data: () => [true, "A line of text"] },
 ];
 const SETS = [
   ["Pull", ["pull_hud", "pull_chart"]],
@@ -39,7 +41,8 @@ let busy = false;
 let problem = "";
 let feed = null;
 let feedOpen = false;
-let hookLeaders = null;  // see watchHookLeaders in track.js
+let hookLeaders = null;  // these two are from track.js
+let durLeaders = [];
 const relay = new EventTarget();  // the feed's messages, also after it is replaced
 
 function message(name) {
@@ -70,6 +73,11 @@ function leadersData() {
   const n = hookLeaders.leaders.length;
   return n ? [true, `${hookLeaders.hook_name}, ${n === 1 ? "1 team" : `${n} teams`}`]
     : [false, `${hookLeaders.hook_name} has no distances yet`];
+}
+
+function durLeadersData() {
+  const n = durLeaders.length;
+  return n ? [true, n === 1 ? "1 team" : `${n} teams`] : [false, "No laps saved yet"];
 }
 
 function upNextData() {
@@ -370,6 +378,7 @@ setInterval(() => {
 }, 1000);
 
 watchHookLeaders(relay, answer => { hookLeaders = answer; draw(); });
+watchDurabilityLeaders(answer => { durLeaders = answer.leaders; draw(); });
 fitFrames();
 connect();
 loadResponses();
