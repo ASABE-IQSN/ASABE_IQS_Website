@@ -24,6 +24,12 @@ class FakeRedis:
     def publish(self, ch, v):
         self.published.append((ch, json.loads(v)))
 
+    def hgetall(self, k):
+        return self.kv.get(k, {})
+
+    def xrevrange(self, k, count=None):
+        return self.kv.get(k, [])[::-1][:count]
+
 
 class LiveTestCase(TestCase):
     def setUp(self):
@@ -144,6 +150,48 @@ class OverlayFrameTests(LiveTestCase):
         self.assertEqual(self.client.get("/live/overlay/producer").status_code, 302)
         self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
         self.assertContains(self.client.get("/live/overlay/producer"), "overlay_producer.js")
+
+
+class DevicesTests(LiveTestCase):
+    URL = "/live/api/devices"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+
+    def test_staff_only(self):
+        self.assertEqual(self.client.get(self.URL).status_code, 403)
+        self.assertEqual(self.client.get("/live/sensors").status_code, 302)
+        self.login()
+        self.assertContains(self.client.get("/live/sensors"), "sensors.js")
+
+    def test_nothing_reported_yet(self):
+        self.login()
+        self.assertEqual(self.client.get(self.URL).json(), {
+            "devices": [], "pylons": [],
+            "engines": {"pull": None, "maneuverability": None, "durability": None}})
+
+    def test_ages_lights_and_last_passes(self):
+        now = timezone.now().timestamp()
+        passes = [{"pylon_id": 1, "ts": now - 60, "distance_cm": 200},
+                  {"pylon_id": 1, "ts": now - 20, "distance_cm": 214}]
+        self.redis.kv = {
+            "device:status:latest": {"can_parse": json.dumps({"device": "can_parse", "ok": True, "ts": now - 5}),
+                                     "broken": "not json"},
+            "pylon:status:latest": {"2": json.dumps({"pylon_id": 2, "ts": now}),
+                                    "1": json.dumps({"pylon_id": 1, "ts": now - 40})},
+            "pylon:1:light": json.dumps({"color": [0, 255, 0]}),
+            "ingest:pylon:pass": [(str(i), {"data": json.dumps(p)}) for i, p in enumerate(passes)],
+            "engine:serial:pull:latest": json.dumps({"serial": "A", "expected": False, "ts": now - 3}),
+        }
+        self.login()
+        got = self.client.get(self.URL).json()
+        self.assertEqual([d["device"] for d in got["devices"]], ["can_parse"])
+        self.assertAlmostEqual(got["devices"][0]["age_s"], 5, delta=2)
+        one, two = got["pylons"]
+        self.assertEqual((one["pylon_id"], one["light"], one["last_pass"]["distance_cm"]), (1, [0, 255, 0], 214))
+        self.assertAlmostEqual(one["last_pass"]["age_s"], 20, delta=2)
+        self.assertEqual((two["light"], two["last_pass"]), (None, None))
+        self.assertIs(got["engines"]["pull"]["expected"], False)
 
 
 class ProducerPullSendTests(LiveTestCase):

@@ -1,40 +1,11 @@
-/* Overlay producer. Same colors as run_control.css. */
-:root {
-  --text: #111; --muted: #4a4f57; --line: #b9bec7; --navy: #002855;
-  --go: #146c2e; --hold: #ffc21a; --stop: #b3261e; --page: #eef0f3; --field: #5d6b58;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--page); }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid #2d5af0; outline-offset: 2px; }
-
-header { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem; padding: .4rem 1.25rem; color: #fff; background: var(--navy); }
-header a { padding: .5rem 0; font-weight: 600; color: #fff; }
-header .back { font-size: 2rem; line-height: 1; padding: 0 .5rem .2rem 0; text-decoration: none; }
-header nav { display: flex; flex: 1; gap: 1.25rem; }
-h1 { margin: 0; font-size: 1.25rem; }
-h2 { margin: 0; font-size: 1.25rem; color: var(--navy); }
-.link { padding: .1rem .75rem; border-radius: 1rem; font-weight: 700; color: var(--text); background: var(--hold); }
-.link.live { color: #fff; background: var(--go); }
-.link.off { color: #fff; background: var(--stop); }
-.banner { margin: 0; padding: .7rem 1.25rem; font-weight: 600; color: #fff; background: var(--stop); }
-.banner a { color: #fff; }
-
-main { display: flex; flex-direction: column; gap: 1rem; max-width: 1880px; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+/* Overlay producer. Goes with operator.css. */
 .sets, #sets { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.btn { min-height: 48px; padding: .3rem 1.25rem; font-weight: 700; background: #fff; border: 2px solid var(--navy); border-radius: 10px; }
-.btn[aria-pressed=true] { color: #fff; background: var(--navy); }
-.btn.danger { color: var(--stop); border-color: var(--stop); }
-.btn.go { padding: .3rem 2rem; font-size: 1.25rem; font-weight: 800; color: #fff; background: var(--go); border-color: var(--go); }
-button:disabled { opacity: .5; cursor: default; }
-
 .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 1rem; }
 .screen { padding: .75rem; background: #fff; border: 4px solid var(--navy); border-radius: 12px; }
 .screen.stream { border-color: var(--stop); }
 .stream h2 { color: var(--stop); }
 .screen-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .6rem; }
-.screen-head span, .panel p { color: var(--muted); }
+.screen-head span { color: var(--muted); }
 /* The overlay is drawn at full size and shrunk to fit, so it matches the stream. */
 .frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--field); }
 .frame iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
@@ -43,9 +14,6 @@ button:disabled { opacity: .5; cursor: default; }
 .take .btn { min-height: 56px; }
 #diff { flex: 1 1 320px; font-weight: 600; }
 
-.panel { padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-.panel p { margin: .1rem 0 .9rem; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: .9rem; }
 .tile { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; background: #fff; border: 3px solid #d5d9df; border-radius: 10px; }
 .tile[aria-pressed=true] { border-color: var(--navy); }

@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import run_state
+from . import devices, run_state
 from django.conf import settings
 from compforms.models import OverlayScene
 from django.contrib.staticfiles import finders
@@ -363,6 +363,24 @@ def run_control(request):
     })
 
 
+def live_devices(request):
+    """What every on-site device last said, for the sensors page. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(devices.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def sensors(request):
+    return render(request, "sensors.html", {
+        "api_url": settings.APIURL,
+        "asset_v": _asset_version("live/js/sensors.js", "live/css/sensors.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
 def live_pull(request):
     context={}
     context["api_url"]=settings.APIURL
@@ -406,7 +424,8 @@ def live_monitor(request):
 def overlay_producer(request):
     context = {
         "api_url": settings.APIURL,
-        "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css"),
+        "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
     }
     return render(request, "overlay_producer.html", context)
 
