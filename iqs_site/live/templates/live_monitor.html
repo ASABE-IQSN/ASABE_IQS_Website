@@ -44,8 +44,8 @@
   <h1>Stream Monitor</h1>
 
   <div class="controls">
-    <label for="streamKey" class="muted">Stream key</label>
-    <input type="text" id="streamKey" value="{{ default_stream }}" autocomplete="off">
+    <label for="streamName" class="muted">Stream</label>
+    <input type="text" id="streamName" value="{{ default_stream }}" autocomplete="off">
     <button id="loadBtn">Load</button>
     <span id="badge" class="badge wait"><span class="dot"></span><span id="badgeText">Waiting</span></span>
   </div>
@@ -69,7 +69,7 @@
   var RTMP_HOST  = VIDEO_BASE.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 
   var player   = document.getElementById("player");
-  var keyInput = document.getElementById("streamKey");
+  var nameInput = document.getElementById("streamName");
   var badge    = document.getElementById("badge");
   var badgeTxt = document.getElementById("badgeText");
   var statBody = document.getElementById("statBody");
@@ -80,16 +80,17 @@
     badgeTxt.textContent = text;
   }
 
-  function hlsUrl(key) { return VIDEO_BASE + "/hls/" + encodeURIComponent(key) + "/index.m3u8"; }
+  function hlsUrl(name) { return VIDEO_BASE + "/hls/" + encodeURIComponent(name) + "/index.m3u8"; }
 
-  function load(key) {
+  function load(name) {
+    nameInput.value = name;
     gotData = false;
-    document.getElementById("pushUrl").textContent = "rtmp://" + RTMP_HOST + "/live/" + key;
-    document.getElementById("hlsUrl").textContent  = hlsUrl(key);
+    document.getElementById("pushUrl").textContent = "rtmp://" + RTMP_HOST + "/live/" + name + "?key=…";
+    document.getElementById("hlsUrl").textContent  = hlsUrl(name);
     setBadge("wait", "Connecting");
 
     if (hls) { hls.destroy(); hls = null; }
-    var url = hlsUrl(key);
+    var url = hlsUrl(name);
 
     if (window.Hls && Hls.isSupported()) {
       hls = new Hls({ liveSyncDurationCount: 3, manifestLoadingMaxRetry: 8 });
@@ -151,24 +152,29 @@
       statBody.innerHTML = '<span class="muted">No active streams on the <code>live</code> app.</span>';
       return;
     }
-    var html = '<table><thead><tr><th>Stream</th><th>Publishing</th><th>Bitrate</th><th>Clients</th></tr></thead><tbody>';
+    statBody.innerHTML = '<table><thead><tr><th>Stream</th><th>Publishing</th><th>Bitrate</th><th>Clients</th></tr></thead><tbody></tbody></table>';
+    var body = statBody.querySelector("tbody");
     rows.forEach(function (r) {
-      html += '<tr><td><code>' + r.name + '</code></td>' +
-              '<td>' + (r.publishing ? '✅' : '—') + '</td>' +
-              '<td>' + r.kbps + ' kbps</td>' +
-              '<td>' + r.clients + '</td></tr>';
+      var row = body.insertRow();
+      var button = document.createElement("button");
+      button.textContent = r.name;
+      button.title = "Play this stream";
+      button.addEventListener("click", function () { load(r.name); });
+      row.insertCell().appendChild(button);
+      row.insertCell().textContent = r.publishing ? "✅" : "—";
+      row.insertCell().textContent = r.kbps + " kbps";
+      row.insertCell().textContent = r.clients;
     });
-    statBody.innerHTML = html + '</tbody></table>';
   }
 
   document.getElementById("loadBtn").addEventListener("click", function () {
-    load(keyInput.value.trim() || "main");
+    load(nameInput.value.trim() || "main");
   });
-  keyInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") load(keyInput.value.trim() || "main");
+  nameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") load(nameInput.value.trim() || "main");
   });
 
-  load(keyInput.value.trim() || "main");
+  load(nameInput.value.trim() || "main");
   pollStat();
   statTimer = setInterval(pollStat, 5000);
 })();
