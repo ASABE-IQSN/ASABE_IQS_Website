@@ -1,6 +1,9 @@
 import hashlib
+import re
 import secrets
 
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -42,6 +45,46 @@ class DeviceKey(Key):
     class Meta:
         db_table = "device_keys"
         ordering = ["name", "-created_at"]
+
+
+class SiteDevice(models.Model):
+    """A camera, or anything else at the event that can't tell us its address itself.
+
+    The venue hands out the addresses, so on-site programs look for the MAC address on the
+    network. The live API reads this table directly, so keep the table and column names in
+    step with it.
+    """
+
+    name = models.CharField(
+        max_length=40, unique=True,
+        validators=[RegexValidator(r"^[a-z][a-z0-9_]*$", "Use small letters, digits and _, such as ptz_1.")],
+        help_text="What the on-site programs' settings call it, such as ptz_1.")
+    mac = models.CharField(
+        "MAC address", max_length=17, blank=True,
+        help_text="On the camera's label, or in its own web page. It never changes, so programs find the "
+                  "camera by it at every event.")
+    ip = models.GenericIPAddressField(
+        "fixed address", protocol="IPv4", null=True, blank=True,
+        help_text="Leave empty. Only for when it can't be found by itself: programs then try this first.")
+
+    class Meta:
+        db_table = "site_devices"
+        ordering = ["name"]
+        verbose_name = "camera or fixed address"
+        verbose_name_plural = "cameras and fixed addresses"
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        digits = re.sub(r"[-:.\s]", "", self.mac).lower()
+        if digits and not re.fullmatch(r"[0-9a-f]{12}", digits):
+            raise ValidationError({"mac": "A MAC address has 12 digits and letters a to f, such as d4:e0:8e:12:34:56."})
+        self.mac = ":".join(re.findall("..", digits))
+        if not self.mac and not self.ip:
+            raise ValidationError("Fill in the MAC address, or a fixed address.")
+        if self.mac and SiteDevice.objects.filter(mac=self.mac).exclude(pk=self.pk).exists():
+            raise ValidationError({"mac": "Another one has this MAC address."})
 
 
 class KeyFob(Key):

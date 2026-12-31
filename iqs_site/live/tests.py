@@ -8,6 +8,7 @@ from django.db import OperationalError
 from django.test import TestCase
 from django.utils import timezone
 
+from devices.models import SiteDevice
 from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team, Tractor
 from events.tasks import recompute_pull_etas
 from live import scene_rules, views
@@ -273,7 +274,25 @@ class DevicesTests(LiveTestCase):
         self.login()
         self.assertEqual(self.client.get(self.URL).json(), {
             "devices": [], "pylons": [],
-            "engines": {"pull": None, "maneuverability": None, "durability": None}})
+            "engines": {"pull": None, "maneuverability": None, "durability": None},
+            "addresses": []})
+
+    def test_addresses(self):
+        now = timezone.now().timestamp()
+        mac, other = "d4:e0:8e:00:00:01", "d4:e0:8e:00:00:02"
+        found = {"ip": "10.3.4.77", "port": None, "by": "camera_control", "mac": mac, "ts": now - 60}
+        self.redis.kv["site:addresses"] = {
+            "replay_1": json.dumps({"ip": "10.3.4.8", "port": 5011, "by": "replay_1", "ts": now - 4}),
+            "ptz_1": json.dumps(found), "ptz_2": json.dumps(found), "removed": json.dumps(found)}
+        SiteDevice.objects.create(name="ptz_1", mac=mac)
+        SiteDevice.objects.create(name="ptz_2", mac=other)
+        SiteDevice.objects.create(name="ptz_3", mac="d4:e0:8e:00:00:03", ip="10.9.9.9")
+        self.login()
+        got = self.client.get(self.URL).json()["addresses"]
+        self.assertEqual([(a["name"], a["ip"], a["port"], a["by"], a["fixed"]) for a in got], [
+            ("ptz_1", "10.3.4.77", None, "camera_control", False), ("ptz_2", None, None, None, False),
+            ("ptz_3", "10.9.9.9", None, None, True), ("replay_1", "10.3.4.8", 5011, None, False)])
+        self.assertAlmostEqual(got[0]["age_s"], 60, delta=2)
 
     def test_ages_lights_and_last_passes(self):
         now = timezone.now().timestamp()

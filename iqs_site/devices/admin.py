@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.template.response import TemplateResponse
 
-from .models import DeviceKey, KeyFob
+from .models import DeviceKey, KeyFob, SiteDevice
 
 
 class KeyAdmin(admin.ModelAdmin):
@@ -29,6 +29,11 @@ class DeviceKeyAdmin(KeyAdmin):
     list_display = ("name", "active", "created_at")
     list_filter = ("active",)
     fields = ("name", "active")
+
+
+@admin.register(SiteDevice)
+class SiteDeviceAdmin(admin.ModelAdmin):
+    list_display = ("name", "mac", "ip")
 
 
 @admin.register(KeyFob)

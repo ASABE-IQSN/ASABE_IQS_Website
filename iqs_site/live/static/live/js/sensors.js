@@ -250,6 +250,22 @@ function drawOthers() {
   }));
 }
 
+function drawAddresses() {
+  if (!site) return;
+  const rows = site.addresses.map(a => {
+    // A camera's own page is on the usual port.
+    const url = a.ip && (a.port ? `http://${a.ip}:${a.port}` : a.camera && `http://${a.ip}`);
+    const from = a.fixed ? "Typed in by staff"
+      : !a.ip ? "Not found yet"
+      : a.camera ? `Found by ${a.by}, ${agoText(age(a))}` : `Its own check-in, ${agoText(age(a))}`;
+    return el("tr", {}, el("th", { scope: "row" }, a.name),
+      el("td", {}, a.ip ? `${a.ip}${a.port ? `:${a.port}` : ""}` : "–"), el("td", {}, from),
+      el("td", {}, url && el("a", { href: url, target: "_blank", rel: "noopener" }, "Open")));
+  });
+  show($("addresses"), ...rows.length ? rows : [el("tr", {}, el("td", { colspan: "4" },
+    "None yet. Programs need a device key to say where they are."))]);
+}
+
 function draw() {
   setText($("link"), feedOpen ? "Live" : "Reconnecting");
   $("link").className = `link ${feedOpen ? "live" : "off"}`;
@@ -266,6 +282,7 @@ function draw() {
   SENSORS.forEach(drawSensor);
   drawPicos();
   drawOthers();
+  drawAddresses();
 }
 
 // ── Getting the data ──────────────────────────────────────────────────────────
