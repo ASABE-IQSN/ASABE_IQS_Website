@@ -153,11 +153,25 @@ function startStaleMonitor() {
   }, 500);
 }
 
+// Inside the producer page, the messages come from that page instead of the feed:
+// it decides what a preview shows, and a browser allows few feeds at a time.
+function embeddedFeed() {
+  const es = new EventTarget();
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    if (!e.data || !e.data.overlayEvent) return;
+    es.dispatchEvent(new MessageEvent(e.data.overlayEvent, { data: e.data.data }));
+  });
+  window.parent.postMessage({ overlayReady: true }, location.origin);
+  return es;
+}
+
 // --- SSE hookup ---
 function startSSE() {
   setStatus("neutral", "Connecting…");
 
-  const es = new EventSource(window.IQS.apiUrl + "/api/stream");
+  const es = window.IQS.embed ? embeddedFeed()
+    : new EventSource(window.IQS.apiUrl + "/api/stream");
 
   es.addEventListener("open", () => {
     setStatus("neutral", "Connected");
@@ -524,7 +538,7 @@ function updateReactionCounts(data) {
     }
   });
 
-  if (!ocReactionBurst) return;
+  if (!ocReactionBurst || window.IQS.embed === "preview") return;
   // Only burst when the producer has enabled reactions.
   if (!reactionsEnabled) {
     if (reactionBurstTimeline) reactionBurstTimeline.kill();
@@ -544,6 +558,7 @@ let pollCardTimeline = null;
 
 function updatePollCard(data) {
   if (!ocPollCard) return;
+  latestPoll = data;
 
   // Suppress entirely when the producer hasn't enabled the poll card.
   if (!pollEnabled) {
@@ -614,6 +629,7 @@ const STATIC_CARD_IDS = {
 // Enable flags for the animated / event-driven common cards.
 let reactionsEnabled = false;
 let pollEnabled      = false;
+let latestPoll       = null;
 
 function applyOverlayToggle(state) {
   state = state || {};
@@ -624,6 +640,9 @@ function applyOverlayToggle(state) {
     if (el) el.classList.toggle("card-off", state[key] !== true);
   }
 
+  document.querySelector(".overlay").classList.toggle("corner-busy",
+    ["pull_chart", "dur_chart", "man_hud"].some((key) => state[key] === true));
+
   // Animated common cards keep their own .show mechanism via refreshers.
   tractorEnabled = state.tractor_card === true;
   refreshTractorCard();
@@ -631,14 +650,22 @@ function applyOverlayToggle(state) {
   refreshUpNextCard();
 
   // Reaction burst — hide immediately when disabled.
+  const reactionsWereOn = reactionsEnabled;
   reactionsEnabled = state.reactions === true;
+  // On air it appears when someone reacts. A preview has to show it right away.
+  if (window.IQS.embed === "preview" && reactionsEnabled && !reactionsWereOn) {
+    gsap.set(ocReactionBurst, { opacity: 1 });
+  }
   if (!reactionsEnabled && ocReactionBurst) {
     if (reactionBurstTimeline) reactionBurstTimeline.kill();
     gsap.set(ocReactionBurst, { opacity: 0 });
   }
 
   // Poll card — hide immediately when disabled.
+  const pollWasOn = pollEnabled;
   pollEnabled = state.poll === true;
+  // Don't wait for the next vote to show it.
+  if (pollEnabled && !pollWasOn && latestPoll) updatePollCard(latestPoll);
   if (!pollEnabled && ocPollCard) {
     if (pollCardTimeline) pollCardTimeline.kill();
     gsap.set(ocPollCard, { opacity: 0, visibility: "hidden" });

@@ -128,6 +128,24 @@ class OverlayCardTests(LiveTestCase):
         self.assertEqual(self.post(layout="profile", image_url="https://x/y.jpg").status_code, 400)
 
 
+    def test_preview_is_not_sent(self):
+        r = self.post(layout="stat", question="Q?", answer="A", preview=True)
+        self.assertEqual(r.json()["card"]["answer"], "A")
+        self.assertEqual((self.redis.published, self.redis.kv), ([], {}))
+
+
+class OverlayFrameTests(LiveTestCase):
+    def test_only_our_own_pages_can_frame_the_overlay(self):
+        r = self.client.get("/live/overlay", {"embed": "preview"})
+        self.assertEqual(r["X-Frame-Options"], "SAMEORIGIN")
+        self.assertContains(r, 'embed: "preview"')
+
+    def test_producer_is_for_staff(self):
+        self.assertEqual(self.client.get("/live/overlay/producer").status_code, 302)
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+        self.assertContains(self.client.get("/live/overlay/producer"), "overlay_producer.js")
+
+
 class ProducerPullSendTests(LiveTestCase):
     URL = "/live/producer/pull/send"
 
