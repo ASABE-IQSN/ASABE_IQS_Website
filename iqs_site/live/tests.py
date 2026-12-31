@@ -259,6 +259,15 @@ class RunStateNameTests(LiveTestCase):
         self.assertEqual([data["durability_runs"][0]["state"],
                           data["maneuverability_runs"][0]["state"]], ["DNC", "DNC"])
 
+    def test_durability_pages_render_without_a_tractor(self):
+        without, with_tractor = self.runs(DurabilityRun, ["COMPLETED"] * 2)
+        with_tractor.tractor = Tractor.objects.create(tractor_name="Big Red", year=2027)
+        with_tractor.save()
+        page = self.client.get(f"/durability/event/{self.event.pk}/")
+        self.assertContains(page, "Team 1")
+        self.assertContains(page, "Big Red")
+        self.assertEqual(self.client.get(f"/durability/runs/{without.pk}/").status_code, 200)
+
     def test_staff_pages_show_current_names(self):
         self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
         man = self.runs(ManeuverabilityRun, ["DID_NOT_COMPETE"])[0]
