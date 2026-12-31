@@ -35,6 +35,7 @@ from django.db.models import OuterRef, Subquery, Case, When, Value, IntegerField
 from django.urls import reverse
 
 
+from .run_videos import run_videos, team_run_videos
 from .models import DurabilityRun, DurabilityData, ManeuverabilityRun, PerformanceEventMedia, ScoreSheetSubmission
 from .models import ScoreCategoryInstance, ScoreCategoryScore, ScoreSubCategoryScore, ScoreSubCategoryInstance, ScoreCategory
 from .models import Tractor, TractorInfo
@@ -439,6 +440,7 @@ def team_detail_page(request, team_id):
         "website":website,
         "nickname":nickname,
         "team_awards": team_awards,
+        "run_videos": team_run_videos(team, limit=6),
     }
 
     return render(request, "events/team_detail.html", context)
@@ -605,6 +607,7 @@ def team_event_detail(request, event_id, team_id):
         "pulls": pulls,
         "durability_runs": durability_runs,
         "maneuverability_runs": maneuverability_runs,
+        "run_videos": team_run_videos(team, event),
         "chart_labels_json": json.dumps(chart_labels),
         "chart_distances_json": json.dumps(chart_distances),
         "event_photos": event_photos,
@@ -1077,6 +1080,7 @@ def pull_detail(request, pull_id):
         "yt_embed":yt_vids,
         "pull_name":pull_name,
         "pull": pull,
+        "run_videos": run_videos(pull),
         "has_data": has_data,
         "distances_json": json.dumps(distances),
         "speeds_json": json.dumps(speeds),
@@ -1150,6 +1154,7 @@ def durability_run_detail(request, run_id: int):
 
     context = {
         "durability_run": durability_run,
+        "run_videos": run_videos(durability_run),
         "yt_embed": yt_vids,
         "has_data": has_data,
         "sampled": sampled,
@@ -1193,6 +1198,7 @@ def maneuverability_run_detail(request, run_id: int):
 
     context = {
         "maneuverability_run": maneuverability_run,
+        "run_videos": run_videos(maneuverability_run),
         "yt_embed": yt_vids,
         "photos": photos,
         "can_upload": can_upload,

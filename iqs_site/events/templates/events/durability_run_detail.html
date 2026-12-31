@@ -91,6 +91,7 @@
     </div>
   </header>
 
+  {% include "events/_run_videos.html" with heading="Video" hide_titles=True %}
   {% for vid in yt_embed %}
     <iframe
       width="1000"

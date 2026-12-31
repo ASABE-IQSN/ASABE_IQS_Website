@@ -402,6 +402,11 @@ if not DEBUG:
         "schedule": crontab(minute="*/5"),  # every 5 minutes
         "kwargs": {"event_id": 26},
     }
+    CELERY_BEAT_SCHEDULE["add-run-videos"] = {
+        "task": "events.tasks.add_run_videos",
+        "schedule": 60.0,
+        "options": {"expires": 50},  # don't pile up behind a busy worker
+    }
 
 # Tech-in scrape: gspread service account + maintained team-name alias map.
 # Env values may carry stray quotes/whitespace, so normalize them.
@@ -423,6 +428,8 @@ INGEST_KEY = os.environ.get("INGEST_KEY", "").strip()
 # fronted at video.iqsconnect.org). Override for local dev to point at the dev
 # video container, e.g. http://localhost:9008
 VIDEOURL = os.environ.get("VIDEOURL", "https://video.iqsconnect.org")
+# The same service, as this server reaches it. The worker gets the list of run videos here.
+VIDEO_INTERNAL_URL = os.environ.get("VIDEO_INTERNAL_URL", "http://video:8080").rstrip("/")
 
 # ── SeaweedFS / S3-compatible storage ────────────────────────────────
 SEAWEEDFS_S3_ENDPOINT = os.environ.get("SEAWEEDFS_S3_ENDPOINT", "http://seaweedfs-filer:8333")
