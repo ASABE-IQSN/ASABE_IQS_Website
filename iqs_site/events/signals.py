@@ -9,9 +9,6 @@ from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
 from .models import EventTeamPhoto, PerformanceEventMedia, Pull, TractorMedia
-from .run_states import ACTIVE, DONE, OUT
-
-_TRIGGER_STATES = ACTIVE | DONE | OUT
 
 
 @receiver(pre_save, sender=Pull)
@@ -40,11 +37,7 @@ def _pull_state_changed(sender, instance, created, **kwargs):
     state_changed = created or old_state != instance.state
     order_changed = old_order != instance.run_order
 
-    relevant = (
-        (state_changed and instance.state in _TRIGGER_STATES)
-        or order_changed
-    )
-    if not relevant:
+    if not (state_changed or order_changed):
         return
 
     # Import here to avoid a circular import at app load.

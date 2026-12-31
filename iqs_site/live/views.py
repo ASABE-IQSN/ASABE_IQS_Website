@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 import datetime
 import logging
@@ -338,6 +339,27 @@ def live_state_action(request):
     except run_state.Refused as e:
         return _state_reply(request, 400, error=str(e))
     return _state_reply(request, ok=True, published=published)
+
+
+def live_state_runs(request):
+    """The state and every run of the active event, for the run control page."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    # The state first: if a change lands in between, its live message brings the page back.
+    state = run_state.message(staff=True)
+    res = JsonResponse({"state": state, **run_state.run_lists()})
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def run_control(request):
+    """Run all three events from a phone."""
+    return render(request, "run_control.html", {
+        "api_url": settings.APIURL,
+        "asset_v": _asset_version("live/js/run_control.js", "live/css/run_control.css"),
+    })
 
 
 def live_pull(request):

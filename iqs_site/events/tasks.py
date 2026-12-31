@@ -319,7 +319,9 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
              and p.run_order > last_done),
             None,
         )
-        scheduled = [p for p in pulls if p.state in UPCOMING]
+        # The pull on deck goes before the others still to come.
+        scheduled = sorted((p for p in pulls if p.state in UPCOMING),
+                           key=lambda p: (p.state != "ON_DECK", p.run_order))
 
         # ── Case A: cold start ─────────────────────────────────────────
         if not completed and not running:
@@ -335,7 +337,10 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
             win_e = _to_epoch(hook.end_time)
             n = len(pulls)
             step = (win_e - win_s) / n if n else 0
+            upcoming = iter(scheduled)
             for i, p in enumerate(pulls):
+                if p.state in UPCOMING:
+                    p = next(upcoming)
                 p.expected_start_time = int(win_s + step * i)
 
         # ── Case B: have history ───────────────────────────────────────
@@ -374,7 +379,7 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
             else:
                 cursor_end = max(p.end_time for p in completed)
 
-            for p in sorted(scheduled, key=lambda x: x.run_order):
+            for p in scheduled:
                 est = cursor_end + avg_gap
                 p.expected_start_time = int(est)
                 cursor_end = est + avg_dur

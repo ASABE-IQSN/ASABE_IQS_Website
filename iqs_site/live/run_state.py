@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull
 from events.run_states import DNC, DONE, OUT, UPCOMING, current_name
+from events.tasks import recompute_pull_etas
 
 from .models import LiveState, StateChange
 
@@ -95,7 +96,7 @@ def _next_run_id(kind, event_id, run):
 # ── Reading ────────────────────────────────────────────────────────────────────
 
 def message(state=None, staff=False):
-    """The state message. Flags are only for staff; the rest is public."""
+    """The state message. `flags` and `open` are only for staff; the rest is public."""
     state = state or LiveState.objects.filter(pk=1).first() or LiveState()
     event_id = _active_event_id()
     out = {"seq": state.seq, "ts": state.changed_at, "event_id": event_id}
@@ -123,7 +124,30 @@ def message(state=None, staff=False):
             section["lap_count"] = section["clock"] = None
         if staff:
             section["flags"] = run["flags"]
+            section["open"] = run["open"]
         out[kind] = section
+    return out
+
+
+def run_lists():
+    """Every hook and run of the active event, in run order, for run control."""
+    event = Event.objects.filter(event_active=True).first()
+    out = {"event_name": event.event_name if event else None, "hooks": [], "runs": {}}
+    for kind, model in MODELS.items():
+        fields = ["pk", "state", "run_order", "team__team_name", "team__team_number"]
+        if kind == "pull":
+            fields.append("hook_id")
+        out["runs"][kind] = [
+            {"run_id": row["pk"], "state": current_name(row["state"]),
+             "run_order": row["run_order"], "team_name": row["team__team_name"],
+             "team_number": row["team__team_number"], "hook_id": row.get("hook_id")}
+            for row in model.objects.filter(event=event).order_by("run_order", "pk").values(*fields)
+        ] if event else []
+    if event:
+        out["hooks"] = [
+            {"hook_id": pk, "name": name or f"Hook {pk}"}
+            for pk, name in Hook.objects.filter(event=event).order_by("start_time", "pk")
+            .values_list("pk", "hook_name")]
     return out
 
 
@@ -365,6 +389,10 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
             run_id=run["run_id"], team_name=team_name,
             old={k: old[k] for k in changed}, new={k: new[k] for k in changed},
             made_by=made_by, by_device=by_device)
+        if "hook_id" in changed and run["hook_id"]:
+            # Up Next on the overlay follows the schedule that was published last.
+            transaction.on_commit(
+                lambda: recompute_pull_etas.delay(run["hook_id"]), robust=True)
 
     relay = (run["run_id"], _old_status(kind, run)) != (before["run_id"], _old_status(kind, before))
     return publish(kind if relay else None)

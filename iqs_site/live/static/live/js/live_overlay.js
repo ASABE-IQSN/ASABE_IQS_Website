@@ -673,7 +673,8 @@ function refreshUpNextCard() {
 
   const upcoming = pulls
     .filter(p => UPCOMING_STATES.has(p.state))
-    .sort((a, b) => (a.run_order ?? 0) - (b.run_order ?? 0))
+    .sort((a, b) => (b.state === "ON_DECK") - (a.state === "ON_DECK")
+      || (a.run_order ?? 0) - (b.run_order ?? 0))
     .slice(0, 5);
 
   if (!upcoming.length) {
