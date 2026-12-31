@@ -43,11 +43,17 @@ def engines():
         return {}
 
 
+def check_ins(r):
+    """The last check-in of each device, and the last report of each pylon."""
+    def all_in(key, field):
+        return sorted((_aged(d) for d in map(_load, r.hgetall(key).values()) if d),
+                      key=lambda d: d[field])
+
+    return all_in("device:status:latest", "device"), all_in("pylon:status:latest", "pylon_id")
+
+
 def report():
     r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
-
-    def all_in(key):
-        return [_aged(d) for d in map(_load, r.hgetall(key).values()) if d]
 
     last_pass = {}
     for _, fields in r.xrevrange("ingest:pylon:pass", count=PASSES_TO_CHECK):
@@ -55,13 +61,13 @@ def report():
         if p and p.get("pylon_id") not in last_pass:
             last_pass[p["pylon_id"]] = _aged({"ts": p.get("ts"), "distance_cm": p.get("distance_cm")})
 
-    pylons = sorted(all_in("pylon:status:latest"), key=lambda p: p["pylon_id"])
+    found, pylons = check_ins(r)
     for p in pylons:
         p["light"] = (_load(r.get(f"pylon:{p['pylon_id']}:light")) or {}).get("color")
         p["last_pass"] = last_pass.get(p["pylon_id"])
 
     return {
-        "devices": sorted(all_in("device:status:latest"), key=lambda d: d["device"]),
+        "devices": found,
         "pylons": pylons,
         "engines": _engines(r),
     }

@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static operator_alerts %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -23,6 +23,7 @@
   </header>
   <p id="banner" class="banner" role="alert" hidden></p>
   <main>
+    {% operator_alerts %}
     <div class="sets"><strong>Load a set</strong><span id="sets"></span></div>
 
     <div class="screens">

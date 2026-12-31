@@ -5,13 +5,6 @@
 .warn { --edge: var(--hold); --soft: #fff3cf; --ink: var(--text); }
 .idle { --edge: var(--line); --soft: var(--page); --ink: var(--text); }
 
-.alerts { display: flex; flex-direction: column; gap: .6rem; }
-.alerts:empty { display: none; }
-.alert { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; padding: .75rem 1.1rem; border-radius: 10px; }
-.alert.bad { color: #fff; background: var(--stop); }
-.alert.bad strong { font-size: 1.25rem; }
-.alert.warn { background: var(--soft); border: 2px solid var(--hold); }
-
 .sensors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1rem; }
 .sensor { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; background: #fff; border: 3px solid var(--edge); border-radius: 12px; }
 .sensor-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
