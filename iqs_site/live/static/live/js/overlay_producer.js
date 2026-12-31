@@ -28,13 +28,10 @@ const FORWARDED = [
   "status", "info", "data", "load_toad", "pull_schedule", "reactions", "poll", "run_state",
   "dur_status", "dur_info", "dur_data", "dur_clock", "man_status", "man_info",
 ];
-const QUIET_MS = 5000;  // readings older than this count as stopped
 
-const $ = id => document.getElementById(id);
 const frames = { preview: $("previewFrame"), stream: $("streamFrame") };
 const ready = { preview: false, stream: false };
 const latest = {};    // event name -> last message, as text
-const lastSeen = {};  // "sled" or "load_toad" -> when a reading last arrived, in ms
 let live = null;      // keys on the stream, or null until we know
 let next = null;      // keys in the preview
 let busy = false;
@@ -42,34 +39,17 @@ let problem = "";
 let feed = null;
 let feedOpen = false;
 
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
-    else if (v !== false && v != null) node.setAttribute(k, v);
-  }
-  node.append(...children.filter(c => c != null && c !== false));
-  return node;
-}
-
 function message(name) {
   try { return JSON.parse(latest[name]) || {}; } catch (_) { return {}; }
 }
 
 // ── What each card has to show ────────────────────────────────────────────────
 
-function ago(ms) {
-  const s = Math.round(ms / 1000);
-  if (s < 90) return `${s} s`;
-  if (s < 5400) return `${Math.round(s / 60)} min`;
-  return s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`;
-}
-
 function readings(source) {
   const what = source === "sled" ? "Sled" : "Load Toad";
   if (!feedOpen) return [false, "Not connected"];
-  if (!lastSeen[source]) return [false, `${what} has sent nothing yet`];
-  const age = Date.now() - lastSeen[source];
+  if (!lastReading[source]) return [false, `${what} has sent nothing yet`];
+  const age = Date.now() - lastReading[source];
   return age < QUIET_MS ? [true, `${what} is sending`] : [false, `No ${what.toLowerCase()} readings for ${ago(age)}`];
 }
 
@@ -219,10 +199,6 @@ const setButtons = SETS.map(([name, keys]) => {
   return [button, keys];
 });
 
-function setText(node, text) {
-  if (node.textContent !== text) node.textContent = text;
-}
-
 function draw() {
   const link = $("link");
   setText(link, feedOpen ? "Live" : "Reconnecting");
@@ -348,18 +324,9 @@ function answerCard(r) {
 
 function connect() {
   feed = new EventSource(`${window.IQS.apiUrl}/api/stream`);
-  let snapshots = {};  // readings saved from before we connected
-  feed.onopen = () => { feedOpen = true; snapshots = {}; draw(); };
+  feed.onopen = () => { feedOpen = true; newConnection(); draw(); };
   feed.onerror = () => { feedOpen = false; draw(); };
 
-  // On connecting, the feed first sends the last value it has, which may be old.
-  // Only that one goes by the device's clock; the rest have just arrived.
-  const seen = (source, d) => {
-    if (d.exists === false) return;
-    const first = !(source in snapshots);
-    if (first) snapshots[source] = d.ts;
-    lastSeen[source] = first || d.ts === snapshots[source] ? Math.min(Date.now(), d.ts * 1000) : Date.now();
-  };
   const on = (name, handle) => feed.addEventListener(name, e => {
     try { handle(JSON.parse(e.data) || {}, e.data); } catch (err) { console.warn(name, err); }
   });
@@ -373,9 +340,9 @@ function connect() {
   }
   on("overlay_toggle", setLive);
   on("overlay_card", (_, text) => send("stream", "overlay_card", text));
-  on("pull_data", d => seen("sled", d));
-  on("data", d => seen("sled", d));
-  on("load_toad", d => seen("load_toad", d));
+  on("pull_data", d => readingArrived("sled", d));
+  on("data", d => readingArrived("sled", d));
+  on("load_toad", d => readingArrived("load_toad", d));
   on("status", s => follow("pull_id", "pull_id", s));
   on("dur_status", s => follow("dur_run_id", "run_id", s));
   on("man_status", s => follow("man_run_id", "run_id", s));
