@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load operator_alerts %}
 {% load static %}
 
 {% block title %}Producer Queue – Crowd Submissions{% endblock %}
@@ -22,6 +23,7 @@ h1 { margin-bottom: 1rem; }
 {% endblock %}
 
 {% block content %}
+{% operator_alerts %}
 <h1>Producer Queue</h1>
 <p style="color:#43474f;font-size:0.85rem;margin-bottom:1rem;">
   Pending submissions — auto-refreshing every 15s.

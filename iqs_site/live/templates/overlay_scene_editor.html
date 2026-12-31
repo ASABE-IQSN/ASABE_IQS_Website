@@ -1,4 +1,4 @@
-{% load static %}
+{% load static operator_alerts %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -255,6 +255,8 @@
   </div>
 </div>
 
+{% operator_alerts show="desk" %}
+<script>document.getElementById("operatorAlerts").classList.add("on-top");</script>
 <script>
   window.SCENE_ID      = {{ scene.scene_id }};
   window.SCENE_DATA    = {{ scene_json|safe }};

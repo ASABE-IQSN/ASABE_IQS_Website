@@ -1,0 +1,15 @@
+/* Alerts on every operator page. Own names and colors, because the pages around
+   it have different styles. */
+.op-alerts { display: flex; flex-direction: column; gap: .4rem; font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.op-alerts:empty { display: none; }
+.op-alert { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; border-radius: 10px; text-align: left; color: #111; background: #fff3cf; border: 2px solid #ffc21a; }
+.op-alert.bad { color: #fff; background: #b3261e; border-color: #b3261e; }
+.op-alert div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.op-alert strong { margin-right: .5rem; font-size: 1.1rem; }
+.op-alert a { color: inherit; font-weight: 600; text-decoration: underline; }
+.op-alert button { min-width: 48px; min-height: 44px; padding: 0 .75rem; font: inherit; font-weight: 700; color: inherit; background: none; border: 2px solid currentColor; border-radius: 8px; cursor: pointer; }
+.op-alert :focus-visible { outline: 3px solid #2d5af0; outline-offset: 2px; }
+/* The scene editor fills the window, so there they lie on top. */
+.op-alerts.on-top { position: fixed; z-index: 1000; bottom: 1rem; left: 50%; width: min(700px, 90vw); transform: translateX(-50%); }
+[data-show=phone] { gap: 1px; }
+[data-show=phone] .op-alert { border-radius: 0; }

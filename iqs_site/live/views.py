@@ -18,10 +18,11 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, run_state
+from . import cameras, devices, overview, rules, run_state, scene_rules, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
+from .health import report as health_report
 from django.contrib.staticfiles import finders
 import os
 import json
@@ -398,7 +399,8 @@ def live_state_runs(request):
     run_state.check_clock()
     # The state first: if a change lands in between, its live message brings the page back.
     state = run_state.message(staff=True)
-    res = JsonResponse({"state": state, **run_state.run_lists()})
+    res = JsonResponse({"state": state, **run_state.run_lists(),
+                        "engines": devices.engines(), "auto_works": rules.is_alive()})
     res["Cache-Control"] = "no-store"
     return res
 
@@ -431,6 +433,118 @@ def sensors(request):
     })
 
 
+def live_scenes(request):
+    """The scene that is on, and the scenes there are. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse({**scenes.report(), "rule": scene_rules.report(),
+                        "rules_running": rules.is_alive()})
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_POST
+def live_scene_change(request):
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        scene = json.loads(request.body)["scene"]
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"error": "scene is required."}, status=400)
+    try:
+        request_id = scenes.change(scene, request.user.get_username())
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    except redis_lib.RedisError:
+        logger.exception("Could not send the scene change")
+        return JsonResponse({"error": "The website couldn't send the change. Try again."}, status=503)
+    return JsonResponse({"ok": True, "id": request_id})
+
+
+@require_POST
+def live_scene_rule(request):
+    """Settings for changing the scene by itself during a pull."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        scene_rules.save(json.loads(request.body), request.user.get_username())
+    except ValueError:
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"ok": True, "rule": scene_rules.report()})
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def scenes_page(request):
+    """Change the scene in the stream OBS."""
+    return render(request, "scenes.html", {
+        "asset_v": _asset_version("live/js/scenes.js", "live/css/scenes.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_cameras(request):
+    """Which cameras track, and what each joystick moves. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(cameras.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_POST
+def live_camera_change(request):
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        request_id = cameras.change(json.loads(request.body), request.user.get_username())
+    except ValueError:
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    except redis_lib.RedisError:
+        logger.exception("Could not send the camera settings")
+        return JsonResponse({"error": "The website couldn't send the change. Try again."}, status=503)
+    return JsonResponse({"ok": True, "id": request_id})
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def cameras_page(request):
+    """Switch tracking, and choose which joystick moves which camera or replay."""
+    return render(request, "cameras.html", {
+        "asset_v": _asset_version("live/js/cameras.js", "live/css/cameras.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_overview(request):
+    """The scene, cameras, replays and submissions, for the overview page. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        res = JsonResponse({**overview.report(), "rule": scene_rules.report(),
+                            "rules_running": rules.is_alive()})
+    except redis_lib.RedisError:
+        logger.exception("Could not read what the devices sent")
+        res = JsonResponse({"error": "The website can't read what the devices sent."}, status=503)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def overview_page(request):
+    """Everything going on, on one page for a large monitor."""
+    return render(request, "overview.html", {
+        "api_url": settings.APIURL,
+        "asset_v": _asset_version("live/js/overview.js", "live/css/overview.css",
+                                  "live/js/operator.js", "live/css/operator.css",
+                                  "live/js/track.js", "live/js/durability_clock.js"),
+    })
+
+
 def live_pull(request):
     context={}
     context["api_url"]=settings.APIURL
@@ -456,6 +570,28 @@ def overlay(request):
                                   "live/js/durability_clock.js"),
     }
     return render(request, "overlay.html", context)
+
+
+def live_health(request):
+    """What has stopped, and what is ready for the event. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        res = JsonResponse(health_report())
+    except redis_lib.RedisError:
+        logger.exception("Could not read what the devices sent")
+        res = JsonResponse({"error": "The website can't read what the devices sent."}, status=503)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def pre_event_check(request):
+    """Everything the event needs, in green or red."""
+    return render(request, "check.html", {
+        "asset_v": _asset_version("live/js/check.js", "live/css/check.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
 
 
 @staff_member_required
