@@ -51,7 +51,8 @@ def _pull_state_changed(sender, instance, created, **kwargs):
     from .tasks import recompute_pull_etas
 
     hook_id = instance.hook_id
-    transaction.on_commit(lambda: recompute_pull_etas.delay(hook_id))
+    # robust: a queue outage must not fail the change that was just saved.
+    transaction.on_commit(lambda: recompute_pull_etas.delay(hook_id), robust=True)
 
 
 @receiver(post_save, sender=EventTeamPhoto)
