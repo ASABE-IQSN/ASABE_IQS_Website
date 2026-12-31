@@ -212,13 +212,18 @@ def _save_row(row, state, **fields):
     row.save(update_fields=["state", "updated_at", "updated_by_source", *fields])
 
 
-def _first_start(kind, row):
-    """When a run that is over first started, so reopening it keeps its start."""
-    for new in (StateChange.objects.filter(kind=kind, run_id=row.pk)
+def started_at(kind, run_id):
+    """When run control first started a run, or None if it never did."""
+    for new in (StateChange.objects.filter(kind=kind, run_id=run_id)
                 .order_by("-id").values_list("new", flat=True)):
         if new.get("started_at"):
             return new["started_at"]
-    return getattr(row, "start_time", None)
+    return None
+
+
+def _first_start(kind, row):
+    """When a run that is over first started, so reopening it keeps its start."""
+    return started_at(kind, row.pk) or getattr(row, "start_time", None)
 
 
 def _last_clock(row):
