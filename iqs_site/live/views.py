@@ -3,7 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 import datetime
 import logging
@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import cameras, devices, engines, overview, rules, run_state, scene_rules, scenes
+from . import cameras, devices, engines, fobs, overview, rules, run_state, scene_rules, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -390,6 +390,20 @@ def live_state_action(request):
     except run_state.Refused as e:
         return _state_reply(request, 400, error=str(e))
     return _state_reply(request, ok=True, published=published)
+
+
+@csrf_exempt  # a key fob sends its key, not a login
+@require_POST
+def live_state_fob(request):
+    """One key fob button press. See the mega repo's docs/spec/interfaces.md."""
+    fob = fobs.find(request.headers.get("X-Ingest-Key", ""))
+    if fob is None:
+        return JsonResponse({"error": "Unknown key, or this fob is turned off."}, status=401)
+    try:
+        error = fobs.press(fob, json.loads(request.body))
+    except ValueError as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"ok": False, "error": error} if error else {"ok": True})
 
 
 def live_state_runs(request):

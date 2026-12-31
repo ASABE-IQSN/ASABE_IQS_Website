@@ -15,6 +15,7 @@ urlpatterns = [
     path('api/health', views.live_health, name='api_health'),
     path('api/state', views.live_state, name='api_state'),
     path('api/state/action', views.live_state_action, name='api_state_action'),
+    path('api/state/fob', views.live_state_fob, name='api_state_fob'),
     path('api/state/runs', views.live_state_runs, name='api_state_runs'),
     path('api/devices', views.live_devices, name='api_devices'),
     path('api/scenes', views.live_scenes, name='api_scenes'),

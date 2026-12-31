@@ -685,11 +685,13 @@ def _old_status(kind, run):
     return int(run["track"] == "running" or (run["track"] == "held" and kind != "pull"))
 
 
-def act(kind, action, data, made_by, seen_seq=None, by_device=False):
+def act(kind, action, data, made_by, seen_seq=None, by_device=False, check=None):
     """Make one change, save its history and tell the live pages.
 
     Returns whether the live pages could be told. Raises Refused, or OutOfDate if
-    `seen_seq` is given and isn't the latest.
+    `seen_seq` is given and isn't the latest. `check(run)` is called just before the
+    change, while nothing else can change the state. If it returns False, there is
+    nothing left to do. What it saves is undone if the change is refused.
     """
     if not isinstance(kind, str) or kind not in MODELS:
         raise Refused(f"event must be one of: {', '.join(MODELS)}.")
@@ -713,6 +715,8 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
             state.event_id, state.runs = event_id, {}
 
         before = _run_of(state, kind)
+        if check and not check(before):
+            return True
         run = copy.deepcopy(before)
         old, _ = _summary(state, kind, before)
         # Actions on a run that needn't be the current one say which, and what changed.
