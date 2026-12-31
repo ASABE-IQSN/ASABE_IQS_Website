@@ -172,7 +172,7 @@ def event_durability(request, event_id):
     runs = (
         DurabilityRun.objects
         .filter(event=event)
-        .select_related("team", "tractor")
+        .select_related("team", "tractor", "event")
         .order_by("-total_laps", "run_order")
     )
 
@@ -198,7 +198,7 @@ def event_maneuverability(request, event_id):
     runs = (
         ManeuverabilityRun.objects
         .filter(event=event)
-        .select_related("team")
+        .select_related("team", "event")
         .order_by("run_order")
     )
     serializer = ManeuverabilityRunListSerializer(runs, many=True)
@@ -346,7 +346,7 @@ def team_event_detail(request, event_id, team_id):
     durability_runs = (
         DurabilityRun.objects
         .filter(event=event, team=team)
-        .select_related("tractor")
+        .select_related("tractor", "event")
         .order_by("run_order")
     )
 
@@ -354,6 +354,7 @@ def team_event_detail(request, event_id, team_id):
     maneuverability_runs = (
         ManeuverabilityRun.objects
         .filter(event=event, team=team)
+        .select_related("event")
         .order_by("run_order")
     )
 
@@ -853,7 +854,7 @@ def announcer_man_data(request, run_id):
     photo_url = tractor.primary_photo.link if (tractor and tractor.primary_photo) else None
 
     payload = _build_announcer_team_payload(team, event, event_team, rank, tractor, photo_url)
-    payload["run_state"] = run.state
+    payload["run_state"] = run.shown_state
     return Response(payload)
 
 
@@ -872,7 +873,7 @@ def announcer_dur_data(request, run_id):
     photo_url = tractor.primary_photo.link if (tractor and tractor.primary_photo) else None
 
     payload = _build_announcer_team_payload(team, event, event_team, rank, tractor, photo_url)
-    payload["run_state"] = run.state
+    payload["run_state"] = run.shown_state
     payload["total_laps"] = run.total_laps
     return Response(payload)
 

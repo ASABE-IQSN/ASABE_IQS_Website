@@ -316,7 +316,7 @@
       <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Maneuverability</span>
       <span class="font-headline-sm text-headline-sm text-navy-deep font-bold mt-0.5">
         {% with run=maneuverability_runs.last %}
-          {% if run %}{{ run.state|title }}{% else %}&mdash;{% endif %}
+          {% if run %}{{ run.state_label }}{% else %}&mdash;{% endif %}
         {% endwith %}
       </span>
     </div>
@@ -567,7 +567,7 @@
                    class="block p-3 bg-surface-container-low rounded-lg hover:border-outline-variant border border-transparent transition-all">
                   <div class="flex justify-between items-center">
                     <span class="font-body-sm text-body-sm text-navy-deep font-semibold">Run #{{ run.run_order }}{% if run.tractor %} &middot; {{ run.tractor.tractor_name|default:"—" }}{% endif %}</span>
-                    <span class="font-label-caps text-[10px] bg-surface-container-high text-navy-deep font-bold px-2 py-0.5 rounded-xs">{{ run.state|title }}</span>
+                    <span class="font-label-caps text-[10px] bg-surface-container-high text-navy-deep font-bold px-2 py-0.5 rounded-xs">{{ run.state_label }}</span>
                   </div>
                   <div class="font-mono text-sm text-on-surface-variant mt-1">{{ run.total_laps|default:"0" }} laps</div>
                 </a>
@@ -585,7 +585,7 @@
                    class="block p-3 bg-surface-container-low rounded-lg hover:border-outline-variant border border-transparent transition-all">
                   <div class="flex justify-between items-center">
                     <span class="font-body-sm text-body-sm text-navy-deep font-semibold">Run #{{ run.run_order }}</span>
-                    <span class="font-label-caps text-[10px] bg-surface-container-high text-navy-deep font-bold px-2 py-0.5 rounded-xs">{{ run.state|title }}</span>
+                    <span class="font-label-caps text-[10px] bg-surface-container-high text-navy-deep font-bold px-2 py-0.5 rounded-xs">{{ run.state_label }}</span>
                   </div>
                 </a>
               {% endfor %}

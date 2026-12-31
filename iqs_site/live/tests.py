@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team
+from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team, Tractor
 from events.tasks import recompute_pull_etas
 from live import views
 
@@ -157,3 +157,118 @@ class ProducerPullSendTests(LiveTestCase):
             r = self.client.get("/live/producer/pull")
         self.assertContains(r, self.URL)
         self.assertNotContains(r, "super-secret-key")
+
+
+class RunStateNameTests(LiveTestCase):
+    """Rows can hold the current names or the older event-side ones."""
+
+    # stored name: (shown name, how people read it)
+    NAMES = {
+        "SCHEDULED": ("SCHEDULED", "Scheduled"),
+        "CHECKED_IN": ("CHECKED_IN", "Checked in"),
+        "ON_DECK": ("ON_DECK", "On deck"),
+        "RUNNING": ("RUNNING", "Running"),
+        "STARTED": ("RUNNING", "Running"),
+        "COMPLETED": ("COMPLETED", "Completed"),
+        "FINISHED": ("COMPLETED", "Completed"),
+        "SCRATCHED": ("SCRATCHED", "Scratched"),
+        "DNC": ("DNC", "DNC"),
+        "DID_NOT_COMPETE": ("DNC", "DNC"),
+    }
+    UPCOMING = ["SCHEDULED", "CHECKED_IN", "ON_DECK"]
+
+    def make_all(self, model):
+        return dict(zip(self.NAMES, self.runs(model, self.NAMES)))
+
+    def test_api_and_pages_show_current_names(self):
+        man, dur = self.make_all(ManeuverabilityRun), self.make_all(DurabilityRun)
+        for old, (shown, text) in self.NAMES.items():
+            for kind, run in (("maneuverability", man[old]), ("durability", dur[old])):
+                with self.subTest(old, kind=kind):
+                    url = f"/api/v1/{kind}-runs/{run.pk}/"
+                    self.assertEqual(self.client.get(url).json()["state"], shown)
+                    self.assertEqual(run.state_label, text)
+        for kind in ("maneuverability", "durability"):
+            rows = self.client.get(f"/api/v1/events/{self.event.pk}/{kind}/").json()
+            self.assertCountEqual([r["state"] for r in rows],
+                                  [shown for shown, _ in self.NAMES.values()])
+
+    def test_run_left_at_started_in_past_event_is_completed(self):
+        run = self.runs(DurabilityRun, ["STARTED"])[0]
+        Event.objects.update(event_active=False)
+        run = DurabilityRun.objects.get(pk=run.pk)
+        self.assertEqual((run.shown_state, run.state_label), ("COMPLETED", "Completed"))
+
+    def test_landing_puts_each_name_in_the_right_group(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                ManeuverabilityRun.objects.all().delete()
+                self.runs(ManeuverabilityRun, [name])
+                got = [r["state"] for r in views._maneuverability_summary(self.event)]
+                # Nothing is on the live feed, so a started run is over.
+                want = {"RUNNING": "COMPLETED"}.get(self.NAMES[name][0], self.NAMES[name][0])
+                self.assertEqual(got, [] if name == "SCRATCHED" else [want])
+
+    def test_landing_page_shows_dnc_as_over(self):
+        self.runs(DurabilityRun, ["DID_NOT_COMPETE"])
+        self.assertContains(self.client.get("/live/"),
+                            '<span class="badge badge-gray">DNC</span>', html=True)
+
+    def test_up_next_only_has_upcoming_pulls(self):
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        pulls = {
+            name: Pull.objects.create(event=self.event, hook=hook, team=self.teams[i],
+                                      run_order=i, state=name, start_time=1000, end_time=1040)
+            for i, name in enumerate(self.NAMES)
+        }
+        etas = recompute_pull_etas.apply(args=[hook.pk]).get()
+        self.assertEqual(set(etas), {pulls[n].pk for n in self.UPCOMING})
+        published = {p["pull_id"]: p["state"] for p in self.redis.published[-1][1]["pulls"]}
+        self.assertEqual(published, {
+            pulls[n].pk: shown for n, (shown, _) in self.NAMES.items()
+            if shown not in ("SCRATCHED", "DNC")})
+
+    def test_dnc_updates_the_schedule(self):
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        for i, name in enumerate(("DNC", "DID_NOT_COMPETE")):
+            pull = Pull.objects.create(event=self.event, hook=hook, team=self.teams[i],
+                                       run_order=i, state="SCHEDULED")
+            pull.state = name
+            with mock.patch("events.tasks.recompute_pull_etas.delay") as delay, \
+                    self.captureOnCommitCallbacks(execute=True):
+                pull.save()
+            delay.assert_called_once_with(hook.pk)
+
+    def test_admin_keeps_every_name(self):
+        for name in self.NAMES:
+            self.assertIn(name, Pull.States.values)
+
+    def test_event_pages_render(self):
+        man = self.runs(ManeuverabilityRun, ["DID_NOT_COMPETE"])[0]
+        dur = self.runs(DurabilityRun, ["DID_NOT_COMPETE"])[0]
+        tractor = Tractor.objects.create(tractor_name="T1", year=2027)
+        DurabilityRun.objects.update(tractor=tractor)
+        team_event = f"{self.event.pk}/{self.teams[0].pk}/"
+        for url in (f"/maneuverability/runs/{man.pk}/", f"/durability/runs/{dur.pk}/",
+                    f"/durability/event/{self.event.pk}/", f"/team-event/{team_event}"):
+            with self.subTest(url):
+                page = self.client.get(url)
+                self.assertContains(page, "DNC")
+                self.assertNotContains(page, "DID_NOT_COMPETE")
+        data = self.client.get(f"/api/v1/team-events/{team_event}").json()
+        self.assertEqual([data["durability_runs"][0]["state"],
+                          data["maneuverability_runs"][0]["state"]], ["DNC", "DNC"])
+
+    def test_staff_pages_show_current_names(self):
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+        man = self.runs(ManeuverabilityRun, ["DID_NOT_COMPETE"])[0]
+        dur = self.runs(DurabilityRun, ["FINISHED"])[0]
+        for url, shown in ((f"/api/v1/announcer/maneuverability/{man.pk}/", "DNC"),
+                           (f"/api/v1/announcer/durability/{dur.pk}/", "COMPLETED")):
+            self.assertEqual(self.client.get(url).json()["run_state"], shown)
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        Pull.objects.create(event=self.event, hook=hook, team=self.teams[0],
+                            run_order=1, state="FINISHED")
+        page = self.client.get("/live/producer/pull")
+        self.assertContains(page, "COMPLETED")
+        self.assertNotContains(page, "FINISHED")

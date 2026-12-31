@@ -26,7 +26,7 @@
       Team: <strong>{{ maneuverability_run.team.team_name }}</strong> ({{ maneuverability_run.team.team_number }})<br>
       Event: {{ maneuverability_run.event.event_name|default:maneuverability_run.event_id }}<br>
       Run Order: {{ maneuverability_run.run_order }}<br>
-      State: {{ maneuverability_run.state }}<br>
+      State: {{ maneuverability_run.state_label }}<br>
       Updated: {{ maneuverability_run.updated_at }} ({{ maneuverability_run.updated_by_source }})
     </div>
   </header>

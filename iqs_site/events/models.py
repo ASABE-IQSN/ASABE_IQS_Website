@@ -8,6 +8,8 @@
 from django.db import models
 from datetime import datetime
 
+from .run_states import RunStateMixin
+
 class TeamClass(models.Model):
     team_class_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=255, blank=True, null=True)
@@ -195,12 +197,20 @@ class Hook(models.Model):
 #   CREATE INDEX ix_pulls_hook_state     ON pulls (hook_id, state);
 # (state, start_time, end_time, top_speed, updated_at, updated_by_source
 # already exist on the DB table; this model now exposes them.)
-class Pull(models.Model):
+class Pull(RunStateMixin, models.Model):
     class States(models.TextChoices):
         SCHEDULED = "SCHEDULED"
+        CHECKED_IN = "CHECKED_IN"
+        ON_DECK = "ON_DECK"
         RUNNING = "RUNNING"
         COMPLETED = "COMPLETED"
         SCRATCHED = "SCRATCHED"
+        DNC = "DNC", "DNC"
+        # Old names (see run_states.OLD_NAMES). Without them, saving one of
+        # these pulls in the admin would reset it to SCHEDULED.
+        STARTED = "STARTED", "Running (old name)"
+        FINISHED = "FINISHED", "Completed (old name)"
+        DID_NOT_COMPETE = "DID_NOT_COMPETE", "DNC (old name)"
 
     pull_id = models.AutoField(primary_key=True)
     final_distance = models.FloatField(blank=True, null=True)
@@ -604,7 +614,7 @@ class ScoreCategoryScore(models.Model):
         db_table="score_category_scores"
         unique_together=[["team","category_instance"]]
 
-class DurabilityRun(models.Model):
+class DurabilityRun(RunStateMixin, models.Model):
     durability_run_id = models.AutoField(primary_key=True)
 
     event = models.ForeignKey(
@@ -742,7 +752,7 @@ class EngineData(models.Model):
             models.Index(fields=["durability_run"]),
         ]
 
-class ManeuverabilityRun(models.Model):
+class ManeuverabilityRun(RunStateMixin, models.Model):
     maneuverability_run_id = models.AutoField(primary_key=True)
 
     event = models.ForeignKey(
