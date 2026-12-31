@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static operator_alerts %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -19,6 +19,7 @@
   </header>
   <p id="banner" class="banner" role="alert" hidden></p>
   <main>
+    {% operator_alerts %}
     <section class="panel">
       <h2>Needs a tractor</h2>
       <p>A new engine appears here by itself once a device reads its serial.</p>
