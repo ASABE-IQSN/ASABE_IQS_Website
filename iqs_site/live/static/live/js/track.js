@@ -1,6 +1,6 @@
 "use strict";
 /* What the live feed says about the current runs: whether they are running, how long
-   a maneuverability run has taken, and who leads the current hook.
+   a maneuverability run has taken, and who leads.
 
    watchTrack tells a page whether the current run is running, held or stopped.
 
@@ -96,5 +96,17 @@ function watchHookLeaders(es, show) {
   const changed = () => { if (query() !== asked) ask(); };
   es.addEventListener("status", (e) => { pull = JSON.parse(e.data); changed(); });
   es.addEventListener("run_state", (e) => { state = JSON.parse(e.data); changed(); });
+  setInterval(ask, LEADERS_EVERY_MS);
+}
+
+// The top five in durability, by laps. show({leaders}) is called with every answer.
+function watchDurabilityLeaders(show) {
+  async function ask() {
+    try {
+      const res = await fetch("/live/api/durability_leaders", { cache: "no-store" });
+      if (res.ok) show(await res.json());
+    } catch (_) { /* keep the last list, and ask again soon */ }
+  }
+  ask();
   setInterval(ask, LEADERS_EVERY_MS);
 }

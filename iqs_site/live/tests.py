@@ -126,6 +126,20 @@ class HookLeadersTests(LiveTestCase):
         self.assertEqual(self.client.get(self.URL, {"hook_id": "x"}).status_code, 400)
 
 
+class DurabilityLeadersTests(LiveTestCase):
+    def test_top_five_by_laps(self):
+        runs = self.runs(DurabilityRun, ["COMPLETED"] * 7 + ["DNC", "SCHEDULED"])
+        for run, laps in zip(runs, [30, 41, 0, 28, 35, 41, 12, 50, None]):
+            DurabilityRun.objects.filter(pk=run.pk).update(total_laps=laps)
+        self.runs(DurabilityRun, ["COMPLETED"])  # Team 1 again, with no laps
+        old = Event.objects.create(event_name="2026 IQS", event_active=False)
+        DurabilityRun.objects.create(event=old, team=self.teams[10], run_order=1, state="COMPLETED",
+                                     updated_at=timezone.now(), total_laps=99)
+        rows = self.client.get("/live/api/durability_leaders").json()["leaders"]
+        self.assertEqual([(x["team_name"], x["laps"]) for x in rows],
+                         [("Team 2", 41), ("Team 6", 41), ("Team 5", 35), ("Team 1", 30), ("Team 4", 28)])
+
+
 class PullEtaTests(LiveTestCase):
     def test_event_side_states(self):
         hook = Hook.objects.create(event=self.event, hook_name="Hook 1")

@@ -289,7 +289,12 @@ function startSSE() {
   });
   watchRunTime(es, (seconds) => setManField("time", seconds === null ? "—" : fmtClock(seconds)));
 
-  watchHookLeaders(es, showLeaders);
+  watchHookLeaders(es, ({ hook_name, leaders }) => {
+    document.getElementById("lbHook").textContent = hook_name || "";
+    showLeaders("lbList", leaders, (x) => `${x.distance.toFixed(1)} ft`, "No distances yet");
+  });
+  watchDurabilityLeaders(({ leaders }) =>
+    showLeaders("durLbList", leaders, (x) => `${x.laps} ${x.laps === 1 ? "lap" : "laps"}`, "No laps yet"));
 
   es.onerror = (err) => {
     // Browser auto-reconnects; this fires frequently during reconnect
@@ -628,7 +633,9 @@ const STATIC_CARD_IDS = {
   leaderboard: "leaderboardCard",
   dur_hud:    "durHud",
   dur_chart:  "durChartCard",
+  dur_leaderboard: "durLeaderboardCard",
   man_hud:    "manHud",
+  preliminary: "preliminaryCard",
 };
 
 // Enable flags for the animated / event-driven common cards.
@@ -677,16 +684,15 @@ function applyOverlayToggle(state) {
   }
 }
 
-// --- leaderboard card ---
-function showLeaders({ hook_name, leaders }) {
-  document.getElementById("lbHook").textContent = hook_name || "";
-  document.getElementById("lbList").innerHTML = leaders.map((x, i) => `
+// --- leaderboard cards ---
+function showLeaders(listId, leaders, result, empty) {
+  document.getElementById(listId).innerHTML = leaders.map((x, i) => `
       <div class="un-row">
         <div class="un-order">${i + 1}</div>
         <div class="un-team">${escapeHtml(x.team_name)}</div>
-        <div class="lb-distance">${x.distance.toFixed(1)} ft</div>
+        <div class="lb-result">${result(x)}</div>
       </div>
-    `).join("") || '<div class="un-empty">No distances yet</div>';
+    `).join("") || `<div class="un-empty">${empty}</div>`;
 }
 
 // --- up next card ---

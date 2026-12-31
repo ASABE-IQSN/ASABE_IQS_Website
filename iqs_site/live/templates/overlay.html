@@ -661,14 +661,26 @@
       padding: 8px 0;
     }
 
-    /* ── Leaderboard card (top-left). Its rows look like Up Next. ── */
-    #leaderboardCard {
-      width: min(440px, calc(100% - 48px));
+    /* ── Top-left: leaderboards side by side, and the "Preliminary" line under
+       them. Leaderboard rows look like Up Next. ──────────────────────────── */
+    #topLeft { position: absolute; left: 24px; top: 24px; }
+    #topLeft .hud { position: static; }
+    .leaderboards { display: flex; align-items: flex-start; gap: 24px; }
+    .leaderboards .hud {
+      width: 440px;
       box-sizing: border-box;
       padding: 14px 16px 12px;
+      margin-bottom: 16px;
     }
-    /* Load Toad is in the same corner: go beside it. */
-    #loadToadCard:not(.card-off) ~ #leaderboardCard { left: 884px; }
+    #topLeft #preliminaryCard {
+      width: max-content;
+      padding: 9px 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    /* Load Toad is in the same corner: go beside it, in one column. */
+    #loadToadCard:not(.card-off) ~ #topLeft { left: 884px; }
+    #loadToadCard:not(.card-off) ~ #topLeft .leaderboards { flex-direction: column; gap: 0; }
     .lb-hook {
       font-size: 14px;
       color: var(--muted);
@@ -676,7 +688,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .lb-distance {
+    .lb-result {
       font-size: 16px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -767,14 +779,28 @@
       </div>
     </div>
 
-    <div class="hud card-off" id="leaderboardCard" data-card="leaderboard">
-      <div class="un-header">
-        <span class="un-title">Top 5</span>
-        <span class="lb-hook" id="lbHook"></span>
+    <div id="topLeft">
+      <div class="leaderboards">
+        <div class="hud card-off" id="leaderboardCard" data-card="leaderboard">
+          <div class="un-header">
+            <span class="un-title">Top 5</span>
+            <span class="lb-hook" id="lbHook"></span>
+          </div>
+          <div class="un-list" id="lbList">
+            <div class="un-empty">No distances yet</div>
+          </div>
+        </div>
+        <div class="hud card-off" id="durLeaderboardCard" data-card="dur_leaderboard">
+          <div class="un-header">
+            <span class="un-title">Top 5</span>
+            <span class="lb-hook">Durability</span>
+          </div>
+          <div class="un-list" id="durLbList">
+            <div class="un-empty">No laps yet</div>
+          </div>
+        </div>
       </div>
-      <div class="un-list" id="lbList">
-        <div class="un-empty">No distances yet</div>
-      </div>
+      <div class="hud card-off" id="preliminaryCard" data-card="preliminary">Preliminary results. Official distances may vary.</div>
     </div>
 
     <div class="chart-card card-off" id="pullChartCard" data-card="pull_chart">

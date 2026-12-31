@@ -46,7 +46,7 @@ def _asset_version(*static_paths):
 # ── Live landing helpers ───────────────────────────────────────────────────────
 
 LEADERBOARD_LIMIT = 10
-HOOK_LEADERS_LIMIT = 5
+LEADERS_LIMIT = 5  # on the overlay's leaderboard cards
 RUNS_LIMIT = 8
 
 # Latest status published by the live feed (keys match Flask SSE_app.py).
@@ -311,7 +311,7 @@ def live_hook_leaders(request):
         # order_by also drops the model's own ordering, which would split up the teams.
         .values("team__team_name", "team__team_number")
         .annotate(best=Max("final_distance"))
-        .order_by("-best", "team__team_name")[:HOOK_LEADERS_LIMIT]
+        .order_by("-best", "team__team_name")[:LEADERS_LIMIT]
     ) if hook else []
     res = JsonResponse({
         "hook_id": hook.pk if hook else None,
@@ -319,6 +319,22 @@ def live_hook_leaders(request):
         "leaders": [{"team_name": x["team__team_name"], "team_number": x["team__team_number"],
                      "distance": round(x["best"], 2)} for x in leaders],
     })
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+def live_durability_leaders(request):
+    """The top five teams in durability at the active event, by laps, for the overlay."""
+    leaders = (
+        DurabilityRun.objects.filter(event__event_active=True, total_laps__gt=0)
+        .exclude(state__in=OUT)
+        .values("team__team_name", "team__team_number")
+        .annotate(best=Max("total_laps"))
+        .order_by("-best", "team__team_name")[:LEADERS_LIMIT]
+    )
+    res = JsonResponse({"leaders": [
+        {"team_name": x["team__team_name"], "team_number": x["team__team_number"], "laps": x["best"]}
+        for x in leaders]})
     res["Cache-Control"] = "no-store"
     return res
 
