@@ -1,8 +1,9 @@
 """Count durability laps from the pylons, for events that have this switched on.
 
 `python manage.py follow_reports` runs it, beside live/rules.py. The counting is the
-same as the on-site lap_counter's, but goes by when each pass happened, so passes may
-arrive late or out of order. Every pass is saved, so nothing is lost in a restart: the
+same as the on-site lap_counter's, with two differences. It goes by when each pass
+happened, so passes may arrive late or out of order. And a lap still counts if pylon 1
+missed the tractor, which on site loses the lap. Every pass is saved, so nothing is lost in a restart: the
 whole run is counted again.
 
 While the switch is off, the on-site lap_counter counts. Its first pass still starts
@@ -62,7 +63,7 @@ class Count:
         self.expected = COURSE[0]
         self.pending = None  # (ts, pylon) of a pass out of order, which may have been a false one
         self.first_at = None
-        self.started = False  # has pylon 1 been passed?
+        self.started = False  # has the first lap begun?
         # The smooth count: metres driven, from the speed, corrected at each pylon.
         self.metres = 0.0
         self.variance = 0.0
@@ -75,6 +76,8 @@ class Count:
             self._accept(ts, pylon)
         elif self.pending and pylon == _after(self.pending[1]):
             # Two in a row that fit each other, so the tractor really is there.
+            if self.expected == COURSE[0] and self.pending[1] == _after(COURSE[0]):
+                self._cross_line()  # only pylon 1 missed it
             self._accept(*self.pending)
             self._accept(ts, pylon)
         else:
@@ -86,10 +89,13 @@ class Count:
         if self.first_at is None:
             self.first_at = ts
         if pylon == COURSE[0]:
-            self.laps += self.started
-            self.started = True
+            self._cross_line()
         self._correct(ts, pylon)
         self.last, self.expected = pylon, _after(pylon)
+
+    def _cross_line(self):
+        self.laps += self.started
+        self.started = True
 
     def add_speed(self, ts, mph):
         self._move_to(ts)

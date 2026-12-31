@@ -23,7 +23,7 @@ def count(passes, speeds=()):
 
 
 class CountTests(SimpleTestCase):
-    """The expected numbers are what the on-site lap_counter gives for the same passes."""
+    """The on-site lap_counter gives the same numbers, except where it says so."""
 
     def test_laps(self):
         for passes, expected in (
@@ -31,12 +31,20 @@ class CountTests(SimpleTestCase):
                 (LAP, 0),
                 (LAP + [1], 1),
                 (LAP * 5 + [1], 5),
-                ([2, 3, 4, 1, 2, 3, 4, 1], 1),        # the first pass of pylon 1 was missed
                 ([1, 2, 4, 1], 1),                    # a pass missed
                 ([1, 2, 3, 3, 4, 1], 1),              # seen twice
                 ([1, 2, 4, 3, 4, 1], 1),              # a false one
                 ([1, 1, 2, 3, 4, 1], 1),
-                (LAP + [2, 3, 4, 1], 1),              # pylon 1 missed: that lap doesn't count
+                ([1, 3, 4, 1], 1),                    # one pylon missed, whichever it was
+                ([1, 2, 4, 1, 2], 1),
+                ([1, 2, 3, 1, 2], 1),
+                # Pylon 1 missed. On site these laps are lost: 1, 0 and 1.
+                (LAP + [2, 3, 4, 1], 2),
+                (LAP + [2, 3], 1),
+                (LAP[1:] + LAP + [1], 2),             # at the very start
+                (LAP + [2], 0),                       # not sure yet, it may be a false one
+                (LAP + [2, 1], 1),                    # it was
+                (LAP + [2, 1, 2, 3], 1),
         ):
             with self.subTest(passes):
                 self.assertEqual(count(passes).laps, expected)
