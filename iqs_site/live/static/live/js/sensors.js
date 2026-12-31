@@ -4,7 +4,10 @@
 
    A sensor has two links that can break: its program (does it check in?) and the
    sensor itself (do readings arrive?). Something is red only if the live run
-   needs it, so a Load Toad that is off during a pull is no problem. */
+   needs it, so a Load Toad that is off during a pull is no problem.
+
+   The alerts at the top come from alerts.js. The website works them out, with the
+   same limits as below (live/health.py). */
 
 const ASK_MS = 3000;
 const LATE_S = 30;          // a program checks in every 10 seconds
@@ -15,13 +18,13 @@ const CHART_MS = 30000;
 const num = (digits = 0) => v => v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const SENSORS = [
   {
-    id: "sled", name: "Sled", program: "can_parse", needs: ["pull"], check: "the sled's CAN cable",
+    id: "sled", name: "Sled", program: "can_parse", needs: ["pull"],
     values: [["Distance", "distance", "ft", num(1)], ["Speed", "speed_mph", "mph", num(1)], ["Force", "force", "lbf", num()]],
     chart: ["Force", "force", 1000],
     note: d => d.sled_state && `Sled says: ${d.sled_state}`,
   },
   {
-    id: "engine", name: "Engine", program: "engine_decode", needs: ["pull", "durability"], check: "the engine's diagnostic plug",
+    id: "engine", name: "Engine", program: "engine_decode", needs: ["pull", "durability"],
     values: [["Speed", "eng_speed", "rpm", num()], ["Load", "percent_load", "%", num()], ["Coolant", "coolant_temp", "°C", num()]],
     more: [["Oil pressure", "oil_press", "kPa", num()], ["Oil temp", "oil_temp", "°C", num()],
       ["Throttle", "throttle_pos", "%", num()], ["Torque", "eng_percent_torque", "%", num()],
@@ -29,7 +32,7 @@ const SENSORS = [
       ["Fuel level", "fuel_level", "%", num()]],
   },
   {
-    id: "load_toad", name: "Load Toad", program: "can_parse", needs: ["durability"], check: "the Load Toad's CAN cable",
+    id: "load_toad", name: "Load Toad", program: "can_parse", needs: ["durability"],
     values: [["Drive pressure", "drive_pressure", "psi", num()], ["Wheel speed", "speed", "mph", num(1)]],
     chart: ["Drive pressure", "drive_pressure", 500],
   },
@@ -90,17 +93,6 @@ function sensorState(c) {
   return { ...out, level: "bad", word: "Stopped sending" };
 }
 
-function advice(c) {
-  if (!site) return `Check ${c.check} and ${c.program}.`;
-  const p = device(c.program);
-  if (age(p) === Infinity) return `Check ${c.check}, and that ${c.program} is running.`;
-  if (age(p) > LATE_S) return `${c.program} has stopped checking in too, so check its computer and network first.`;
-  if (!p.ok) return `${c.program} says: ${p.message || "something is wrong"}`;
-  return `${c.program} is still running, so check ${c.check} first.`;
-}
-
-const during = kind => `during a ${kind === "pull" ? "pull" : `${kind} run`}`;
-
 /** Which serial matters: the live event's, or else the newest. */
 function engineSerial() {
   if (!site) return null;
@@ -115,48 +107,6 @@ function cameraTrouble(d) {
   const idle = list.filter(c => c.connected && !c.recording).map(c => c.name);
   return [off.length && `Not connected: ${off.join(", ")}`,
     idle.length && needed(ANY) && `Not recording: ${idle.join(", ")}`].filter(Boolean).join(". ");
-}
-
-function alerts() {
-  const out = [];
-  const add = (level, title, text) => out.push({ level, title, text });
-
-  if (feedOpen) for (const c of SENSORS) {
-    const s = sensorState(c);
-    if (s.level === "bad") add("bad", `${c.name} stopped sending ${ago(s.quiet)} ago, ${during(s.now)}`, advice(c));
-    if (s.level === "warn") add("warn", `${c.name} has sent nothing today`, advice(c));
-  }
-  if (!site) return out;
-
-  for (const kind of ANY) {
-    const e = site.engines[kind];
-    if (live[kind] && e && e.expected === false && age(e) < LATE_S) {
-      add("bad", `Wrong engine for this ${kind === "pull" ? "pull" : "run"}`,
-        `Serial ${e.serial} belongs to ${e.team_name}${team[kind] ? `, not ${team[kind]}` : ""}.`);
-    }
-  }
-  const checked = [
-    ...site.pylons.map(p => ({ item: p, name: `Pylon ${p.pylon_id}`, needs: ["durability"], lateS: PYLON_LATE_S,
-      trouble: p.sensor_status && p.sensor_status !== "OK" && `Its sensor says: ${p.sensor_status}` })),
-    ...[...OTHERS, { id: DONGLE, name: "Maneuverability dongle", needs: ["maneuverability"] },
-      { id: "can_parse", name: "can_parse", needs: [] }, { id: "engine_decode", name: "engine_decode", needs: [] }]
-      .map(o => ({ ...o, item: device(o.id) })),
-    ...extras().map(d => ({ item: d, name: d.device, needs: [] })),
-  ];
-  for (const { item, name, needs, lateS, trouble } of checked) {
-    if (!item) continue;
-    const s = checkIn(item, needs, lateS);
-    const now = needed(needs);
-    if (s.late) {
-      add(s.level, `${name} last checked in ${ago(s.s * 1000)} ago${now ? `, ${during(now)}` : ""}`,
-        now || !needs.length ? "Check its power and network."
-          : `Not needed right now, but ${needs.join(" and ")} needs it. Check its power and network.`);
-    } else if (s.level === "good") {
-      const words = [trouble, item.ok === false && (item.message || "It reports a problem"), cameraTrouble(item)].filter(Boolean);
-      if (words.length) add(now ? "bad" : "warn", `${name} needs attention`, `${words.join(". ")}.`);
-    }
-  }
-  return out.sort((a, b) => (b.level === "bad") - (a.level === "bad"));
 }
 
 /** Devices that check in but have no place of their own on this page. */
@@ -312,7 +262,6 @@ function draw() {
   if (siteProblem === "login") show(banner, "You are logged out. ", el("a", { href: window.IQS.loginUrl }, "Log in again"));
   else setText(banner, text);
 
-  show($("alerts"), ...alerts().map(a => el("div", { class: `alert ${a.level}` }, el("strong", {}, a.title), el("span", {}, a.text))));
   SENSORS.forEach(drawSensor);
   drawPicos();
   drawOthers();

@@ -1,0 +1,3 @@
+{% load static %}<link rel="stylesheet" href="{% static 'live/css/alerts.css' %}?v={{ v }}">
+<div id="operatorAlerts" class="op-alerts" role="alert" data-show="{{ show }}" data-url="{% url 'live:api_health' %}" data-sensors="{% url 'live:sensors' %}" data-login="{% url 'login' %}?next={{ request.path|urlencode }}"></div>
+<script src="{% static 'live/js/alerts.js' %}?v={{ v }}" defer></script>
