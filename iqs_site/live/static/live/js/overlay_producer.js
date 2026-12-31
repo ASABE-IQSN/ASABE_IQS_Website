@@ -1,11 +1,16 @@
 "use strict";
 /* Overlay producer. Cards are set up in a preview only this operator sees, then
    put on the stream. Both screens are the real overlay page in a frame, fed from
-   here (see embeddedFeed in live_overlay.js), so the page needs only one feed. */
+   here (see embeddedFeed in live_overlay.js), so the page needs only one feed.
+
+   With ?replay=1 or 2 it is about that replay's overlay (replay_overlay.js) instead. */
+
+const REPLAY = window.IQS.replay;  // 0 for the live stream
+const WHERE = REPLAY ? `replay ${REPLAY}` : "the stream";
 
 // key: a flag in _OVERLAY_TOGGLE_KEYS (api/views.py). data() says whether the card
 // has anything to show: [true or false, words].
-const CARDS = [
+const LIVE_CARDS = [
   { key: "pull_hud", name: "Pull info", group: "Pull", data: () => readings("sled") },
   { key: "pull_chart", name: "Pull chart", group: "Pull", data: () => readings("sled") },
   { key: "leaderboard", name: "Leaderboard", group: "Pull", data: leadersData },
@@ -20,14 +25,24 @@ const CARDS = [
   { key: "poll", name: "Poll", group: "Any", data: pollData },
   { key: "preliminary", name: "Preliminary results", group: "Any", data: () => [true, "A line of text"] },
 ];
+// The cards a replay has. Mirrors _REPLAY_TOGGLE_KEYS in api/views.py
+const REPLAY_CARDS = {
+  pull_hud: ["pull"], pull_chart: ["pull"],
+  load_toad: ["durability"], dur_hud: ["durability"], dur_chart: ["durability"],
+  man_hud: ["maneuverability"],
+  tractor_card: ["pull", "durability", "maneuverability"],
+};
+const CARDS = !REPLAY ? LIVE_CARDS
+  : LIVE_CARDS.filter(c => c.key in REPLAY_CARDS || c.key === "preliminary")
+    .map(c => c.key in REPLAY_CARDS ? { ...c, data: () => replayData(REPLAY_CARDS[c.key]) } : c);
 const SETS = [
   ["Pull", ["pull_hud", "pull_chart"]],
   ["Durability", ["dur_hud", "dur_chart"]],
   ["Maneuverability", ["man_hud"]],
   ["Between runs", ["leaderboard", "tractor_card", "up_next"]],
-];
+].filter(([, keys]) => keys.every(k => CARDS.some(c => c.key === k)));
 // Everything the overlay listens for, apart from the two this page decides on.
-const FORWARDED = [
+const FORWARDED = REPLAY ? ["clock"] : [
   "status", "info", "data", "load_toad", "pull_schedule", "reactions", "poll", "run_state",
   "dur_status", "dur_info", "dur_data", "dur_clock", "man_status", "man_info",
 ];
@@ -92,6 +107,13 @@ function pollData() {
   const p = message("poll");
   if (!p.question || p.status === "closed") return [false, "No poll is open"];
   return [true, `Poll is open, ${p.total_votes ?? 0} votes`];
+}
+
+function replayData(types) {
+  const type = message("clock").run_type;
+  if (!type) return [false, `Replay ${REPLAY} hasn't loaded a run yet`];
+  const loaded = `A ${type}${type === "pull" ? "" : " run"} is loaded`;
+  return types.includes(type) ? [true, loaded] : [false, `Stays empty. ${loaded}`];
 }
 
 // ── The two screens ───────────────────────────────────────────────────────────
@@ -159,10 +181,18 @@ async function post(url, body, what) {
     if (res.ok) return await res.json();
     problem = res.status === 401 || res.status === 403 ? "login" : `${what} The website has a problem. Try again.`;
   } catch (_) {
-    problem = `${what} No answer from the website. Check "On the stream", then try again.`;
+    problem = `${what} No answer from the website. Check "On ${WHERE}", then try again.`;
   }
   draw();
   return null;
+}
+
+let cardPosts = 0;  // so an older answer to `poll` can't undo what was just sent
+
+function postCards(state, what) {
+  const target = REPLAY ? `replay${REPLAY}` : "live";
+  cardPosts++;
+  return post("/api/v1/overlay/toggle/", { state, target }, what).finally(() => { cardPosts++; });
 }
 
 async function putOnStream(keys) {
@@ -172,7 +202,7 @@ async function putOnStream(keys) {
   if (!Object.keys(state).length) return;
   busy = true;
   draw();
-  const answer = await post("/api/v1/overlay/toggle/", { state }, "The stream may not have changed.");
+  const answer = await postCards(state, `What is on ${WHERE} may not have changed.`);
   busy = false;
   if (answer) setLive(answer);
   draw();
@@ -181,7 +211,7 @@ async function putOnStream(keys) {
 /** Turn every card off, even if this page is wrong about what is on. */
 async function clearStream() {
   const state = Object.fromEntries(CARDS.map(c => [c.key, false]));
-  const answer = await post("/api/v1/overlay/toggle/", { state }, "The stream may not be clear.");
+  const answer = await postCards(state, `Some cards may still be on ${WHERE}.`);
   if (answer) setLive(answer);
 }
 
@@ -219,7 +249,7 @@ const setButtons = SETS.map(([name, keys]) => {
 
 function draw() {
   const link = $("link");
-  setText(link, feedOpen ? "Live" : "Reconnecting");
+  setText(link, feedOpen ? (REPLAY ? "Connected" : "Live") : "Reconnecting");
   link.className = `link ${feedOpen ? "live" : "off"}`;
 
   const banner = $("banner");
@@ -230,7 +260,7 @@ function draw() {
 
   const known = live !== null;
   const changes = known ? changesText() : "";
-  setText($("diff"), !known ? "Loading…" : busy ? "Sending…" : changes || "The preview matches the stream.");
+  setText($("diff"), !known ? "Loading…" : busy ? "Sending…" : changes || `The preview matches ${WHERE}.`);
   $("take").disabled = $("undo").disabled = !changes || busy;
 
   for (const [button, keys] of setButtons) {
@@ -242,7 +272,7 @@ function draw() {
     const isLive = known && live.has(c.key), isNext = known && next.has(c.key);
     t.button.disabled = !known;
     t.button.setAttribute("aria-pressed", isNext);
-    setText(t.where, isLive ? (isNext ? "On the stream" : "On the stream, will leave") : isNext ? "In the preview" : "Off");
+    setText(t.where, isLive ? (isNext ? `On ${WHERE}` : `On ${WHERE}, will leave`) : isNext ? "In the preview" : "Off");
     t.where.className = `where ${isLive ? "live" : isNext ? "next" : ""}`;
     const [ok, words] = c.data();
     setText(t.data, words);
@@ -367,19 +397,56 @@ function connect() {
   on("man_status", s => follow("man_run_id", "run_id", s));
 }
 
+/** A replay's clock and cards. Not on the public feed, so ask the website. */
+async function poll() {
+  const posts = cardPosts;
+  try {
+    const res = await fetch(`/live/api/replay/${REPLAY}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (res.status === 403) problem = "login";
+    if (!res.ok) throw new Error(res.status);
+    const { clock, cards } = await res.json();
+    feedOpen = true;
+    if (problem === "login") problem = "";
+    if (clock) {
+      clock.ts = Date.now() / 1000 - clock.age_s;
+      latest.clock = JSON.stringify(clock);
+      send("preview", "clock", latest.clock);
+      send("stream", "clock", latest.clock);
+      nameReplay(clock);
+    }
+    if (posts === cardPosts) setLive(cards);
+  } catch (_) { feedOpen = false; }
+  draw();
+  setTimeout(poll, 1000);
+}
+
+let named = "";
+async function nameReplay({ run_type, run_id }) {
+  const run = `${run_type}/${run_id}`;
+  if (run === named) return;
+  named = run;
+  setText($("active"), `${run_type} ${run_id}`);
+  try {
+    const res = await fetch(`/api/v1/replay/${run}/`);
+    if (res.ok && run === named) setText($("active"), `${(await res.json()).team_name}, ${run_type}`);
+  } catch (_) { /* its number will do */ }
+}
+
 $("take").addEventListener("click", () => putOnStream(next));
 $("undo").addEventListener("click", () => setNext(live));
 $("clear").addEventListener("click", clearStream);
-$("refresh").addEventListener("click", loadResponses);
-
-setInterval(() => {
-  if (feed.readyState === EventSource.CLOSED) connect();
-  draw();
-}, 1000);
-
-watchHookLeaders(relay, answer => { hookLeaders = answer; draw(); });
-watchDurabilityLeaders(answer => { durLeaders = answer.leaders; draw(); });
 fitFrames();
-connect();
-loadResponses();
+if (REPLAY) {
+  poll();
+} else {
+  $("refresh").addEventListener("click", loadResponses);
+  setInterval(() => {
+    if (feed.readyState === EventSource.CLOSED) connect();
+    draw();
+  }, 1000);
+  watchHookLeaders(relay, answer => { hookLeaders = answer; draw(); });
+  watchDurabilityLeaders(answer => { durLeaders = answer.leaders; draw(); });
+  connect();
+  loadResponses();
+}
 draw();

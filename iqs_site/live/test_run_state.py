@@ -134,7 +134,7 @@ class ActionTests(RunStateTestCase):
         self.press(DUR, "set_auto", item="finish", value=True)  # already so
         self.assertEqual(self.state()["seq"], 0)
         s = self.press(DUR, "set_auto", item="team", value=True)["state"][DUR]
-        self.assertEqual(s["auto"], {"team": True, "start_stop": False, "finish": True})
+        self.assertEqual(s["auto"], {"team": True, "start_stop": False, "laps": False, "finish": True})
         self.press(MAN, "set_auto", expect=400, item="start_stop", value=True)
         self.press(DUR, "set_auto", expect=400, item="finish", value=1)
 
@@ -255,6 +255,24 @@ class LiveFeedTests(RunStateTestCase):
             ("durability/status", {"run_id": d, "status": 1, **laps}),
             ("durability/status", {"run_id": d, "status": 0, **laps})])
 
+    def test_a_new_next_team_is_passed_on(self):
+        """The live API looks up who is next when it gets the older message."""
+        for kind, runs in ((MAN, self.mans), (DUR, self.durs)):
+            with self.subTest(kind):
+                self.press(kind, "start", run_id=runs[0].pk)
+                self.post.reset_mock()
+                self.press(kind, "set_next", run_id=runs[2].pk)
+                self.press(kind, "check_in", run_id=runs[1].pk)  # changes nothing for them
+                self.assertEqual(self.relayed(), [(f"{kind}/status", {"run_id": runs[0].pk, "status": 1})])
+
+    def test_older_message_has_the_laps(self):
+        self.redis.kv["dur:clock:latest"] = json.dumps({"run_id": self.durs[0].pk, "lap_count": 7})
+        self.press(DUR, "start", run_id=self.durs[0].pk)
+        self.assertEqual(self.relayed()[-1][1]["current_lap"], 7)
+        self.press(DUR, "finish")
+        self.press(DUR, "start", run_id=self.durs[1].pk)
+        self.assertNotIn("current_lap", self.relayed()[-1][1])
+
     def test_change_is_saved_when_the_feed_is_down(self):
         self.post.side_effect = requests.ConnectionError
         self.assertFalse(self.press(PULL, "start", run_id=self.pulls[0].pk)["published"])
@@ -283,7 +301,7 @@ class ClockTests(RunStateTestCase):
 
     def test_start_stop_reset(self):
         full = {"running": False, "remaining_s": 1200, "as_of": None}
-        self.assertEqual(self.dur()["clock"], full)
+        self.assertEqual(self.dur()["clock"], {**full, "ready": True})
         c = self.clock("start")["state"][DUR]["clock"]
         self.assertEqual(c, {"running": True, "remaining_s": 1200, "as_of": self.now})
         self.assertEqual(self.redis.published[-1][1][DUR]["clock"], c)
@@ -437,7 +455,7 @@ class RunControlPageTests(RunStateTestCase):
         self.assertEqual(d["hooks"], [{"hook_id": self.hook.pk, "name": "Hook 1"}])
         self.assertEqual(d["runs"][PULL][0], {
             "run_id": self.pulls[0].pk, "state": "COMPLETED", "run_order": 1,
-            "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk,
+            "team_id": self.teams[0].pk, "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk,
             "checked_in": False})
         self.assertEqual([len(d["runs"][k]) for k in (PULL, MAN, DUR)], [4, 3, 3])
         self.assertNotIn("open", self.redis.published[-1][1][PULL])

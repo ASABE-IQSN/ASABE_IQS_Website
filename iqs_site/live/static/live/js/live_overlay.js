@@ -1043,6 +1043,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindDurFields();
   initDurChart();
   bindManFields();
+  if (window.IQS.replay) return startReplay(window.IQS.replay);  // in replay_overlay.js
   startSSE();
   startStaleMonitor();
 });

@@ -1,0 +1,16 @@
+/* Pre-event check. Goes with operator.css. */
+main { max-width: 900px; }
+.summary { margin: 0; padding: .9rem 1.1rem; border-radius: 12px; font-size: 1.5rem; font-weight: 800; background: #dfe2e7; }
+.summary.good { color: #fff; background: var(--go); }
+.summary.bad { color: #fff; background: var(--stop); }
+#groups { display: flex; flex-direction: column; gap: 1rem; }
+.panel ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.panel li { display: grid; grid-template-columns: 7.5rem 13rem 1fr; align-items: baseline; gap: .1rem 1rem; padding: .6rem 0; border-top: 1px solid #d5d9df; }
+.mark { white-space: nowrap; padding: .1rem .5rem; border-radius: 6px; font-weight: 800; text-align: center; color: #fff; background: var(--stop); }
+.ok .mark { white-space: nowrap; background: var(--go); }
+.ok .reason { color: var(--muted); }
+.reason { overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .panel li { grid-template-columns: 7.5rem 1fr; }
+  .reason { grid-column: 1 / -1; }
+}

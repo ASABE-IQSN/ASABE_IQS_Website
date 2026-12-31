@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static operator_alerts %}
 {% block title %}Overlay Scenes | IQS{% endblock %}
 
 {% block extra_head %}
@@ -20,6 +20,7 @@
 {% endblock %}
 
 {% block content %}
+{% operator_alerts %}
 <div class="live-page">
   <div class="announcer-header">
     <h1>Overlay Scenes</h1>

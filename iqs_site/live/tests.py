@@ -2,13 +2,16 @@ import datetime
 import json
 from unittest import mock
 
+import redis
 from django.contrib.auth import get_user_model
+from django.db import OperationalError
 from django.test import TestCase
 from django.utils import timezone
 
 from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, Team, Tractor
 from events.tasks import recompute_pull_etas
-from live import views
+from live import scene_rules, views
+from live.models import SceneRule
 
 
 class FakeRedis:
@@ -23,6 +26,13 @@ class FakeRedis:
 
     def publish(self, ch, v):
         self.published.append((ch, json.loads(v)))
+
+    def incr(self, k):
+        self.kv[k] = self.kv.get(k, 0) + 1
+        return self.kv[k]
+
+    def hget(self, k, field):
+        return self.kv.get(k, {}).get(field)
 
     def hgetall(self, k):
         return self.kv.get(k, {})
@@ -194,6 +204,59 @@ class OverlayFrameTests(LiveTestCase):
         self.assertContains(self.client.get("/live/overlay/producer"), "overlay_producer.js")
 
 
+class ReplayOverlayTests(LiveTestCase):
+    TOGGLE = "/api/v1/overlay/toggle/"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
+
+    def toggle(self, **data):
+        return self.client.post(self.TOGGLE, data, content_type="application/json")
+
+    def test_each_overlay_has_its_own_cards(self):
+        self.login()
+        self.toggle(key="pull_hud", value=True)
+        self.toggle(state={"pull_chart": True}, target="replay1")
+        self.toggle(key="man_hud", value=True, target="replay2")
+        self.assertEqual(self.redis.published, [
+            ("overlay:toggle", {"pull_hud": True}),
+            ("replay:1:toggle", {"pull_chart": True}),
+            ("replay:2:toggle", {"man_hud": True})])
+        self.assertEqual(self.client.get(self.TOGGLE).json(), {"pull_hud": True})
+        self.assertEqual(self.client.get(self.TOGGLE, {"target": "replay2"}).json(), {"man_hud": True})
+
+    def test_what_a_replay_cannot_show_is_refused(self):
+        self.login()
+        for bad in ({"key": "poll", "target": "replay1"}, {"key": "pull_hud", "target": "replay3"},
+                    {"key": "pull_hud", "target": ["live"]}):
+            self.assertEqual(self.toggle(value=True, **bad).status_code, 400, bad)
+        self.assertEqual(self.redis.published, [])
+
+    def test_what_a_replay_shows(self):
+        url = "/live/api/replay/1"
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.login()
+        self.assertEqual(self.client.get(url).json(), {"clock": None, "cards": {}})
+        now = timezone.now().timestamp()
+        self.redis.kv = {"replay:1:clock:latest": json.dumps({"run_id": 7, "t": 6.4, "ts": now - 2}),
+                         "replay:1:toggle:latest": json.dumps({"pull_hud": True})}
+        got = self.client.get(url).json()
+        self.assertEqual((got["clock"]["t"], got["cards"]), (6.4, {"pull_hud": True}))
+        self.assertAlmostEqual(got["clock"]["age_s"], 2, delta=1)
+        self.assertEqual(self.client.get("/live/api/replay/2").json()["clock"], None)
+        self.assertEqual(self.client.get("/live/api/replay/3").status_code, 404)
+
+    def test_pages(self):
+        self.assertContains(self.client.get("/live/overlay", {"replay": "2"}), "replay: 2 }")
+        for other in ({}, {"replay": "3"}, {"replay": "x"}):
+            self.assertNotContains(self.client.get("/live/overlay", other), "replay_overlay.js")
+        self.login()
+        page = self.client.get("/live/overlay/producer", {"replay": "1"})
+        self.assertContains(page, "Put on replay 1")
+        self.assertContains(page, "http://testserver/live/overlay?replay=1#key=")
+        self.assertContains(self.client.get("/live/overlay/producer"), "Put on stream")
+
+
 class DevicesTests(LiveTestCase):
     URL = "/live/api/devices"
 
@@ -234,6 +297,270 @@ class DevicesTests(LiveTestCase):
         self.assertAlmostEqual(one["last_pass"]["age_s"], 20, delta=2)
         self.assertEqual((two["light"], two["last_pass"]), (None, None))
         self.assertIs(got["engines"]["pull"]["expected"], False)
+
+
+class ScenesTests(LiveTestCase):
+    URL, CHANGE = "/live/api/scenes", "/live/api/scenes/change"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+
+    def obs_says(self, **details):
+        self.redis.kv["device:status:latest"] = {"obs": json.dumps({
+            "device": "obs", "ok": True, "message": "", "ts": timezone.now().timestamp() - 4,
+            "details": {"scene": "Low_Track", "scenes": ["Low_Track", "High_Track"], **details}})}
+
+    def change(self, scene):
+        return self.client.post(self.CHANGE, {"scene": scene}, content_type="application/json")
+
+    def test_staff_only(self):
+        self.obs_says()
+        self.assertEqual(self.client.get(self.URL).status_code, 403)
+        self.assertEqual(self.change("High_Track").status_code, 403)
+        self.assertEqual(self.client.get("/live/scenes").status_code, 302)
+        self.assertEqual(self.redis.published, [])
+        self.login()
+        self.assertContains(self.client.get("/live/scenes"), "scenes.js")
+
+    def test_nothing_reported_yet(self):
+        self.login()
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["obs"], got["asked"], got["rule"]["on"]), (None, None, False))
+        r = self.change("High_Track")
+        self.assertEqual((r.status_code, r.json()["error"]), (400, "OBS isn't connected to the website."))
+
+    def test_change(self):
+        self.login()
+        self.obs_says()
+        self.assertEqual(self.change("High_Track").json(), {"ok": True, "id": 1})
+        self.assertEqual(self.change("Low_Track").json()["id"], 2)
+        (channel, first), _ = self.redis.published
+        self.assertEqual((channel, first["id"], first["target"], first["scene"]),
+                         ("control:scene", 1, "stream", "High_Track"))
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["asked"]["scene"], got["asked"]["by"]), ("Low_Track", "dana"))
+        self.assertEqual(got["obs"]["details"]["scene"], "Low_Track")
+        self.assertAlmostEqual(got["obs"]["age_s"], 4, delta=2)
+
+    def test_only_scenes_that_obs_has(self):
+        self.login()
+        self.obs_says()
+        for scene in ("Gone", None, ["Low_Track"]):
+            self.assertEqual(self.change(scene).status_code, 400)
+        self.assertEqual(self.client.post(self.CHANGE, "x", content_type="application/json").status_code, 400)
+        self.assertEqual(self.redis.published, [])
+
+    def test_redis_down(self):
+        self.login()
+        self.obs_says()
+        with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
+            self.assertEqual(self.change("High_Track").status_code, 503)
+
+
+class SceneRuleTests(LiveTestCase):
+    URL = "/live/api/scenes/rule"
+
+    def setUp(self):
+        super().setUp()
+        p = mock.patch("live.scenes.change")
+        self.change = p.start()
+        self.addCleanup(p.stop)
+        self.rules = scene_rules.SceneRules()
+        SceneRule.objects.create(pk=1, on=True)
+
+    def state(self, state, run_id=1, track="running"):
+        self.redis.kv["run:state:latest"] = json.dumps(
+            {"pull": {"run_id": run_id, "state": state, "track": track}})
+        self.look()
+
+    def look(self):
+        self.rules.look_at = 0
+        self.rules.tick()
+
+    def sled(self, *distances, pull_id=1):
+        for d in distances:
+            self.rules.take("ingest:pull:data", {
+                "pull_id": pull_id, "distance": d, "ts": timezone.now().timestamp()})
+
+    def scenes(self):
+        """The changes since the last call."""
+        got = [c.args[0] for c in self.change.call_args_list]
+        self.change.reset_mock()
+        return got
+
+    def test_two_pulls(self):
+        self.state("ON_DECK")
+        self.assertEqual(self.scenes(), [])     # just started
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), ["Low_Track"])
+        self.sled(0, 60, 99.9, 100)
+        self.assertEqual(self.scenes(), [])
+        self.sled(100.1, 98, 101, 180)          # a distance that jumps around changes it once
+        self.assertEqual(self.scenes(), ["High_Track"])
+        self.state("COMPLETED", track="stopped")
+        self.assertEqual(self.scenes(), [])
+        self.state("CHECKED_IN", run_id=2, track="stopped")
+        self.assertEqual(self.scenes(), ["Down_Track"])
+        self.state("RUNNING", run_id=2)
+        self.sled(180, pull_id=1)               # a late reading from the pull before
+        self.assertEqual(self.scenes(), ["Low_Track"])
+        self.change.assert_not_called()
+
+    def test_operator_keeps_the_scene_until_the_next_step(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.sled(150)
+        self.scenes()
+        self.sled(151, 160)
+        for track in ("held", "running"):       # and a hold isn't a step
+            self.state("RUNNING", track=track)
+        self.state("COMPLETED", track="stopped")
+        self.state("RUNNING")                   # reopened
+        self.assertEqual(self.scenes(), [])
+
+    def test_sled_that_starts_over(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.sled(120, 5, 130)
+        self.assertEqual(self.scenes(), ["Low_Track", "High_Track", "Low_Track", "High_Track"])
+
+    def test_started_in_the_middle_of_a_pull(self):
+        self.state("RUNNING")
+        self.sled(150)
+        self.assertEqual(self.scenes(), [])
+        self.state("RUNNING", run_id=2)
+        self.assertEqual(self.scenes(), ["Low_Track"])
+
+    def test_off_and_settings(self):
+        self.state("ON_DECK")
+        SceneRule.objects.update(on=False)
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), [])
+        SceneRule.objects.update(on=True, distance_ft=50)   # doesn't act until the next step
+        self.look()
+        self.sled(40)
+        self.assertEqual(self.scenes(), [])
+        self.sled(51)
+        self.assertEqual(self.scenes(), ["High_Track"])
+        SceneRule.objects.update(waiting_scene="")
+        self.state("ON_DECK", run_id=2)
+        self.assertEqual(self.scenes(), [])
+
+    def test_obs_away(self):
+        self.state("ON_DECK")
+        self.change.side_effect = scene_rules.scenes.Refused("OBS isn't connected")
+        self.state("RUNNING")
+        self.change.side_effect = redis.ConnectionError
+        self.sled(150)
+        self.assertEqual(self.scenes(), ["Low_Track", "High_Track"])
+
+    def test_late_and_other_readings_are_ignored(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.scenes()
+        now = timezone.now().timestamp()
+        for stream, ts in (("ingest:pull:data", now - 60), ("ingest:pull:data", None), ("ingest:engine:data", now)):
+            self.rules.take(stream, {"pull_id": 1, "distance": 150, "ts": ts})
+        self.assertEqual(self.scenes(), [])
+
+    def test_faults_do_not_get_out(self):
+        self.state("ON_DECK")
+        for fault in (redis.ConnectionError, OperationalError):
+            target = (self.redis, "get") if fault is redis.ConnectionError else (scene_rules, "load")
+            with mock.patch.object(*target, side_effect=fault), mock.patch("live.scene_rules.connection"):
+                self.look()
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), ["Low_Track"])
+
+    def test_nothing_selected(self):
+        self.look()
+        self.redis.kv["run:state:latest"] = '{"pull": null}'
+        self.look()
+        self.state(None, run_id=None)
+        self.sled(150, None, pull_id=None)
+        self.assertEqual(self.scenes(), [])
+
+    def test_saving(self):
+        def save(**data):
+            return self.client.post(self.URL, data, content_type="application/json").status_code
+        self.assertEqual(save(on=False), 403)
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+        self.assertEqual(save(on=False), 200)
+        self.assertEqual(save(distance_ft=80.5, far_scene="Wide"), 200)
+        for bad in ({"distance_ft": 0}, {"distance_ft": "80"}, {"distance_ft": True}, {"on": 1},
+                    {"far_scene": None}, {"changed_by": "x"}, {"id": 2}):
+            self.assertEqual(save(**bad), 400, bad)
+        self.assertEqual(scene_rules.report(), {
+            "on": False, "distance_ft": 80.5, "waiting_scene": "Down_Track",
+            "start_scene": "Low_Track", "far_scene": "Wide", "changed_by": "dana"})
+
+
+class CamerasTests(LiveTestCase):
+    URL, CHANGE = "/live/api/cameras", "/live/api/cameras/change"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+
+    def control_says(self, age=4):
+        self.redis.kv["device:status:latest"] = {"camera_control": json.dumps({
+            "device": "camera_control", "ok": True, "message": "", "ts": timezone.now().timestamp() - age,
+            "details": {"targets": [
+                {"target": "camera_1", "name": "Start", "can_track": True, "tracking": False},
+                {"target": "camera_3", "name": "Zoomer", "can_track": False, "why_not": "it only zooms", "tracking": False},
+                {"target": "replay_1", "name": "Replay 1"}],
+                "joysticks": [{"name": "joy_1", "target": None, "connected": True}]}})}
+
+    def change(self, wanted):
+        return self.client.post(self.CHANGE, json.dumps(wanted), content_type="application/json")
+
+    def test_staff_only(self):
+        self.control_says()
+        self.assertEqual(self.client.get(self.URL).status_code, 403)
+        self.assertEqual(self.change({"tracking": {"camera_1": True}}).status_code, 403)
+        self.assertEqual(self.client.get("/live/cameras").status_code, 302)
+        self.assertEqual(self.redis.published, [])
+        self.login()
+        self.assertContains(self.client.get("/live/cameras"), "cameras.js")
+
+    def test_change(self):
+        self.login()
+        self.control_says()
+        self.assertEqual(self.change({"tracking": {"camera_1": True}}).json(), {"ok": True, "id": 1})
+        self.assertEqual(self.change({"joysticks": {"joy_1": "replay_1"}}).json()["id"], 2)
+        self.assertEqual(self.change({"joysticks": {"joy_1": None}}).json()["id"], 3)
+        self.assertEqual([(ch, m["id"], m["tracking"], m["joysticks"]) for ch, m in self.redis.published],
+                         [("control:camera", 1, {"camera_1": True}, {}),
+                          ("control:camera", 2, {}, {"joy_1": "replay_1"}),
+                          ("control:camera", 3, {}, {"joy_1": None})])
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["asked"]["id"], got["asked"]["by"]), (3, "dana"))
+        self.assertEqual(got["control"]["details"]["targets"][0]["name"], "Start")
+
+    def test_refused(self):
+        self.login()
+        self.control_says()
+        for wanted in ({}, [], "x", None, {"tracking": []}, {"tracking": True}, {"tracking": {"camera_9": True}},
+                       {"tracking": {"replay_1": True}}, {"tracking": {"camera_1": "yes"}},
+                       {"tracking": {"camera_3": True}}, {"joysticks": {"joy_9": "camera_1"}},
+                       {"joysticks": {"joy_1": "camera_9"}}, {"joysticks": {"joy_1": ["camera_1"]}}):
+            self.assertEqual(self.change(wanted).status_code, 400, wanted)
+        self.assertEqual(self.client.post(self.CHANGE, "x", content_type="application/json").status_code, 400)
+        self.assertEqual(self.redis.published, [])
+
+    def test_not_connected(self):
+        self.login()
+        self.assertEqual(self.client.get(self.URL).json(), {"control": None, "asked": None})
+        for age in (None, 60):
+            if age:
+                self.control_says(age)
+            r = self.change({"tracking": {"camera_1": True}})
+            self.assertEqual((r.status_code, r.json()["error"]), (400, "Camera control isn't connected to the website."))
+
+    def test_redis_down(self):
+        self.login()
+        self.control_says()
+        with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
+            self.assertEqual(self.change({"tracking": {"camera_1": True}}).status_code, 503)
 
 
 class ProducerPullSendTests(LiveTestCase):

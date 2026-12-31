@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pre-event check | IQS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'live/css/operator.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'live/css/check.css' %}?v={{ asset_v }}">
+</head>
+<body>
+  <header>
+    <a class="back" href="{% url 'users:admin_tools' %}" aria-label="Back to staff tools">&lsaquo;</a>
+    <h1>Pre-event check</h1>
+    <nav aria-label="Stream pages">
+      <a href="{% url 'live:overview' %}">Overview</a>
+      <a href="{% url 'live:sensors' %}">Sensors</a>
+      <a href="{% url 'live:run_control' %}">Run control</a>
+    </nav>
+  </header>
+  <p id="banner" class="banner" role="alert" hidden></p>
+  <main>
+    <p id="summary" class="summary" role="status">Checking&hellip;</p>
+    <div id="groups"></div>
+  </main>
+  <noscript><p class="banner">This page needs JavaScript.</p></noscript>
+
+  <script>
+    window.IQS = {
+      healthUrl: "{% url 'live:api_health' %}",
+      loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",
+    };
+  </script>
+  <script src="{% static 'live/js/operator.js' %}?v={{ asset_v }}"></script>
+  <script src="{% static 'live/js/check.js' %}?v={{ asset_v }}"></script>
+</body>
+</html>

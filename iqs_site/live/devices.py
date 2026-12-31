@@ -22,37 +22,62 @@ def _load(raw):
     return value if isinstance(value, dict) else None
 
 
-def report():
+def _aged(item):
     """Ages are in seconds, so a screen with a wrong clock still shows them right."""
+    ts = item.pop("ts", None)
+    item["age_s"] = round(max(0, time.time() - ts), 1) if isinstance(ts, (int, float)) else None
+    return item
+
+
+def _engines(r):
+    serials = {place: _load(r.get(f"engine:serial:{place}:latest")) for place in LOCATIONS}
+    return {place: _aged(serial) if serial else None for place, serial in serials.items()}
+
+
+def engines():
+    """The last engine seen at each location. Empty if Redis can't be read."""
+    try:
+        return _engines(redis_lib.Redis.from_url(
+            settings.REDIS_URL, decode_responses=True, socket_timeout=1, socket_connect_timeout=1))
+    except redis_lib.RedisError:
+        return {}
+
+
+def check_ins(r):
+    """The last check-in of each device, and the last report of each pylon."""
+    def all_in(key, field):
+        return sorted((_aged(d) for d in map(_load, r.hgetall(key).values()) if d),
+                      key=lambda d: d[field])
+
+    return all_in("device:status:latest", "device"), all_in("pylon:status:latest", "pylon_id")
+
+
+def report():
     r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
-    now = time.time()
-
-    def aged(item):
-        ts = item.pop("ts", None)
-        item["age_s"] = round(max(0, now - ts), 1) if isinstance(ts, (int, float)) else None
-        return item
-
-    def all_in(key):
-        return [aged(d) for d in map(_load, r.hgetall(key).values()) if d]
 
     last_pass = {}
     for _, fields in r.xrevrange("ingest:pylon:pass", count=PASSES_TO_CHECK):
         p = _load(fields.get("data"))
         if p and p.get("pylon_id") not in last_pass:
-            last_pass[p["pylon_id"]] = aged({"ts": p.get("ts"), "distance_cm": p.get("distance_cm")})
+            last_pass[p["pylon_id"]] = _aged({"ts": p.get("ts"), "distance_cm": p.get("distance_cm")})
 
-    pylons = sorted(all_in("pylon:status:latest"), key=lambda p: p["pylon_id"])
+    found, pylons = check_ins(r)
     for p in pylons:
         p["light"] = (_load(r.get(f"pylon:{p['pylon_id']}:light")) or {}).get("color")
         p["last_pass"] = last_pass.get(p["pylon_id"])
 
-    engines = {}
-    for location in LOCATIONS:
-        serial = _load(r.get(f"engine:serial:{location}:latest"))
-        engines[location] = aged(serial) if serial else None
-
     return {
-        "devices": sorted(all_in("device:status:latest"), key=lambda d: d["device"]),
+        "devices": found,
         "pylons": pylons,
-        "engines": engines,
+        "engines": _engines(r),
     }
+
+
+def replay(n):
+    """What replay 1 or 2 shows right now, and which overlay cards it has on."""
+    r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
+    clock = _load(r.get(f"replay:{n}:clock:latest"))
+    if clock:
+        # As an age, so the producer's preview is right even if its clock is wrong.
+        clock["age_s"] = round(max(0, time.time() - clock["ts"]), 3)
+    return {"clock": clock, "cards": _load(r.get(f"replay:{n}:toggle:latest")) or {}}

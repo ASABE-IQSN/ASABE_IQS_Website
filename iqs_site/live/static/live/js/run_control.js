@@ -14,9 +14,23 @@ const LABELS = {
 // When the buttons change, a tap already on its way must not hit the new one.
 const SETTLE_MS = 700;
 const CONFIRM_MS = 4000;
+const ENGINE_FRESH_S = 30;  // engines are reported every 10 seconds while connected
+const SLED_FRESH_S = 5;
+// The switches for each event, as AUTO_ITEMS in live/run_state.py
+const AUTO = {
+  pull: { team: "Get the team ready when its engine connects",
+          start_stop: "Start and finish with the sled" },
+  maneuverability: { team: "Get the team ready when its engine connects" },
+  durability: { team: "Get the team ready when its engine connects",
+                start_stop: "Start and hold with the engine",
+                laps: "Count laps from the pylons here, not with the on-site lap counter",
+                finish: "Finish when the clock runs out" },
+};
 
 let state = null;   // the state message, as staff see it
-let lists = null;   // hooks and runs of the event
+let lists = null;   // hooks and runs of the event, and the engines seen
+let listsAt = 0;    // when we got them, by this phone's clock
+let sled = null;    // the last sled reading on the live feed
 let clockOffset = 0;  // server time minus this phone's time, in ms
 let busy = false;
 let feedOpen = false;
@@ -62,6 +76,27 @@ function timeLeftText(kind) {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
+/** What the pylons did, or will do. */
+function lapText(kind) {
+  const s = section(kind);
+  if (!s.open) return "";
+  if (s.clock?.ready) return lists.auto_works === false ? "" : "The clock starts at the first pylon pass.";
+  return s.lap_count == null ? "" : `${s.lap_count} ${s.lap_count === 1 ? "lap" : "laps"}`;
+}
+
+/** The engine connected at this event now, if any. */
+function engineAt(kind) {
+  const e = lists?.engines?.[kind];
+  return e && e.age_s != null && e.age_s + (Date.now() - listsAt) / 1000 < ENGINE_FRESH_S ? e : null;
+}
+
+/** What the sled says it is doing, or "" if it isn't connected. */
+function sledText() {
+  if (!sled || Math.abs(serverNow() - sled.ts) > SLED_FRESH_S) return "";
+  return ["resetting", "pulling", "stopped"].includes(sled.sled_state) ? `Sled: ${sled.sled_state}`
+    : "The sled isn't reporting its state, so start and finish by hand";
+}
+
 /** The live event that keeps this one from starting, if any. */
 function blockedBy(kind) {
   return Object.keys(KINDS).find(other => other !== kind
@@ -71,7 +106,7 @@ function blockedBy(kind) {
 function statusOf(kind) {
   const s = section(kind);
   if (s.open) {
-    return { running: ["running", "Running"], held: ["held", "On hold"],
+    return { running: ["running", "Running"], held: ["held", s.engine_hold ? "On hold, engine off" : "On hold"],
              stopped: ["stopped", "Stopped, not finished"] }[s.track];
   }
   if (!s.run_id) return ["", "No run chosen"];
@@ -146,7 +181,7 @@ function rowButtons(kind, run) {
 
 function button(kind, b) {
   const u = ui[kind];
-  const key = `${b.action}:${b.run_id ?? ""}`;
+  const key = `${b.action}:${b.run_id ?? ""}:${b.team_id ?? ""}`;
   const armed = u.armed === key;
   return el("button", {
     type: "button", class: `btn ${armed ? "armed" : b.cls || ""}`,
@@ -161,7 +196,8 @@ function button(kind, b) {
         return;
       }
       disarm(kind);
-      press(kind, { action: b.action, ...(b.run_id ? { run_id: b.run_id } : {}) });
+      press(kind, { action: b.action, ...(b.run_id ? { run_id: b.run_id } : {}),
+                    ...(b.team_id ? { team_id: b.team_id } : {}), ...(b.flag ? { kind: b.flag } : {}) });
     },
   }, armed ? b.confirm : b.label);
 }
@@ -218,6 +254,51 @@ function list(kind, title, rows) {
   return rows.length ? [el("h3", {}, title), el("ul", {}, ...rows.map(r => listItem(kind, r)))] : [];
 }
 
+/** Another team's engine is connected, or was during a run. */
+function flagBox(kind, flag) {
+  const s = section(kind);
+  const run = findRun(kind, flag.run_id);
+  if (flag.kind !== "wrong_team" || !run) return null;
+  const theirs = flag.detected_team_name || "another team";
+  const keep = { action: "clear_flag", flag: "wrong_team", run_id: run.run_id, label: `Keep ${run.team_name}` };
+  if (!UPCOMING.includes(run.state)) {
+    return el("div", { class: "flag", role: "alert" },
+      el("strong", {}, "Wrong team?"),
+      el("p", {}, `${theirs}'s engine was connected for ${run.team_name}'s run (number ${run.run_order}). `
+                  + `It counts for ${run.team_name} unless you change it.`),
+      el("div", { class: "btns" }, button(kind, keep),
+        button(kind, { action: "set_team", run_id: run.run_id, team_id: flag.detected_team_id,
+                       label: `Change to ${theirs}`, cls: "load", confirm: "Tap again: change team" })));
+  }
+  const other = runs(kind).find(r => r.team_id === flag.detected_team_id && UPCOMING.includes(r.state)
+                                     && (kind !== "pull" || r.hook_id === s.hook_id));
+  return el("div", { class: "flag", role: "alert" },
+    el("strong", {}, "Wrong team?"),
+    el("p", {}, `${theirs}'s engine is connected, but ${run.team_name} is up.`
+                + (other ? "" : ` ${theirs} has no run left here.`)),
+    el("div", { class: "btns" }, button(kind, keep),
+      other ? button(kind, { action: "select_run", run_id: other.run_id, label: `Get ready: ${theirs}`, cls: "load", off: !!s.open }) : null));
+}
+
+function engineLine(kind) {
+  const e = engineAt(kind);
+  if (!e) return null;
+  return el("p", { class: "muted" }, e.team_name ? `Engine connected: ${e.team_name}`
+    : `Engine ${e.serial} is connected, but it isn't on a team's tractor`);
+}
+
+function autoSwitches(kind) {
+  const auto = section(kind).auto || {};
+  const isOn = item => auto[item] ?? item === "finish";
+  // The clock doesn't need the program that follows the site.
+  const stuck = lists.auto_works === false && Object.keys(AUTO[kind]).some(i => i !== "finish" && isOn(i));
+  return [el("h3", {}, "Automatic"),
+    stuck ? el("p", { class: "flag" }, "The server isn't following the site right now, so run this by hand.") : null,
+    ...Object.entries(AUTO[kind]).map(([item, label]) => el("label", { class: "auto" },
+      el("input", { type: "checkbox", checked: isOn(item), disabled: busy,
+                    onchange: e => press(kind, { action: "set_auto", item, value: e.target.checked }) }), label))];
+}
+
 /** Add a pull or durability run on the spot. */
 function addForm(kind) {
   const u = ui[kind];
@@ -263,7 +344,7 @@ function drawCard(kind) {
 
   // Leave the page alone when nothing changed: a redraw would lose a tap in progress.
   const drawn = JSON.stringify([s, runs(kind), lists.hooks, lists.teams, u.adding, u.addTeam, busy, Date.now() < u.lockedUntil, u.armed, u.openRow,
-                                u.message, blockedBy(kind)]);
+                                u.message, blockedBy(kind), engineAt(kind), lists.auto_works]);
   if (u.drawn === drawn) return;
   u.drawn = drawn;
 
@@ -275,21 +356,22 @@ function drawCard(kind) {
 
   const scroll = el("div", { class: "scroll" },
     el("h2", {}, KINDS[kind]),
+    ...(s.flags || []).map(f => flagBox(kind, f)),
     kind === "pull" ? hookPicker(kind) : null,
     el("div", { class: `now ${cls}` },
       el("span", { class: "clock", "data-clock": kind, title: "Time since the start" }, clockText(kind)),
       el("span", { class: "status" }, status),
       s.run_id ? el("p", { class: "team" }, s.team_name || "Unknown team") : null,
-      current ? el("p", { class: "muted" }, `Team ${current.team_number} · number ${current.run_order} in the order`) : null),
-    s.clock && s.open ? el("label", { class: "auto" },
-      el("input", { type: "checkbox", checked: s.auto.finish, disabled: busy,
-                    onchange: e => press(kind, { action: "set_auto", item: "finish", value: e.target.checked }) }),
-      "Finish the run when the clock runs out") : null,
+      current ? el("p", { class: "muted" }, `Team ${current.team_number} · number ${current.run_order} in the order`) : null,
+      lapText(kind) ? el("p", { class: "next" }, lapText(kind)) : null),
+    engineLine(kind),
+    kind === "pull" ? el("p", { class: "muted", "data-sled": true }, sledText()) : null,
     next ? el("p", { class: "next" }, "Next: ", el("strong", {}, next.team_name),
               next.checked_in ? " (checked in)" : " (not checked in)") : null,
     ...list(kind, "Still to do", others.filter(r => !isOver(r))),
     addForm(kind),
-    ...list(kind, "Done", others.filter(isOver)));
+    ...list(kind, "Done", others.filter(isOver)),
+    ...autoSwitches(kind));
 
   const foot = el("div", { class: "foot" },
     u.message ? el("button", { type: "button", class: "msg", role: "alert", "aria-label": `${u.message} Tap to close.`,
@@ -308,7 +390,8 @@ function drawCard(kind) {
 
 let tabsDrawn = "";
 function drawTabs() {
-  const tabs = Object.keys(KINDS).map(kind => [kind, ...(section(kind).open ? statusOf(kind) : ["", ""])]);
+  const tabs = Object.keys(KINDS).map(kind => [kind, ...(section(kind).flags?.length ? ["stopped", "Wrong team?"]
+    : section(kind).open ? statusOf(kind) : ["", ""])]);
   const drawn = JSON.stringify([tabs, shown]);
   if (drawn === tabsDrawn) return;
   tabsDrawn = drawn;
@@ -380,7 +463,7 @@ async function refresh() {
       if (status === 403) {
         banner("You are logged out.", true);
       } else if (status === 200 && body) {
-        if (accept(body.state)) lists = body;
+        if (accept(body.state)) { lists = body; listsAt = Date.now(); }
         else refreshAgain = true;
         banner(lists?.event_name == null && !body.state.event_id ? "There is no active event." : "");
       } else {
@@ -449,8 +532,14 @@ function connectFeed() {
   feed.onerror = () => { feedOpen = false; drawLink(); };
   // The feed is public and leaves out what only staff see, so ask for the rest.
   feed.addEventListener("run_state", e => {
-    if (!state || JSON.parse(e.data).seq > state.seq) refresh();
+    const s = JSON.parse(e.data);
+    if (!state || s.seq > state.seq) refresh();
+    else if (s.seq === state.seq && s.durability && state.durability) {
+      state.durability.lap_count = s.durability.lap_count;  // a new lap doesn't change seq
+      draw();
+    }
   });
+  feed.addEventListener("data", e => { sled = JSON.parse(e.data); });
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────────
@@ -462,13 +551,17 @@ document.getElementById("cards").append(
 setInterval(() => {
   for (const node of document.querySelectorAll("[data-clock]")) node.textContent = clockText(node.dataset.clock);
   for (const node of document.querySelectorAll("[data-left]")) node.textContent = timeLeftText(node.dataset.left);
+  for (const node of document.querySelectorAll("[data-sled]")) {
+    const text = sledText();
+    if (node.textContent !== text) node.textContent = text;
+  }
 }, 250);
 
 let ticks = 0;
 setInterval(() => {
   if (feed.readyState === EventSource.CLOSED) connectFeed();
   // Even with the feed open: it can die silently, and the admin can change runs too.
-  if (!document.hidden && (!feedOpen || !reachable || ++ticks % 4 === 0)) refresh();
+  if (!document.hidden && (!feedOpen || !reachable || ++ticks % 2 === 0)) refresh();
 }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 window.addEventListener("online", refresh);

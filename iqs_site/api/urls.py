@@ -1,4 +1,5 @@
 from django.urls import path
+from api.replay import replay_run
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -42,6 +43,7 @@ urlpatterns = [
     path("pulls/recompute_eta/<int:hook_id>/", views.recompute_pull_etas_view, name="recompute_pull_etas"),
     path("durability-runs/<int:run_id>/", views.durability_run_detail, name="durability_run_detail"),
     path("maneuverability-runs/<int:run_id>/", views.maneuverability_run_detail, name="maneuverability_run_detail"),
+    path("replay/<str:run_type>/<int:run_id>/", replay_run, name="replay_run"),
 
     # ── Photos ────────────────────────────────────────────────────
     path("photos/", views.photo_gallery, name="photo_gallery"),

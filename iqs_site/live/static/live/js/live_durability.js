@@ -198,6 +198,11 @@ function startSSE() {
     }
   });
 
+  es.addEventListener("dur_clock", (e) => {
+    const clock = JSON.parse(e.data);
+    if (clock.run_id === run_id && clock.lap_count != null) setField("current_lap", clock.lap_count);
+  });
+
   watchTrack(es, "durability", (track) => setField("status", TRACK_LABELS[track]));
 
   // Listen for dur_info event

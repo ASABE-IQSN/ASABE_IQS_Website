@@ -58,7 +58,7 @@ def save_run(saved):
 
 # ── Reading ────────────────────────────────────────────────────────────────────
 
-def _readings(model, fields, **run):
+def readings(model, fields, **run):
     """(Unix time, *fields) in time order, without the repeats that a retry leaves."""
     rows, last = [], None
     for ts, *values in (model.objects.filter(event_ts__isnull=False, **run)
@@ -111,8 +111,8 @@ def _number(value):
 
 def _save_engine(saved, column):
     rows = [(ts, saved.run_id, *(_number(raw.get(name)) for name in ENGINE_SIGNALS))
-            for ts, raw in _readings(EngineDataPoint, ["raw"],
-                                     run_type=saved.kind, run_id=saved.run_id)]
+            for ts, raw in readings(EngineDataPoint, ["raw"],
+                                    run_type=saved.kind, run_id=saved.run_id)]
     _replace(saved, EngineData, {column: saved.run_id}, ["time", column, *ENGINE_SIGNALS], rows)
 
 
@@ -122,20 +122,20 @@ def _save_pull(saved):
         saved.note = "There is no such pull. "
         return
     _save_engine(saved, "pull_id")
-    readings = _readings(PullDataPoint, ["speed", "force", "distance"], pull_id=pull.pk)
-    if not readings:
+    sled = readings(PullDataPoint, ["speed", "force", "distance"], pull_id=pull.pk)
+    if not sled:
         return
-    start, end = readings[0][0], readings[-1][0]
+    start, end = sled[0][0], sled[-1][0]
     columns = ["pull_id", "pull_time", "speed", "chain_force", "distance"]
-    rows = [(pull.pk, ts - start, *values) for ts, *values in readings]
-    if _has_time_column():
+    rows = [(pull.pk, ts - start, *values) for ts, *values in sled]
+    if has_time_column():
         columns.append("time")
-        rows = [(*row, ts) for row, (ts, *_) in zip(rows, readings)]
+        rows = [(*row, ts) for row, (ts, *_) in zip(rows, sled)]
 
     # `speed` is stored as the sled sent it, as pull_recorder does.
     results = {
-        "final_distance": max((r[3] for r in readings if r[3] is not None), default=None),
-        "top_speed": max((r[1] for r in readings if r[1] is not None), default=None),
+        "final_distance": max((r[3] for r in sled if r[3] is not None), default=None),
+        "top_speed": max((r[1] for r in sled if r[1] is not None), default=None),
     }
     times = {"start_time": round(start), "end_time": round(end)}
     if _replace(saved, PullData, {"pull_id": pull.pk}, columns, rows):
@@ -143,11 +143,25 @@ def _save_pull(saved):
     saved.results = {**results, **times}
 
 
-def _has_time_column():
+def has_time_column():
     """pull_data has a `time` column that our model leaves out, and pull_recorder fills."""
     with connection.cursor() as cursor:
         return "time" in {column.name for column in connection.introspection
                           .get_table_description(cursor, PullData._meta.db_table)}
+
+
+def lap_reports(run_id):
+    """The run's (Unix time, laps, time left), and whether the website counted them.
+
+    The on-site lap_counter may have counted the same run. The one that was in charge
+    when the run ended wins: the website reports all the time while it is.
+    """
+    website, site = [], []
+    for ts, laps, left, raw in readings(
+            DurabilityClockReport, ["lap_count", "time_remaining", "raw"], run_id=run_id):
+        (website if raw.get("source") == "website" else site).append((ts, laps, left))
+    by_website = bool(website) and (not site or website[-1][0] > site[-1][0] - 5)
+    return (website if by_website else site), by_website
 
 
 def _save_durability(saved):
@@ -156,11 +170,11 @@ def _save_durability(saved):
         saved.note = "There is no such durability run. "
         return
     _save_engine(saved, "durability_run_id")
-    clock = _readings(DurabilityClockReport, ["lap_count", "time_remaining"], run_id=run.pk)
+    clock, by_website = lap_reports(run.pk)
     clock_times = [ts for ts, *_ in clock]
     rows = []
-    for ts, speed, pressure in _readings(LoadToadDataPoint, ["speed", "drive_pressure"],
-                                         run_id=run.pk):
+    for ts, speed, pressure in readings(LoadToadDataPoint, ["speed", "drive_pressure"],
+                                        run_id=run.pk):
         if speed is None or pressure is None:  # the table needs both
             continue
         # The laps and clock at that moment: the last report before it.
@@ -172,8 +186,10 @@ def _save_durability(saved):
              ["durability_run_id", "speed", "pressure", "power", "lap_count",
               "time_remaining"], rows)
 
-    # The most, not the last: the counter goes back to 0 as the run ends.
-    laps = max((n for _, n, _ in clock if n is not None), default=None)
+    counts = [n for _, n, _ in clock if n is not None]
+    # The on-site counter goes back to 0 as the run ends. The website's doesn't, and a
+    # late pass can correct it.
+    laps = (counts[-1] if by_website else max(counts)) if counts else None
     if laps is not None:
         _set_results(saved, run, {"total_laps": laps})
         saved.results = {"total_laps": laps}

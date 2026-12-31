@@ -1,0 +1,58 @@
+{% load static operator_alerts %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scenes | IQS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'live/css/operator.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'live/css/scenes.css' %}?v={{ asset_v }}">
+</head>
+<body>
+  <header>
+    <a class="back" href="{% url 'users:admin_tools' %}" aria-label="Back to staff tools">&lsaquo;</a>
+    <h1>Scenes</h1>
+    <nav aria-label="Stream pages">
+      <a href="{% url 'live:overview' %}">Overview</a>
+      <a href="{% url 'live:run_control' %}">Run control</a>
+      <a href="{% url 'live:overlay_producer' %}">Overlay</a>
+      <a href="{% url 'live:cameras' %}">Cameras</a>
+      <a href="{% url 'live:sensors' %}">Sensors</a>
+    </nav>
+    <span id="link" class="link" role="status">Connecting</span>
+  </header>
+  <p id="banner" class="banner" role="alert" hidden></p>
+  <main>
+    {% operator_alerts %}
+    <p id="now" class="now" role="status">Loading&hellip;</p>
+    <div id="scenes" class="scenes"></div>
+    <p id="asked" class="muted"></p>
+    <section class="panel rule">
+      <div class="panel-head">
+        <h2>During a pull</h2>
+        <button type="button" id="auto" class="btn" aria-pressed="false" disabled>Loading&hellip;</button>
+      </div>
+      <p id="autoText">&nbsp;</p>
+      <form id="ruleForm">
+        <label>When the next pull is picked <select name="waiting_scene"></select></label>
+        <label>When it starts <select name="start_scene"></select></label>
+        <label>Past <span><input name="distance_ft" type="number" inputmode="decimal" min="1" max="1000" step="any" required> ft</span></label>
+        <label>Then <select name="far_scene"></select></label>
+        <button type="submit" id="saveRule" class="btn" hidden>Save</button>
+      </form>
+    </section>
+  </main>
+  <noscript><p class="banner">This page needs JavaScript.</p></noscript>
+
+  <script>
+    window.IQS = {
+      scenesUrl: "{% url 'live:api_scenes' %}",
+      changeUrl: "{% url 'live:api_scene_change' %}",
+      ruleUrl: "{% url 'live:api_scene_rule' %}",
+      loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",
+    };
+  </script>
+  <script src="{% static 'live/js/operator.js' %}?v={{ asset_v }}"></script>
+  <script src="{% static 'live/js/scenes.js' %}?v={{ asset_v }}"></script>
+</body>
+</html>
