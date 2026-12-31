@@ -18,10 +18,11 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, health, rules, run_state
+from . import devices, rules, run_state
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
+from .health import report as health_report
 from django.contrib.staticfiles import finders
 import os
 import json
@@ -432,28 +433,6 @@ def sensors(request):
     })
 
 
-def live_health(request):
-    """What has stopped, and what is ready for the event. Staff only."""
-    if not request.user.is_staff:
-        return JsonResponse({"error": "Staff login required."}, status=403)
-    try:
-        res = JsonResponse(health.report())
-    except redis_lib.RedisError:
-        logger.exception("Could not read what the devices sent")
-        res = JsonResponse({"error": "The website can't read what the devices sent."}, status=503)
-    res["Cache-Control"] = "no-store"
-    return res
-
-
-@staff_member_required
-def pre_event_check(request):
-    """Everything the event needs, in green or red."""
-    return render(request, "check.html", {
-        "asset_v": _asset_version("live/js/check.js", "live/css/check.css",
-                                  "live/js/operator.js", "live/css/operator.css"),
-    })
-
-
 def live_pull(request):
     context={}
     context["api_url"]=settings.APIURL
@@ -479,6 +458,28 @@ def overlay(request):
                                   "live/js/durability_clock.js"),
     }
     return render(request, "overlay.html", context)
+
+
+def live_health(request):
+    """What has stopped, and what is ready for the event. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        res = JsonResponse(health_report())
+    except redis_lib.RedisError:
+        logger.exception("Could not read what the devices sent")
+        res = JsonResponse({"error": "The website can't read what the devices sent."}, status=503)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@staff_member_required
+def pre_event_check(request):
+    """Everything the event needs, in green or red."""
+    return render(request, "check.html", {
+        "asset_v": _asset_version("live/js/check.js", "live/css/check.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
 
 
 @staff_member_required
