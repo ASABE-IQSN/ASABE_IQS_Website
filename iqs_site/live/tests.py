@@ -2,6 +2,7 @@ import datetime
 import json
 from unittest import mock
 
+import redis
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
@@ -23,6 +24,13 @@ class FakeRedis:
 
     def publish(self, ch, v):
         self.published.append((ch, json.loads(v)))
+
+    def incr(self, k):
+        self.kv[k] = self.kv.get(k, 0) + 1
+        return self.kv[k]
+
+    def hget(self, k, field):
+        return self.kv.get(k, {}).get(field)
 
     def hgetall(self, k):
         return self.kv.get(k, {})
@@ -234,6 +242,63 @@ class DevicesTests(LiveTestCase):
         self.assertAlmostEqual(one["last_pass"]["age_s"], 20, delta=2)
         self.assertEqual((two["light"], two["last_pass"]), (None, None))
         self.assertIs(got["engines"]["pull"]["expected"], False)
+
+
+class ScenesTests(LiveTestCase):
+    URL, CHANGE = "/live/api/scenes", "/live/api/scenes/change"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+
+    def obs_says(self, **details):
+        self.redis.kv["device:status:latest"] = {"obs": json.dumps({
+            "device": "obs", "ok": True, "message": "", "ts": timezone.now().timestamp() - 4,
+            "details": {"scene": "Low_Track", "scenes": ["Low_Track", "High_Track"], **details}})}
+
+    def change(self, scene):
+        return self.client.post(self.CHANGE, {"scene": scene}, content_type="application/json")
+
+    def test_staff_only(self):
+        self.obs_says()
+        self.assertEqual(self.client.get(self.URL).status_code, 403)
+        self.assertEqual(self.change("High_Track").status_code, 403)
+        self.assertEqual(self.client.get("/live/scenes").status_code, 302)
+        self.assertEqual(self.redis.published, [])
+        self.login()
+        self.assertContains(self.client.get("/live/scenes"), "scenes.js")
+
+    def test_nothing_reported_yet(self):
+        self.login()
+        self.assertEqual(self.client.get(self.URL).json(), {"obs": None, "asked": None})
+        r = self.change("High_Track")
+        self.assertEqual((r.status_code, r.json()["error"]), (400, "OBS isn't connected to the website."))
+
+    def test_change(self):
+        self.login()
+        self.obs_says()
+        self.assertEqual(self.change("High_Track").json(), {"ok": True, "id": 1})
+        self.assertEqual(self.change("Low_Track").json()["id"], 2)
+        (channel, first), _ = self.redis.published
+        self.assertEqual((channel, first["id"], first["target"], first["scene"]),
+                         ("control:scene", 1, "stream", "High_Track"))
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["asked"]["scene"], got["asked"]["by"]), ("Low_Track", "dana"))
+        self.assertEqual(got["obs"]["details"]["scene"], "Low_Track")
+        self.assertAlmostEqual(got["obs"]["age_s"], 4, delta=2)
+
+    def test_only_scenes_that_obs_has(self):
+        self.login()
+        self.obs_says()
+        for scene in ("Gone", None, ["Low_Track"]):
+            self.assertEqual(self.change(scene).status_code, 400)
+        self.assertEqual(self.client.post(self.CHANGE, "x", content_type="application/json").status_code, 400)
+        self.assertEqual(self.redis.published, [])
+
+    def test_redis_down(self):
+        self.login()
+        self.obs_says()
+        with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
+            self.assertEqual(self.change("High_Track").status_code, 503)
 
 
 class ProducerPullSendTests(LiveTestCase):

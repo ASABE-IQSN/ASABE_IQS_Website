@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scenes | IQS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'live/css/operator.css' %}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{% static 'live/css/scenes.css' %}?v={{ asset_v }}">
+</head>
+<body>
+  <header>
+    <a class="back" href="{% url 'users:admin_tools' %}" aria-label="Back to staff tools">&lsaquo;</a>
+    <h1>Scenes</h1>
+    <nav aria-label="Stream pages">
+      <a href="{% url 'live:run_control' %}">Run control</a>
+      <a href="{% url 'live:overlay_producer' %}">Overlay</a>
+      <a href="{% url 'live:sensors' %}">Sensors</a>
+    </nav>
+    <span id="link" class="link" role="status">Connecting</span>
+  </header>
+  <p id="banner" class="banner" role="alert" hidden></p>
+  <main>
+    <p id="now" class="now" role="status">Loading&hellip;</p>
+    <div id="scenes" class="scenes"></div>
+    <p id="asked" class="muted"></p>
+  </main>
+  <noscript><p class="banner">This page needs JavaScript.</p></noscript>
+
+  <script>
+    window.IQS = {
+      scenesUrl: "{% url 'live:api_scenes' %}",
+      changeUrl: "{% url 'live:api_scene_change' %}",
+      loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",
+    };
+  </script>
+  <script src="{% static 'live/js/operator.js' %}?v={{ asset_v }}"></script>
+  <script src="{% static 'live/js/scenes.js' %}?v={{ asset_v }}"></script>
+</body>
+</html>

@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, run_state
+from . import devices, run_state, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -427,6 +427,43 @@ def sensors(request):
     return render(request, "sensors.html", {
         "api_url": settings.APIURL,
         "asset_v": _asset_version("live/js/sensors.js", "live/css/sensors.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_scenes(request):
+    """The scene that is on, and the scenes there are. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(scenes.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_POST
+def live_scene_change(request):
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        scene = json.loads(request.body)["scene"]
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"error": "scene is required."}, status=400)
+    try:
+        request_id = scenes.change(scene, request.user.get_username())
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    except redis_lib.RedisError:
+        logger.exception("Could not send the scene change")
+        return JsonResponse({"error": "The website couldn't send the change. Try again."}, status=503)
+    return JsonResponse({"ok": True, "id": request_id})
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def scenes_page(request):
+    """Change the scene in the stream OBS."""
+    return render(request, "scenes.html", {
+        "asset_v": _asset_version("live/js/scenes.js", "live/css/scenes.css",
                                   "live/js/operator.js", "live/css/operator.css"),
     })
 
