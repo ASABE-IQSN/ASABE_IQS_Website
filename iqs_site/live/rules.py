@@ -16,7 +16,7 @@ from django.conf import settings
 from django.db import (
     InterfaceError, OperationalError, ProgrammingError, close_old_connections, connection)
 
-from . import run_state
+from . import laps, run_state
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,12 @@ class Rules:
         ts = _number(payload.get("ts"))
         if ts is None or abs(time.time() - ts) > MAX_AGE_S:
             return  # old, or from a computer whose clock is wrong
-        {SLED: self._sled, ENGINE: self._engine, SERIAL: self._serial}[stream](payload, ts)
+        take = {SLED: self._sled, ENGINE: self._engine, SERIAL: self._serial}.get(stream)
+        if take:
+            take(payload, ts)
+
+    def tick(self):
+        pass
 
     # ── Sled ──────────────────────────────────────────────────────────────────
 
@@ -186,10 +191,12 @@ class Rules:
 def follow(r, followers, stopping=lambda: False):
     """Give each new reading to every follower's take(stream, payload) until told to stop.
 
+    Also calls their tick() at least once a second, for what doesn't come with a reading.
+
     Redis and database errors are raised.
     """
     position = {}
-    for stream in (SLED, ENGINE, SERIAL):
+    for stream in (SLED, ENGINE, SERIAL, laps.PASS, laps.TOAD, laps.CLOCK):
         newest = r.xrevrange(stream, count=1)
         position[stream] = newest[0][0] if newest else "0-0"
     alive_at = 0
@@ -197,6 +204,8 @@ def follow(r, followers, stopping=lambda: False):
         if time.monotonic() - alive_at > ALIVE_S / 3:
             r.set(ALIVE_KEY, 1, ex=ALIVE_S)
             alive_at = time.monotonic()
+        for follower in followers:
+            follower.tick()
         for stream, entries in r.xread(position, count=1000, block=1000) or []:
             for entry_id, fields in entries:
                 position[stream] = entry_id

@@ -150,13 +150,27 @@ def _has_time_column():
                           .get_table_description(cursor, PullData._meta.db_table)}
 
 
+def _lap_reports(run_id):
+    """The run's (Unix time, laps, time left), and whether the website counted them.
+
+    The on-site lap_counter may have counted the same run. The one that was in charge
+    when the run ended wins: the website reports all the time while it is.
+    """
+    website, site = [], []
+    for ts, laps, left, raw in _readings(
+            DurabilityClockReport, ["lap_count", "time_remaining", "raw"], run_id=run_id):
+        (website if raw.get("source") == "website" else site).append((ts, laps, left))
+    by_website = bool(website) and (not site or website[-1][0] > site[-1][0] - 5)
+    return (website if by_website else site), by_website
+
+
 def _save_durability(saved):
     run = DurabilityRun.objects.filter(pk=saved.run_id).first()
     if run is None:
         saved.note = "There is no such durability run. "
         return
     _save_engine(saved, "durability_run_id")
-    clock = _readings(DurabilityClockReport, ["lap_count", "time_remaining"], run_id=run.pk)
+    clock, by_website = _lap_reports(run.pk)
     clock_times = [ts for ts, *_ in clock]
     rows = []
     for ts, speed, pressure in _readings(LoadToadDataPoint, ["speed", "drive_pressure"],
@@ -172,8 +186,10 @@ def _save_durability(saved):
              ["durability_run_id", "speed", "pressure", "power", "lap_count",
               "time_remaining"], rows)
 
-    # The most, not the last: the counter goes back to 0 as the run ends.
-    laps = max((n for _, n, _ in clock if n is not None), default=None)
+    counts = [n for _, n, _ in clock if n is not None]
+    # The on-site counter goes back to 0 as the run ends. The website's doesn't, and a
+    # late pass can correct it.
+    laps = (counts[-1] if by_website else max(counts)) if counts else None
     if laps is not None:
         _set_results(saved, run, {"total_laps": laps})
         saved.results = {"total_laps": laps}
