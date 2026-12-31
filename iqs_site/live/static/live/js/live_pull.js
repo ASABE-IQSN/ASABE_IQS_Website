@@ -156,6 +156,8 @@ function startSSE() {
     pull_active = s.status === 1;
   });
 
+  watchTrack(es, "pull", (track) => setField("status", TRACK_LABELS[track]));
+
   es.addEventListener("info", (e) => {
     const info = JSON.parse(e.data);
 

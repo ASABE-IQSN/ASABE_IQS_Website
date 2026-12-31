@@ -187,9 +187,6 @@ function startSSE() {
     }
 
     // Update status fields
-    if (s.status !== undefined) {
-      setField("status", s.status === 1 ? "Running" : "Stopped");
-    }
     if (s.current_lap !== undefined) {
       setField("current_lap", s.current_lap);
     }
@@ -200,6 +197,8 @@ function startSSE() {
       setField("elapsed_time", s.elapsed_time, 1);
     }
   });
+
+  watchTrack(es, "durability", (track) => setField("status", TRACK_LABELS[track]));
 
   // Listen for dur_info event
   es.addEventListener("dur_info", (e) => {
