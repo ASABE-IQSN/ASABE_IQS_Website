@@ -23,6 +23,7 @@ const AUTO = {
   maneuverability: { team: "Get the team ready when its engine connects" },
   durability: { team: "Get the team ready when its engine connects",
                 start_stop: "Start and hold with the engine",
+                laps: "Count laps from the pylons here, not with the on-site lap counter",
                 finish: "Finish when the clock runs out" },
 };
 
@@ -73,6 +74,14 @@ function timeLeftText(kind) {
   if (!c) return "";
   const t = Math.ceil(Math.min(c.remaining_s, Math.max(0, c.remaining_s - (c.running ? serverNow() - c.as_of : 0))));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/** What the pylons did, or will do. */
+function lapText(kind) {
+  const s = section(kind);
+  if (!s.open) return "";
+  if (s.clock?.ready) return lists.auto_works === false ? "" : "The clock starts at the first pylon pass.";
+  return s.lap_count == null ? "" : `${s.lap_count} ${s.lap_count === 1 ? "lap" : "laps"}`;
 }
 
 /** The engine connected at this event now, if any. */
@@ -284,7 +293,7 @@ function autoSwitches(kind) {
   // The clock doesn't need the program that follows the site.
   const stuck = lists.auto_works === false && Object.keys(AUTO[kind]).some(i => i !== "finish" && isOn(i));
   return [el("h3", {}, "Automatic"),
-    stuck ? el("p", { class: "flag" }, "The server isn't following the sled and engines right now, so run this by hand.") : null,
+    stuck ? el("p", { class: "flag" }, "The server isn't following the site right now, so run this by hand.") : null,
     ...Object.entries(AUTO[kind]).map(([item, label]) => el("label", { class: "auto" },
       el("input", { type: "checkbox", checked: isOn(item), disabled: busy,
                     onchange: e => press(kind, { action: "set_auto", item, value: e.target.checked }) }), label))];
@@ -353,7 +362,8 @@ function drawCard(kind) {
       el("span", { class: "clock", "data-clock": kind, title: "Time since the start" }, clockText(kind)),
       el("span", { class: "status" }, status),
       s.run_id ? el("p", { class: "team" }, s.team_name || "Unknown team") : null,
-      current ? el("p", { class: "muted" }, `Team ${current.team_number} · number ${current.run_order} in the order`) : null),
+      current ? el("p", { class: "muted" }, `Team ${current.team_number} · number ${current.run_order} in the order`) : null,
+      lapText(kind) ? el("p", { class: "next" }, lapText(kind)) : null),
     engineLine(kind),
     kind === "pull" ? el("p", { class: "muted", "data-sled": true }, sledText()) : null,
     next ? el("p", { class: "next" }, "Next: ", el("strong", {}, next.team_name),
@@ -522,7 +532,12 @@ function connectFeed() {
   feed.onerror = () => { feedOpen = false; drawLink(); };
   // The feed is public and leaves out what only staff see, so ask for the rest.
   feed.addEventListener("run_state", e => {
-    if (!state || JSON.parse(e.data).seq > state.seq) refresh();
+    const s = JSON.parse(e.data);
+    if (!state || s.seq > state.seq) refresh();
+    else if (s.seq === state.seq && s.durability && state.durability) {
+      state.durability.lap_count = s.durability.lap_count;  // a new lap doesn't change seq
+      draw();
+    }
   });
   feed.addEventListener("data", e => { sled = JSON.parse(e.data); });
 }

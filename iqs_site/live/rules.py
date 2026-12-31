@@ -16,7 +16,7 @@ from django.conf import settings
 from django.db import (
     InterfaceError, OperationalError, ProgrammingError, close_old_connections, connection)
 
-from . import run_state
+from . import laps, run_state
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,9 @@ class Rules:
         ts = _number(payload.get("ts"))
         if ts is None or abs(time.time() - ts) > MAX_AGE_S:
             return  # old, or from a computer whose clock is wrong
-        {SLED: self._sled, ENGINE: self._engine, SERIAL: self._serial}[stream](payload, ts)
+        take = {SLED: self._sled, ENGINE: self._engine, SERIAL: self._serial}.get(stream)
+        if take:
+            take(payload, ts)
 
     def tick(self):
         pass
@@ -194,7 +196,7 @@ def follow(r, followers, stopping=lambda: False):
     Redis and database errors are raised.
     """
     position = {}
-    for stream in (SLED, ENGINE, SERIAL):
+    for stream in (SLED, ENGINE, SERIAL, laps.PASS, laps.TOAD, laps.CLOCK):
         newest = r.xrevrange(stream, count=1)
         position[stream] = newest[0][0] if newest else "0-0"
     alive_at = 0

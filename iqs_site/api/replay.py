@@ -20,8 +20,8 @@ from rest_framework.response import Response
 from events.models import PullData, TractorEvent
 from events.run_states import DNC, DONE
 from live.run_state import MODELS, ended_at, started_at
-from recording.models import DurabilityClockReport, LoadToadDataPoint, SavedRun
-from recording.results import has_time_column, readings
+from recording.models import LoadToadDataPoint, SavedRun
+from recording.results import has_time_column, lap_reports, readings
 
 # pull_data has the sled's speed as it was sent: ft/s, but 10 times too low. The live
 # API's SLED_SPEED_SCALE makes the same correction for the live pages.
@@ -52,7 +52,7 @@ def _pull(pull, start):
 
 def _durability(run, start):
     """The start, and (Unix time, speed_mph, pressure, laps, time_remaining)."""
-    clock = readings(DurabilityClockReport, ["lap_count", "time_remaining"], run_id=run.pk)
+    clock, _ = lap_reports(run.pk)
     clock_times = [ts for ts, *_ in clock]
     rows = []
     for ts, speed, pressure in readings(LoadToadDataPoint, ["speed", "drive_pressure"],

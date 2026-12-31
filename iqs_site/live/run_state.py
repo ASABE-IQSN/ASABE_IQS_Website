@@ -36,7 +36,7 @@ MODELS = {
 AUTO_ITEMS = {
     "pull": ("team", "start_stop"),
     "maneuverability": ("team",),
-    "durability": ("team", "start_stop", "finish"),
+    "durability": ("team", "start_stop", "laps", "finish"),
 }
 # A durability run ends when its clock runs out, unless an operator turns that off.
 AUTO_ON = {("durability", "finish")}
@@ -54,12 +54,16 @@ EMPTY = {
     "engine_hold": False,  # held because the engine went off, not by an operator
     "kept": None,  # {"run_id", "team_id"}: an operator said this engine is fine here
     "last_team_id": None,  # whose tractor the last run had, which may not have left yet
+    # Durability only. From live/laps.py, so it changes without `seq` or the history.
+    "lap_count": None,
 }
-PRIVATE = ("open", "running_since", "engine_hold", "kept", "last_team_id")
+PRIVATE = ("open", "running_since", "engine_hold", "kept", "last_team_id", "lap_count")
 CLOCK_S = 20 * 60
 # The durability clock. While it runs, `remaining_s` was true at `as_of` (Unix
 # time) and screens count down from there. While it is stopped, `as_of` is None.
 FULL_CLOCK = {"running": False, "remaining_s": CLOCK_S, "as_of": None}
+# Until it is started or reset by hand, the first pylon pass starts it.
+NEW_CLOCK = {**FULL_CLOCK, "ready": True}
 
 # Must match SSE_app.py in the live API.
 CHANNEL = "run:state"
@@ -75,7 +79,7 @@ class OutOfDate(Refused):
 
 
 def _run_of(state, kind):
-    extra = {"clock": FULL_CLOCK} if kind == "durability" else {}
+    extra = {"clock": NEW_CLOCK} if kind == "durability" else {}
     return {**copy.deepcopy(EMPTY), **extra, **state.runs.get(kind, {})}
 
 
@@ -83,12 +87,20 @@ def _auto(kind, run):
     return {item: run["auto"].get(item, (kind, item) in AUTO_ON) for item in AUTO_ITEMS[kind]}
 
 
+def is_auto(kind, run, item):
+    return _auto(kind, run)[item]
+
+
 def _stopped(clock, now=None):
     """The clock, stopped at what it showed `now`."""
-    left = clock["remaining_s"]
-    if clock["running"]:
-        left = max(0, left - max(0, (now or time.time()) - clock["as_of"]))
+    if not clock["running"]:
+        return clock
+    left = max(0, clock["remaining_s"] - max(0, (now or time.time()) - clock["as_of"]))
     return {"running": False, "remaining_s": round(left, 1), "as_of": None}
+
+
+def time_left(clock):
+    return _stopped(clock)["remaining_s"]
 
 
 def _runs_out_at(clock):
@@ -167,8 +179,8 @@ def message(state=None, staff=False):
             section["hook_id"] = run["hook_id"]
         if kind == "durability":
             section["clock"] = run["clock"] if row else None
-            # Still counted on site (dur_clock on the live feed), not here.
-            section["lap_count"] = None
+            # When this is None, the on-site lap_counter counts (dur_clock on the live feed).
+            section["lap_count"] = run["lap_count"] if row and is_auto(kind, run, "laps") else None
         if staff:
             section["flags"] = run["flags"]
             section["open"] = run["open"]
@@ -248,7 +260,7 @@ def _last_clock(row):
                 .order_by("-id").values_list("new", flat=True)):
         if "clock" in new:
             return _stopped(new["clock"])
-    return FULL_CLOCK
+    return NEW_CLOCK
 
 
 def _select(kind, run, row):
@@ -262,7 +274,7 @@ def _select(kind, run, row):
     if kind == "pull":
         run["hook_id"] = row.hook_id
     if kind == "durability":
-        run["clock"] = _last_clock(row)
+        run.update(clock=_last_clock(row), lap_count=None)
 
 
 def _check_track_free(kind, state):
@@ -429,7 +441,7 @@ def _clock_start(state, kind, run, data):
         raise Refused("This run is stopped. Start it before its clock.")
     if clock["remaining_s"] <= 0:
         raise Refused("The clock has run out. Reset it first.")
-    run["clock"] = {**clock, "running": True, "as_of": time.time()}
+    run["clock"] = {"running": True, "remaining_s": clock["remaining_s"], "as_of": time.time()}
 
 
 def _clock_stop(state, kind, run, data):
@@ -630,8 +642,16 @@ def _engine_off(state, kind, run, data):
         run.update(track="held", engine_hold=True)
 
 
+def _first_pass(state, kind, run, data):
+    """The tractor passed its first pylon at `at`. Starts the clock from then."""
+    if (kind == "durability" and data["run_id"] == run["run_id"] and run["open"]
+            and run["clock"].get("ready")):
+        run["clock"] = {**FULL_CLOCK, "running": True, "as_of": min(data["at"], time.time())}
+
+
 # Only sent by the website itself, never by a button.
 FROM_SITE = {
+    "first_pass": _first_pass,
     "clock_out": _clock_out,
     "engine_seen": _engine_seen,
     "sled_pulling": _sled_pulling,
@@ -761,9 +781,50 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False, check=None)
                 robust=True)
 
     # A new team has to be told too, because the live pages get its name with the status.
-    relay = action == "set_team" or (
+    # So do who is next and what comes after, which the live API looks up again with it.
+    relay = action in ("set_team", "add_run") or (
+        kind != "pull" and "next_run_id" in changed) or (
         (run["run_id"], _old_status(kind, run)) != (before["run_id"], _old_status(kind, before)))
     return publish(kind if relay else None)
+
+
+def current(kind):
+    """(seq, run) as saved for one event. The run is None if nothing was set for it."""
+    state = LiveState.objects.filter(pk=1).first()
+    if state is None or kind not in state.runs or state.event_id != _active_event_id():
+        return None, None
+    return state.seq, _run_of(state, kind)
+
+
+def live_periods(kind, run_id):
+    """When a run was running or held, as (from, to) in Unix time. `to` is None if it still is."""
+    periods, since = [], None
+    for at, new in (StateChange.objects.filter(kind=kind, run_id=run_id)
+                    .order_by("id").values_list("at", "new")):
+        track = new.get("track")
+        if track in ("running", "held") and since is None:
+            since = at.timestamp()
+        elif track == "stopped" and since is not None:
+            periods.append((since, new.get("ended_at") or at.timestamp()))
+            since = None
+    return periods + ([(since, None)] if since is not None else [])
+
+
+def count_laps(run_id, laps):
+    """Save how many laps the current durability run has, and tell the live pages.
+
+    This isn't an operator's change, so it adds no history and leaves `seq` alone.
+    Otherwise each lap could get a press refused for being out of date.
+    """
+    with transaction.atomic(durable=True):
+        state = LiveState.objects.select_for_update().get(pk=1)
+        run = _run_of(state, "durability")
+        if run["run_id"] != run_id or run["lap_count"] == laps:
+            return
+        run["lap_count"] = laps
+        state.runs = {**state.runs, "durability": run}
+        state.save(update_fields=["runs"])
+    publish()
 
 
 def check_clock():
@@ -820,6 +881,9 @@ def _send_old_status(kind, run, r):
             if last.get("run_id") == run["run_id"]:
                 payload.update({k: last[k] for k in ("current_lap", "total_laps", "elapsed_time")
                                 if k in last})
+            clock = json.loads(r.get("dur:clock:latest") or "{}")
+            if clock.get("run_id") == run["run_id"] and clock.get("lap_count") is not None:
+                payload["current_lap"] = clock["lap_count"]
         requests.post(f"{settings.INGEST_URL}/api/ingest/{kind}/status", json=payload,
                       headers={"X-Ingest-Key": settings.INGEST_KEY}, timeout=2,
                       ).raise_for_status()

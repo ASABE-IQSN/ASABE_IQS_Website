@@ -185,6 +185,26 @@ class SavedRunTests(TransactionTestCase):
         self.dur.refresh_from_db()
         self.assertEqual(self.dur.total_laps, 1)
 
+    def test_laps_counted_by_the_website(self):
+        def clock(t, laps, **kw):
+            return {"run_id": self.dur.pk, "ts": T0 + t, "lap_count": laps, "time_remaining": 1200 - t, **kw}
+
+        def laps_now(*reports):
+            self.record("ingest:dur:clock", *reports)
+            self.record("ingest:load_toad", {"run_id": self.dur.pk, "ts": reports[-1]["ts"] + 0.1,
+                                             "speed": 2, "drive_pressure": 9})
+            self.finish()
+            self.dur.refresh_from_db()
+            return self.dur.total_laps
+
+        web = {"source": "website"}
+        # Side by side, the website's count is the one that is used, even if it corrects itself down.
+        self.assertEqual(laps_now(clock(1, 1, **web), clock(1.2, 1), clock(9, 4, **web), clock(9.2, 5),
+                                  clock(10, 3, **web)), 3)
+        self.assertEqual(DurabilityData.objects.get().lap_count, 3)
+        # Switched back to the on-site counter before the end, so that one is right.
+        self.assertEqual(laps_now(clock(60, 9), clock(61, 0)), 9)
+
     def test_engine(self):
         for kind, run in (("pull", self.pull), ("durability", self.dur), (None, None)):
             self.record("ingest:engine:data", {"run_type": kind, "run_id": run and run.pk,

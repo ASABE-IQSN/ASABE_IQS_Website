@@ -130,6 +130,17 @@ class ReplayRunTests(TransactionTestCase):
             "t": [0, 0.1, 0.2], "speed_mph": [5, 5, 5], "pressure": [0, 10, 20],
             "lap_count": [None, 0, 1], "time_remaining": [None, 1200, 1199.9]})
 
+    def test_durability_uses_the_counter_that_was_in_charge(self):
+        run = DurabilityRun.objects.create(team=self.team, event=self.event, run_order=1,
+                                           state="COMPLETED", updated_at=timezone.now())
+        self.record("ingest:dur:clock",
+                    {"run_id": run.pk, "ts": T0, "lap_count": 7, "time_remaining": 1200},
+                    {"run_id": run.pk, "ts": T0, "lap_count": 3, "time_remaining": 1200,
+                     "source": "website"})
+        self.finish(self.record("ingest:load_toad", {
+            "run_id": run.pk, "ts": T0 + 1, "speed": 5, "drive_pressure": 10}))
+        self.assertEqual(self.get("durability", run.pk)["samples"]["lap_count"], [3])
+
     def test_maneuverability(self):
         run = ManeuverabilityRun.objects.create(team=self.team, event=self.event, run_order=1,
                                                 state="COMPLETED", updated_at=timezone.now())
