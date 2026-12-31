@@ -46,6 +46,8 @@ function startSSE() {
 
   watchTrack(es, "pull", (track) => setField("track", TRACK_LABELS[track]));
 
+  watchUpNext(es, "pull");
+
   es.onopen = () => {
     sseStatus.textContent = "LIVE";
     sseStatus.classList.add("chip-live");

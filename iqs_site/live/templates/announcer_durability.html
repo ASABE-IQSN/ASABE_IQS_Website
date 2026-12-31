@@ -11,6 +11,8 @@
   window.IQS = { apiUrl: "{{ api_url }}" };
 </script>
 <script defer src="{% static 'live/js/track.js' %}"></script>
+<script defer src="{% static 'live/js/durability_clock.js' %}"></script>
+<script defer src="{% static 'live/js/announcer_up_next.js' %}"></script>
 <script defer src="{% static 'live/js/announcer_durability.js' %}"></script>
 
 <div class="live-page">
@@ -24,6 +26,11 @@
       <span class="chip" data-field="track">&mdash;</span>
       <span class="chip" id="sseStatus">SSE</span>
     </div>
+  </div>
+
+  <div class="panel up-next">
+    <strong>Up next</strong>
+    <ol id="upNext"><li>&mdash;</li></ol>
   </div>
 
   <!-- Waiting placeholder -->
@@ -111,6 +118,10 @@
               <div class="live-stat">
                 <span class="live-label">Total Laps</span>
                 <span class="live-value" data-field="total_laps">&mdash;</span>
+              </div>
+              <div class="live-stat">
+                <span class="live-label">Clock</span>
+                <span class="live-value" data-field="clock">&mdash;</span>
               </div>
             </div>
           </div>

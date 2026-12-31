@@ -11,6 +11,7 @@
   window.IQS = { apiUrl: "{{ api_url }}" };
 </script>
 <script defer src="{% static 'live/js/track.js' %}"></script>
+<script defer src="{% static 'live/js/announcer_up_next.js' %}"></script>
 <script defer src="{% static 'live/js/announcer_pull.js' %}"></script>
 
 <div class="live-page">
@@ -24,6 +25,11 @@
       <span class="chip" data-field="track">&mdash;</span>
       <span class="chip" id="sseStatus">SSE</span>
     </div>
+  </div>
+
+  <div class="panel up-next">
+    <strong>Up next</strong>
+    <ol id="upNext"><li>&mdash;</li></ol>
   </div>
 
   <!-- Waiting placeholder (shown until first data arrives) -->

@@ -24,7 +24,8 @@ let reachable = true;
 let shown = Object.keys(KINDS).includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
 const ui = {};
 for (const kind of Object.keys(KINDS)) {
-  ui[kind] = { openRow: null, armed: null, armedTimer: null, message: "", lockedUntil: 0, seen: null, drawn: null };
+  ui[kind] = { openRow: null, armed: null, armedTimer: null, message: "", lockedUntil: 0, seen: null, drawn: null,
+               adding: false, addTeam: null, newAfter: null };
 }
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
@@ -51,6 +52,14 @@ function clockText(kind) {
   const t = Math.max(0, Math.floor((s.open ? serverNow() : s.ended_at) - s.started_at));
   const mmss = `${String(Math.floor(t / 60) % 60).padStart(t >= 3600 ? 2 : 1, "0")}:${String(t % 60).padStart(2, "0")}`;
   return t >= 3600 ? `${Math.floor(t / 3600)}:${mmss}` : mmss;
+}
+
+/** What the durability clock shows, counting down between updates. */
+function timeLeftText(kind) {
+  const c = section(kind).clock;
+  if (!c) return "";
+  const t = Math.ceil(Math.min(c.remaining_s, Math.max(0, c.remaining_s - (c.running ? serverNow() - c.as_of : 0))));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
 /** The live event that keeps this one from starting, if any. */
@@ -100,6 +109,17 @@ function mainButtons(kind) {
   return [big, reopen, kind === "pull" && !s.hook_id ? "Choose a hook to begin." : "No runs left to do."];
 }
 
+/** The durability clock's buttons, while its run is live. */
+function clockButtons(kind) {
+  const s = section(kind);
+  if (!s.clock || !s.open) return [];
+  const full = !s.clock.running && s.clock.remaining_s === 1200;  // CLOCK_S in live/run_state.py
+  return [s.clock.running
+    ? { action: "clock_stop", label: "Stop clock" }
+    : { action: "clock_start", label: "Start clock", cls: "go", off: s.track === "stopped" || !s.clock.remaining_s },
+  { action: "clock_reset", label: "Reset", confirm: "Tap again: 20:00", off: full }];
+}
+
 /** The buttons under one run in the list: [buttons, a note]. */
 function rowButtons(kind, run) {
   const s = section(kind);
@@ -113,6 +133,11 @@ function rowButtons(kind, run) {
   out.push({ action: "select_run", run_id: run.run_id, label: "Get ready", cls: "load", off: !!s.open });
   if (UPCOMING.includes(run.state) && run.run_id !== s.next_run_id) {
     out.push({ action: "set_next", run_id: run.run_id, label: "Make next" });
+  }
+  if (UPCOMING.includes(run.state)) {
+    out.push(run.checked_in
+      ? { action: "undo_check_in", run_id: run.run_id, label: "Undo check-in" }
+      : { action: "check_in", run_id: run.run_id, label: "Check in", cls: "go" });
   }
   return [out, s.open ? "Finish the current run before getting another ready." : ""];
 }
@@ -173,7 +198,9 @@ function listItem(kind, run) {
   },
   el("span", { class: "order" }, String(run.run_order ?? "")),
   el("span", { class: "name" }, run.team_name),
-  el("span", { class: isNext ? "tag isnext" : "tag" }, isNext ? "Next" : LABELS[run.state] || run.state)));
+  isNext ? el("span", { class: "tag isnext" }, "Next") : null,
+  run.checked_in ? el("span", { class: "tag here" }, "✓ Checked in")
+    : isNext ? null : el("span", { class: "tag" }, LABELS[run.state] || run.state)));
   if (expanded) {
     const [btns, note] = rowButtons(kind, run);
     if (btns.length) item.append(el("div", { class: "rowbtns" }, ...btns.map(b => button(kind, b))));
@@ -191,6 +218,25 @@ function list(kind, title, rows) {
   return rows.length ? [el("h3", {}, title), el("ul", {}, ...rows.map(r => listItem(kind, r)))] : [];
 }
 
+/** Add a pull or durability run on the spot. */
+function addForm(kind) {
+  const u = ui[kind];
+  if (kind === "maneuverability" || (kind === "pull" && !section(kind).hook_id)) return null;
+  if (!u.adding) {
+    return el("button", { type: "button", class: "btn add", onclick: () => { u.adding = true; draw(); } }, "Add a run");
+  }
+  return el("div", { class: "addform" },
+    el("label", { class: "hook" }, "Team",
+      el("select", { disabled: busy, onchange: e => { u.addTeam = Number(e.target.value) || null; draw(); } },
+        el("option", { value: "" }, "Choose a team"),
+        ...lists.teams.map(t => el("option", { value: t.team_id, selected: t.team_id === u.addTeam },
+                                   `${t.name} (${t.number})`)))),
+    el("div", { class: "btns" },
+      el("button", { type: "button", class: "btn", onclick: () => { u.adding = false; u.addTeam = null; draw(); } }, "Cancel"),
+      el("button", { type: "button", class: "btn load", disabled: busy || !u.addTeam,
+                     onclick: () => press(kind, { action: "add_run", team_id: u.addTeam }) }, "Add run")));
+}
+
 function drawCard(kind) {
   const card = document.getElementById(`card-${kind}`);
   const u = ui[kind];
@@ -199,15 +245,24 @@ function drawCard(kind) {
   // Only when the big buttons turn into others. A new "next" while a run is live,
   // for example, must not get in the way of Finish.
   const [big, small, note] = mainButtons(kind);
-  const now = JSON.stringify([s.run_id, big, small]);
+  const clockBtns = clockButtons(kind);
+  const now = JSON.stringify([s.run_id, big, small, clockBtns.map(b => b.action)]);
   if (u.seen !== null && u.seen !== now) {
     disarm(kind);
     lock(kind, SETTLE_MS);
   }
   u.seen = now;
 
+  // Open the run that was just added, ready to be made next.
+  const newest = Math.max(0, ...runs(kind).map(r => r.run_id));
+  if (u.newAfter !== null && newest > u.newAfter) {
+    u.newAfter = null;
+    u.openRow = newest;
+    setTimeout(() => showOpenRow(kind));
+  }
+
   // Leave the page alone when nothing changed: a redraw would lose a tap in progress.
-  const drawn = JSON.stringify([s, runs(kind), lists.hooks, busy, Date.now() < u.lockedUntil, u.armed, u.openRow,
+  const drawn = JSON.stringify([s, runs(kind), lists.hooks, lists.teams, u.adding, u.addTeam, busy, Date.now() < u.lockedUntil, u.armed, u.openRow,
                                 u.message, blockedBy(kind)]);
   if (u.drawn === drawn) return;
   u.drawn = drawn;
@@ -226,14 +281,23 @@ function drawCard(kind) {
       el("span", { class: "status" }, status),
       s.run_id ? el("p", { class: "team" }, s.team_name || "Unknown team") : null,
       current ? el("p", { class: "muted" }, `Team ${current.team_number} · number ${current.run_order} in the order`) : null),
-    next ? el("p", { class: "next" }, "Next: ", el("strong", {}, next.team_name)) : null,
+    s.clock && s.open ? el("label", { class: "auto" },
+      el("input", { type: "checkbox", checked: s.auto.finish, disabled: busy,
+                    onchange: e => press(kind, { action: "set_auto", item: "finish", value: e.target.checked }) }),
+      "Finish the run when the clock runs out") : null,
+    next ? el("p", { class: "next" }, "Next: ", el("strong", {}, next.team_name),
+              next.checked_in ? " (checked in)" : " (not checked in)") : null,
     ...list(kind, "Still to do", others.filter(r => !isOver(r))),
+    addForm(kind),
     ...list(kind, "Done", others.filter(isOver)));
 
   const foot = el("div", { class: "foot" },
     u.message ? el("button", { type: "button", class: "msg", role: "alert", "aria-label": `${u.message} Tap to close.`,
                                onclick: () => { u.message = ""; draw(); } }, u.message) : null,
     note ? el("p", { class: "note" }, note) : null,
+    clockBtns.length ? el("div", { class: "btns timer" },
+      el("span", { class: `left ${s.clock.running ? "" : "off"}`, "data-left": kind, title: "Time left" }, timeLeftText(kind)),
+      ...clockBtns.map(b => button(kind, b))) : null,
     big.length ? el("div", { class: "btns big" }, ...big.map(b => button(kind, b))) : null,
     small.length ? el("div", { class: "btns" }, ...small.map(b => button(kind, b))) : null);
 
@@ -358,6 +422,9 @@ async function press(kind, body) {
       }
       if (status === 200) {
         ui[kind].openRow = null;
+        if (body.action === "add_run") {
+          Object.assign(ui[kind], { adding: false, addTeam: null, newAfter: Math.max(0, ...runs(kind).map(r => r.run_id)) });
+        }
         if (!reply.published) message = "Saved, but the live pages and overlay could not be told.";
       } else if (status === 403) {
         message = "Not done: you are logged out. Reload this page to log in.";
@@ -394,7 +461,8 @@ document.getElementById("cards").append(
 
 setInterval(() => {
   for (const node of document.querySelectorAll("[data-clock]")) node.textContent = clockText(node.dataset.clock);
-}, 500);
+  for (const node of document.querySelectorAll("[data-left]")) node.textContent = timeLeftText(node.dataset.left);
+}, 250);
 
 let ticks = 0;
 setInterval(() => {

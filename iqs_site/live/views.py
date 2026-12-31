@@ -346,6 +346,7 @@ def live_state_runs(request):
     """The state and every run of the active event, for the run control page."""
     if not request.user.is_staff:
         return JsonResponse({"error": "Staff login required."}, status=403)
+    run_state.check_clock()
     # The state first: if a change lands in between, its live message brings the page back.
     state = run_state.message(staff=True)
     res = JsonResponse({"state": state, **run_state.run_lists()})
@@ -402,7 +403,8 @@ def overlay(request):
         "api_url": settings.APIURL,
         # "preview" or "stream" when shown on the producer page, which then feeds it.
         "embed": request.GET.get("embed", ""),
-        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js"),
+        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js",
+                                  "live/js/durability_clock.js"),
     }
     return render(request, "overlay.html", context)
 
