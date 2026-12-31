@@ -102,8 +102,8 @@
       grid-column: span 2;
     }
 
-    /* Maneuverability HUD sits in the bottom-right corner. Only team +
-       tractor are shown, so split the row evenly into two columns. */
+    /* Maneuverability HUD sits in the bottom-right corner. Team,
+       tractor and time are stacked. */
     #manHud {
       left: auto;
       right: 24px;
@@ -114,6 +114,7 @@
     #manHud .meta {
       grid-template-columns: 1fr;
     }
+    .man-time { font-variant-numeric: tabular-nums; }
 
     .hud-row {
       display: flex;
@@ -660,6 +661,40 @@
       padding: 8px 0;
     }
 
+    /* ── Top-left: leaderboards side by side, and the "Preliminary" line under
+       them. Leaderboard rows look like Up Next. ──────────────────────────── */
+    #topLeft { position: absolute; left: 24px; top: 24px; }
+    #topLeft .hud { position: static; }
+    .leaderboards { display: flex; align-items: flex-start; gap: 24px; }
+    .leaderboards .hud {
+      width: 440px;
+      box-sizing: border-box;
+      padding: 14px 16px 12px;
+      margin-bottom: 16px;
+    }
+    #topLeft #preliminaryCard {
+      width: max-content;
+      padding: 9px 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    /* Load Toad is in the same corner: go beside it, in one column. */
+    #loadToadCard:not(.card-off) ~ #topLeft { left: 884px; }
+    #loadToadCard:not(.card-off) ~ #topLeft .leaderboards { flex-direction: column; gap: 0; }
+    .lb-hook {
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lb-result {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .tc-bio {
       font-size: 15px;
       line-height: 1.5;
@@ -679,6 +714,7 @@
 
   <script>window.IQS = { apiUrl: "{{ api_url }}", embed: "{{ embed|escapejs }}" };</script>
   <script defer src="{% static 'live/js/track.js' %}?v={{ asset_v }}"></script>
+  <script defer src="{% static 'live/js/durability_clock.js' %}?v={{ asset_v }}"></script>
   <script defer src="{% static 'live/js/live_overlay.js' %}?v={{ asset_v }}"></script>
 </head>
 
@@ -743,6 +779,30 @@
       </div>
     </div>
 
+    <div id="topLeft">
+      <div class="leaderboards">
+        <div class="hud card-off" id="leaderboardCard" data-card="leaderboard">
+          <div class="un-header">
+            <span class="un-title">Top 5</span>
+            <span class="lb-hook" id="lbHook"></span>
+          </div>
+          <div class="un-list" id="lbList">
+            <div class="un-empty">No distances yet</div>
+          </div>
+        </div>
+        <div class="hud card-off" id="durLeaderboardCard" data-card="dur_leaderboard">
+          <div class="un-header">
+            <span class="un-title">Top 5</span>
+            <span class="lb-hook">Durability</span>
+          </div>
+          <div class="un-list" id="durLbList">
+            <div class="un-empty">No laps yet</div>
+          </div>
+        </div>
+      </div>
+      <div class="hud card-off" id="preliminaryCard" data-card="preliminary">Preliminary results. Official distances may vary.</div>
+    </div>
+
     <div class="chart-card card-off" id="pullChartCard" data-card="pull_chart">
       <div class="chart-header">
         <div class="chart-title">Speed & Force vs Distance</div>
@@ -797,7 +857,7 @@
       <canvas id="durChart"></canvas>
     </div>
 
-    <!-- ══ Maneuverability data card (HUD stub — no telemetry feed) ═══ -->
+    <!-- ══ Maneuverability data card (no telemetry feed) ══════════════ -->
     <div class="hud card-off" id="manHud" data-card="man_hud">
       <div class="hud-row">
         <div class="title">Maneuverability</div>
@@ -815,6 +875,10 @@
         <div class="kv">
           <div class="k">Tractor</div>
           <div class="v"><span data-man="tractor_name">—</span></div>
+        </div>
+        <div class="kv">
+          <div class="k">Time</div>
+          <div class="v man-time"><span data-man="time">—</span></div>
         </div>
       </div>
     </div>

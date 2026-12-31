@@ -1,0 +1,44 @@
+{# Needs run_videos, from events/run_videos.py. Set show_event to name each run's event. #}
+{% if run_videos %}
+  <section class="run-videos bg-surface-container-lowest border border-outline-variant rounded-lg p-4 md:p-5 mb-6">
+    <h2 class="font-headline-sm text-headline-sm text-navy-deep mb-3">{{ heading|default:"Run Videos" }}</h2>
+    <div class="grid grid-cols-1 {% if run_videos|length > 1 %}md:grid-cols-2{% endif %} gap-4">
+      {% for run in run_videos %}
+        <div class="run-video min-w-0">
+          <video controls playsinline preload="none" class="w-full aspect-video bg-black rounded-lg"
+                 poster="{{ run.videos.0.picture }}" src="{{ run.videos.0.url }}"
+                 aria-label="{{ run.title }} video"></video>
+          {% if not hide_titles %}
+            <p class="mt-2 font-body-sm text-body-sm">
+              <a href="{% url run.page run.run_id %}" class="font-semibold text-navy-deep hover:text-royal-accent">{{ run.title }}</a>
+              {% if show_event %}<span class="text-on-surface-variant">&middot; {{ run.event.event_name }}</span>{% endif %}
+            </p>
+          {% endif %}
+          {% if run.videos|length > 1 %}
+            <div class="mt-2 flex flex-wrap gap-2">
+              {% for video in run.videos %}
+                <button type="button" data-url="{{ video.url }}" data-picture="{{ video.picture }}"
+                        aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                        class="px-3 py-1 rounded-full border border-outline-variant font-label-caps text-label-caps text-navy-deep hover:border-royal-accent">{{ video.label }}</button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  <style>.run-video button[aria-pressed="true"] { background: #002855; border-color: #002855; color: #fff; }</style>
+  <script>
+    document.querySelectorAll('.run-video button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const run = button.closest('.run-video');
+        const player = run.querySelector('video');
+        const playing = !player.paused;
+        run.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === button));
+        player.poster = button.dataset.picture;
+        player.src = button.dataset.url;
+        if (playing) player.play();
+      });
+    });
+  </script>
+{% endif %}

@@ -1161,13 +1161,13 @@ def overlay_card_trigger(request):
 # (a missing key means the card is hidden); the producer turns each on as needed.
 _OVERLAY_TOGGLE_KEYS = {
     # Pull data cards
-    "pull_hud", "pull_chart", "load_toad",
+    "pull_hud", "pull_chart", "load_toad", "leaderboard",
     # Durability data cards
-    "dur_hud", "dur_chart",
+    "dur_hud", "dur_chart", "dur_leaderboard",
     # Maneuverability data card (HUD only — no telemetry stream yet)
     "man_hud",
     # Common cards (shared across all events)
-    "tractor_card", "up_next", "reactions", "poll",
+    "tractor_card", "up_next", "reactions", "poll", "preliminary",
 }
 
 

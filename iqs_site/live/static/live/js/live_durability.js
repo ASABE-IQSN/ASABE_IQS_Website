@@ -235,16 +235,12 @@ function startSSE() {
     pushPoint(timestamp, speed, pressure, power);
   });
 
-  // Listen for dur_clock event (20-minute countdown from the lap_counter)
-  es.addEventListener("dur_clock", (e) => {
-    const c = JSON.parse(e.data);
-    const remaining = Number(c.time_remaining);
-    if (Number.isFinite(remaining)) {
-      setField("time_remaining", formatClock(remaining));
-    }
+  // The 20-minute countdown
+  watchDurabilityClock(es, (remaining, running) => {
+    setField("time_remaining", formatClock(remaining));
     // Dim the clock when it is not actively counting (armed/stopped/finished).
     const el = document.querySelector('[data-field="time_remaining"]');
-    if (el) el.style.opacity = c.clock_running ? "1" : "0.5";
+    if (el) el.style.opacity = running ? "1" : "0.5";
   });
 
   es.onerror = (err) => {

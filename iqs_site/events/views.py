@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.cache import cache_page
 from django.db.models import Prefetch, OuterRef, Subquery
 from django.db.models.functions import Coalesce
@@ -35,6 +36,7 @@ from django.db.models import OuterRef, Subquery, Case, When, Value, IntegerField
 from django.urls import reverse
 
 
+from .run_videos import run_videos, team_run_videos
 from .models import DurabilityRun, DurabilityData, ManeuverabilityRun, PerformanceEventMedia, ScoreSheetSubmission
 from .models import ScoreCategoryInstance, ScoreCategoryScore, ScoreSubCategoryScore, ScoreSubCategoryInstance, ScoreCategory
 from .models import Tractor, TractorInfo
@@ -439,6 +441,7 @@ def team_detail_page(request, team_id):
         "website":website,
         "nickname":nickname,
         "team_awards": team_awards,
+        "run_videos": team_run_videos(team, limit=6),
     }
 
     return render(request, "events/team_detail.html", context)
@@ -605,6 +608,7 @@ def team_event_detail(request, event_id, team_id):
         "pulls": pulls,
         "durability_runs": durability_runs,
         "maneuverability_runs": maneuverability_runs,
+        "run_videos": team_run_videos(team, event),
         "chart_labels_json": json.dumps(chart_labels),
         "chart_distances_json": json.dumps(chart_distances),
         "event_photos": event_photos,
@@ -1024,6 +1028,13 @@ def event_detail(request, event_id):
     }
     return render(request, "events/event_detail.html", context)
 
+def _keep_fresh(response, run, has_data):
+    """Don't cache a run's page while its chart may still be on its way."""
+    if not has_data and run.event and run.event.event_active:
+        add_never_cache_headers(response)
+    return response
+
+
 @cache_page(300)
 def pull_detail(request, pull_id):
     pull = (
@@ -1077,6 +1088,7 @@ def pull_detail(request, pull_id):
         "yt_embed":yt_vids,
         "pull_name":pull_name,
         "pull": pull,
+        "run_videos": run_videos(pull),
         "has_data": has_data,
         "distances_json": json.dumps(distances),
         "speeds_json": json.dumps(speeds),
@@ -1086,7 +1098,7 @@ def pull_detail(request, pull_id):
         "active_page": "events",
     }
 
-    return render(request, "events/pull_detail.html", context)
+    return _keep_fresh(render(request, "events/pull_detail.html", context), pull, has_data)
 
 @cache_page(300)
 def durability_run_detail(request, run_id: int):
@@ -1150,6 +1162,7 @@ def durability_run_detail(request, run_id: int):
 
     context = {
         "durability_run": durability_run,
+        "run_videos": run_videos(durability_run),
         "yt_embed": yt_vids,
         "has_data": has_data,
         "sampled": sampled,
@@ -1166,7 +1179,8 @@ def durability_run_detail(request, run_id: int):
         "active_page": "events",
     }
 
-    return render(request, "events/durability_run_detail.html", context)
+    return _keep_fresh(render(request, "events/durability_run_detail.html", context),
+                       durability_run, has_data)
 
 @cache_page(300)
 def maneuverability_run_detail(request, run_id: int):
@@ -1193,6 +1207,7 @@ def maneuverability_run_detail(request, run_id: int):
 
     context = {
         "maneuverability_run": maneuverability_run,
+        "run_videos": run_videos(maneuverability_run),
         "yt_embed": yt_vids,
         "photos": photos,
         "can_upload": can_upload,

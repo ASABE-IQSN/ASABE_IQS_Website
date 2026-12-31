@@ -15,12 +15,13 @@ from events.models import (
     Team, Event, EventTeam, Hook, Pull,
     TractorEvent, ManeuverabilityRun, DurabilityRun,
 )
-from events.run_states import ACTIVE, DNC, DONE, SCRATCHED, label
+from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
 from . import devices, run_state
 from .models import LiveStream
 from django.conf import settings
+from django.db.models import Max
 from compforms.models import OverlayScene
 from django.contrib.staticfiles import finders
 import os
@@ -46,6 +47,7 @@ def _asset_version(*static_paths):
 # ── Live landing helpers ───────────────────────────────────────────────────────
 
 LEADERBOARD_LIMIT = 10
+LEADERS_LIMIT = 5  # on the overlay's leaderboard cards
 RUNS_LIMIT = 8
 
 # Latest status published by the live feed (keys match Flask SSE_app.py).
@@ -291,6 +293,53 @@ def live_leaderboard_json(request):
     })
 
 
+def live_hook_leaders(request):
+    """The top five teams on one hook, each at its best distance, for the overlay.
+
+    Takes hook_id, or pull_id for that pull's hook. Public, like the results pages.
+    """
+    try:
+        ids = {k: int(request.GET[k]) for k in ("hook_id", "pull_id") if request.GET.get(k)}
+    except ValueError:
+        return JsonResponse({"error": "hook_id and pull_id must be numbers."}, status=400)
+    hook = None
+    if "hook_id" in ids:
+        hook = Hook.objects.filter(pk=ids["hook_id"]).first()
+    elif "pull_id" in ids:
+        hook = Hook.objects.filter(pulls__pk=ids["pull_id"]).first()
+    leaders = (
+        Pull.objects.filter(hook=hook, final_distance__gt=0).exclude(state__in=OUT)
+        # order_by also drops the model's own ordering, which would split up the teams.
+        .values("team__team_name", "team__team_number")
+        .annotate(best=Max("final_distance"))
+        .order_by("-best", "team__team_name")[:LEADERS_LIMIT]
+    ) if hook else []
+    res = JsonResponse({
+        "hook_id": hook.pk if hook else None,
+        "hook_name": (hook.hook_name or f"Hook {hook.pk}") if hook else None,
+        "leaders": [{"team_name": x["team__team_name"], "team_number": x["team__team_number"],
+                     "distance": round(x["best"], 2)} for x in leaders],
+    })
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+def live_durability_leaders(request):
+    """The top five teams in durability at the active event, by laps, for the overlay."""
+    leaders = (
+        DurabilityRun.objects.filter(event__event_active=True, total_laps__gt=0)
+        .exclude(state__in=OUT)
+        .values("team__team_name", "team__team_number")
+        .annotate(best=Max("total_laps"))
+        .order_by("-best", "team__team_name")[:LEADERS_LIMIT]
+    )
+    res = JsonResponse({"leaders": [
+        {"team_name": x["team__team_name"], "team_number": x["team__team_number"], "laps": x["best"]}
+        for x in leaders]})
+    res["Cache-Control"] = "no-store"
+    return res
+
+
 def live_runs_json(request):
     event = Event.objects.filter(event_active=True).first()
     if not event:
@@ -347,6 +396,7 @@ def live_state_runs(request):
     """The state and every run of the active event, for the run control page."""
     if not request.user.is_staff:
         return JsonResponse({"error": "Staff login required."}, status=403)
+    run_state.check_clock()
     # The state first: if a change lands in between, its live message brings the page back.
     state = run_state.message(staff=True)
     res = JsonResponse({"state": state, **run_state.run_lists()})
@@ -400,7 +450,8 @@ def overlay(request):
         "api_url": settings.APIURL,
         # "preview" or "stream" when shown on the producer page, which then feeds it.
         "embed": request.GET.get("embed", ""),
-        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js"),
+        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js",
+                                  "live/js/durability_clock.js"),
     }
     return render(request, "overlay.html", context)
 
@@ -423,7 +474,8 @@ def overlay_producer(request):
     context = {
         "api_url": settings.APIURL,
         "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css",
-                                  "live/js/operator.js", "live/css/operator.css"),
+                                  "live/js/operator.js", "live/css/operator.css",
+                                  "live/js/track.js"),
     }
     return render(request, "overlay_producer.html", context)
 

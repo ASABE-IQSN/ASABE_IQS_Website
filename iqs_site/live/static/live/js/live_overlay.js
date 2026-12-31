@@ -281,11 +281,20 @@ function startSSE() {
   es.addEventListener("dur_clock", (e) => {
     try { handleDurClock(JSON.parse(e.data) || {}); } catch (_) {}
   });
+  watchDurabilityClock(es, (remaining) => setDurField("time_remaining", fmtClock(remaining)));
 
-  // ── Maneuverability scene (HUD stub — no telemetry stream) ─────────
+  // ── Maneuverability scene (no telemetry stream) ───────────────────
   es.addEventListener("man_info", (e) => {
     try { handleManInfo(JSON.parse(e.data) || {}); } catch (_) {}
   });
+  watchRunTime(es, (seconds) => setManField("time", seconds === null ? "—" : fmtClock(seconds)));
+
+  watchHookLeaders(es, ({ hook_name, leaders }) => {
+    document.getElementById("lbHook").textContent = hook_name || "";
+    showLeaders("lbList", leaders, (x) => `${x.distance.toFixed(1)} ft`, "No distances yet");
+  });
+  watchDurabilityLeaders(({ leaders }) =>
+    showLeaders("durLbList", leaders, (x) => `${x.laps} ${x.laps === 1 ? "lap" : "laps"}`, "No laps yet"));
 
   es.onerror = (err) => {
     // Browser auto-reconnects; this fires frequently during reconnect
@@ -621,9 +630,12 @@ const STATIC_CARD_IDS = {
   pull_hud:   "pullHud",
   pull_chart: "pullChartCard",
   load_toad:  "loadToadCard",
+  leaderboard: "leaderboardCard",
   dur_hud:    "durHud",
   dur_chart:  "durChartCard",
+  dur_leaderboard: "durLeaderboardCard",
   man_hud:    "manHud",
+  preliminary: "preliminaryCard",
 };
 
 // Enable flags for the animated / event-driven common cards.
@@ -670,6 +682,17 @@ function applyOverlayToggle(state) {
     if (pollCardTimeline) pollCardTimeline.kill();
     gsap.set(ocPollCard, { opacity: 0, visibility: "hidden" });
   }
+}
+
+// --- leaderboard cards ---
+function showLeaders(listId, leaders, result, empty) {
+  document.getElementById(listId).innerHTML = leaders.map((x, i) => `
+      <div class="un-row">
+        <div class="un-order">${i + 1}</div>
+        <div class="un-team">${escapeHtml(x.team_name)}</div>
+        <div class="lb-result">${result(x)}</div>
+      </div>
+    `).join("") || `<div class="un-empty">${empty}</div>`;
 }
 
 // --- up next card ---
@@ -975,13 +998,10 @@ function handleDurClock(clock) {
   if (clock.lap_count !== undefined && Number.isFinite(Number(clock.lap_count))) {
     setDurField("current_lap", Number(clock.lap_count));
   }
-  if (clock.time_remaining !== undefined && Number.isFinite(Number(clock.time_remaining))) {
-    setDurField("time_remaining", fmtClock(clock.time_remaining));
-  }
 }
 
 // =====================================================================
-// Maneuverability scene (HUD stub — man:info / man:status only, no chart)
+// Maneuverability scene (no chart: there are no readings)
 // =====================================================================
 const manFields = {};
 const manStatusPill = document.getElementById("manStatusPill");

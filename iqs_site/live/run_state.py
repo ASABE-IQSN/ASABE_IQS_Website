@@ -13,13 +13,16 @@ import redis as redis_lib
 import requests
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
-from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull
+from events.models import (
+    DurabilityRun, Event, EventTeam, Hook, ManeuverabilityRun, Pull, TractorEvent)
 from events.run_states import DNC, DONE, OUT, UPCOMING, current_name
 from events.tasks import recompute_pull_etas
 
 from .models import LiveState, StateChange
+from .tasks import check_durability_clock
 
 logger = logging.getLogger(__name__)
 
@@ -28,12 +31,15 @@ MODELS = {
     "maneuverability": ManeuverabilityRun,
     "durability": DurabilityRun,
 }
-# What can be switched between auto and manual. Manual until there are auto rules.
+# What can be switched between auto and manual. Only durability's "finish" does
+# anything until there are auto rules.
 AUTO_ITEMS = {
     "pull": ("team", "start_stop"),
     "maneuverability": ("team",),
     "durability": ("team", "start_stop", "finish"),
 }
+# A durability run ends when its clock runs out, unless an operator turns that off.
+AUTO_ON = {("durability", "finish")}
 EMPTY = {
     "run_id": None,
     "hook_id": None,  # pulls only
@@ -44,6 +50,10 @@ EMPTY = {
     "auto": {},
     "flags": [],
 }
+CLOCK_S = 20 * 60
+# The durability clock. While it runs, `remaining_s` was true at `as_of` (Unix
+# time) and screens count down from there. While it is stopped, `as_of` is None.
+FULL_CLOCK = {"running": False, "remaining_s": CLOCK_S, "as_of": None}
 
 # Must match SSE_app.py in the live API.
 CHANNEL = "run:state"
@@ -59,7 +69,24 @@ class OutOfDate(Refused):
 
 
 def _run_of(state, kind):
-    return {**copy.deepcopy(EMPTY), **state.runs.get(kind, {})}
+    extra = {"clock": FULL_CLOCK} if kind == "durability" else {}
+    return {**copy.deepcopy(EMPTY), **extra, **state.runs.get(kind, {})}
+
+
+def _auto(kind, run):
+    return {item: run["auto"].get(item, (kind, item) in AUTO_ON) for item in AUTO_ITEMS[kind]}
+
+
+def _stopped(clock, now=None):
+    """The clock, stopped at what it showed `now`."""
+    left = clock["remaining_s"]
+    if clock["running"]:
+        left = max(0, left - max(0, (now or time.time()) - clock["as_of"]))
+    return {"running": False, "remaining_s": round(left, 1), "as_of": None}
+
+
+def _runs_out_at(clock):
+    return clock["as_of"] + clock["remaining_s"] if clock["running"] else None
 
 
 def _active_event_id():
@@ -93,6 +120,19 @@ def _next_run_id(kind, event_id, run):
     return (on_deck or [pk for pk, _ in rows] or [None])[0]
 
 
+def _checked_in(kind, rows):
+    """Which of these runs, as (run_id, state), have a team that has checked in.
+
+    A run on deck no longer says so itself, so its history does.
+    """
+    deck = [pk for pk, state in rows if state == "ON_DECK"]
+    last = dict(StateChange.objects.filter(
+        kind=kind, run_id__in=deck, action__in=("check_in", "undo_check_in"))
+        .order_by("id").values_list("run_id", "action")) if deck else {}
+    return {pk for pk, state in rows
+            if state == "CHECKED_IN" or (state == "ON_DECK" and last.get(pk) == "check_in")}
+
+
 # ── Reading ────────────────────────────────────────────────────────────────────
 
 def message(state=None, staff=False):
@@ -115,13 +155,14 @@ def message(state=None, staff=False):
             "started_at": run["started_at"],
             "ended_at": run["ended_at"],
             "next_run_id": _next_run_id(kind, event_id, run),
-            "auto": {item: run["auto"].get(item, False) for item in AUTO_ITEMS[kind]},
+            "auto": _auto(kind, run),
         }
         if kind == "pull":
             section["hook_id"] = run["hook_id"]
         if kind == "durability":
-            # Still kept on site (dur_clock on the live feed), not here.
-            section["lap_count"] = section["clock"] = None
+            section["clock"] = run["clock"] if row else None
+            # Still counted on site (dur_clock on the live feed), not here.
+            section["lap_count"] = None
         if staff:
             section["flags"] = run["flags"]
             section["open"] = run["open"]
@@ -130,24 +171,33 @@ def message(state=None, staff=False):
 
 
 def run_lists():
-    """Every hook and run of the active event, in run order, for run control."""
+    """Every hook, team and run of the active event, for run control and announcers."""
     event = Event.objects.filter(event_active=True).first()
-    out = {"event_name": event.event_name if event else None, "hooks": [], "runs": {}}
+    out = {"event_name": event.event_name if event else None, "hooks": [],
+           "teams": [], "runs": {}}
     for kind, model in MODELS.items():
         fields = ["pk", "state", "run_order", "team__team_name", "team__team_number"]
         if kind == "pull":
             fields.append("hook_id")
+        rows = list(model.objects.filter(event=event).order_by("run_order", "pk")
+                    .values(*fields)) if event else []
+        arrived = _checked_in(kind, [(row["pk"], row["state"]) for row in rows])
         out["runs"][kind] = [
             {"run_id": row["pk"], "state": current_name(row["state"]),
              "run_order": row["run_order"], "team_name": row["team__team_name"],
-             "team_number": row["team__team_number"], "hook_id": row.get("hook_id")}
-            for row in model.objects.filter(event=event).order_by("run_order", "pk").values(*fields)
-        ] if event else []
+             "team_number": row["team__team_number"], "hook_id": row.get("hook_id"),
+             "checked_in": row["pk"] in arrived}
+            for row in rows]
     if event:
         out["hooks"] = [
             {"hook_id": pk, "name": name or f"Hook {pk}"}
             for pk, name in Hook.objects.filter(event=event).order_by("start_time", "pk")
             .values_list("pk", "hook_name")]
+        out["teams"] = [
+            {"team_id": pk, "name": name, "number": number}
+            for pk, name, number in EventTeam.objects.filter(event=event)
+            .order_by("team__team_name").values_list("team_id", "team__team_name", "team__team_number")
+            .distinct()]
     return out
 
 
@@ -171,6 +221,15 @@ def _first_start(kind, row):
     return getattr(row, "start_time", None)
 
 
+def _last_clock(row):
+    """What a durability run's clock last showed, so going back to it keeps its time."""
+    for new in (StateChange.objects.filter(kind="durability", run_id=row.pk)
+                .order_by("-id").values_list("new", flat=True)):
+        if "clock" in new:
+            return _stopped(new["clock"])
+    return FULL_CLOCK
+
+
 def _select(kind, run, row):
     if run["run_id"] == row.pk:
         return
@@ -181,6 +240,8 @@ def _select(kind, run, row):
                started_at=_first_start(kind, row) if over else None)
     if kind == "pull":
         run["hook_id"] = row.hook_id
+    if kind == "durability":
+        run["clock"] = _last_clock(row)
 
 
 def _check_track_free(kind, state):
@@ -246,12 +307,16 @@ def _hold(state, kind, run, data):
 def _stop(state, kind, run, data):
     _current(state, kind, run, data)
     run["track"] = "stopped"
+    if kind == "durability":
+        run["clock"] = _stopped(run["clock"])
 
 
-def _end(state_name, kind, run, row):
+def _end(state_name, kind, run, row, at=None):
     fields = {}
     if run["open"]:
-        run.update(open=False, track="stopped", ended_at=time.time())
+        run.update(open=False, track="stopped", ended_at=at or time.time())
+        if kind == "durability":
+            run["clock"] = _stopped(run["clock"], run["ended_at"])
         if kind == "pull":
             fields["end_time"] = int(run["ended_at"])
     _save_row(row, state_name, **fields)
@@ -279,9 +344,10 @@ def _set_next(state, kind, run, data):
             raise Refused("That pull is on another hook.")
     if row.pk == _next_run_id(kind, state.event_id, run):
         return
-    # One run on deck at a time. performance_manager does the same.
+    # One run on deck at a time.
     for other in _upcoming(kind, state.event_id, run).filter(state="ON_DECK").exclude(pk=row.pk):
-        _save_row(other, "CHECKED_IN")
+        arrived = _checked_in(kind, [(other.pk, other.state)])
+        _save_row(other, "CHECKED_IN" if arrived else "SCHEDULED")
     _save_row(row, "ON_DECK")
 
 
@@ -305,11 +371,92 @@ def _set_auto(state, kind, run, data):
         raise Refused(f"item must be one of: {', '.join(AUTO_ITEMS[kind])}.")
     if type(value) is not bool:
         raise Refused("value must be true or false.")
-    run["auto"] = {**run["auto"], item: value}
+    if _auto(kind, run)[item] != value:
+        run["auto"] = {**run["auto"], item: value}
 
 
 def _clear_flag(state, kind, run, data):
     run["flags"] = [f for f in run["flags"] if f["kind"] != data.get("kind")]
+
+
+def _clock_of(state, kind, run, data):
+    if kind != "durability":
+        raise Refused("Only durability has a clock.")
+    _current(state, kind, run, data)
+    return run["clock"]
+
+
+def _clock_start(state, kind, run, data):
+    clock = _clock_of(state, kind, run, data)
+    if clock["running"]:
+        return
+    if run["track"] == "stopped":
+        raise Refused("This run is stopped. Start it before its clock.")
+    if clock["remaining_s"] <= 0:
+        raise Refused("The clock has run out. Reset it first.")
+    run["clock"] = {**clock, "running": True, "as_of": time.time()}
+
+
+def _clock_stop(state, kind, run, data):
+    run["clock"] = _stopped(_clock_of(state, kind, run, data))
+
+
+def _clock_reset(state, kind, run, data):
+    _clock_of(state, kind, run, data)
+    run["clock"] = FULL_CLOCK
+
+
+def _clock_out(state, kind, run, data):
+    """The clock reached zero. Sent by `check_clock`, not by a button."""
+    end = _runs_out_at(_clock_of(state, kind, run, data))
+    if end is None or end > time.time():
+        raise Refused("The clock hasn't run out.")
+    run["clock"] = _stopped(run["clock"], end)
+    if _auto(kind, run)["finish"]:
+        _end("COMPLETED", kind, run, _current(state, kind, run, data), at=end)
+
+
+def _set_checked_in(state, kind, run, data, arrived):
+    row = _find(kind, data.get("run_id"), state.event_id)
+    if row.state not in UPCOMING:
+        raise Refused("Only a run that is still to come can be checked in.")
+    if bool(_checked_in(kind, [(row.pk, row.state)])) == arrived:
+        return None
+    if row.state != "ON_DECK":
+        _save_row(row, "CHECKED_IN" if arrived else "SCHEDULED")
+    return row, {"checked_in": not arrived}, {"checked_in": arrived}
+
+
+def _check_in(state, kind, run, data):
+    return _set_checked_in(state, kind, run, data, True)
+
+
+def _undo_check_in(state, kind, run, data):
+    return _set_checked_in(state, kind, run, data, False)
+
+
+def _add_run(state, kind, run, data):
+    """Another pull on the current hook, or another durability run, last in the order."""
+    team_id = data.get("team_id")
+    if kind == "maneuverability":
+        raise Refused("Only pulls and durability runs can be added here.")
+    if kind == "pull" and not run["hook_id"]:
+        raise Refused("Choose a hook first.")
+    if type(team_id) is not int or not EventTeam.objects.filter(
+            event_id=state.event_id, team_id=team_id).exists():
+        raise Refused("Choose a team that is in the active event.")
+    model = MODELS[kind]
+    rows = model.objects.filter(event_id=state.event_id)
+    where = {}
+    if kind == "pull":
+        where = {"hook_id": run["hook_id"]}
+    last = rows.filter(**where).aggregate(last=Max("run_order"))["last"] or 0
+    row = model.objects.create(
+        event_id=state.event_id, team_id=team_id, run_order=last + 1, state="SCHEDULED",
+        tractor_id=TractorEvent.objects.filter(event_id=state.event_id, team_id=team_id)
+        .values_list("tractor_id", flat=True).first(),
+        updated_at=timezone.now(), updated_by_source="website", **where)
+    return row, {"added": False}, {"added": True}
 
 
 ACTIONS = {
@@ -324,6 +471,13 @@ ACTIONS = {
     "set_hook": _set_hook,
     "set_auto": _set_auto,
     "clear_flag": _clear_flag,
+    "clock_start": _clock_start,
+    "clock_stop": _clock_stop,
+    "clock_reset": _clock_reset,
+    "clock_out": _clock_out,
+    "check_in": _check_in,
+    "undo_check_in": _undo_check_in,
+    "add_run": _add_run,
 }
 
 
@@ -374,28 +528,55 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
         before = _run_of(state, kind)
         run = copy.deepcopy(before)
         old, _ = _summary(state, kind, before)
-        ACTIONS[action](state, kind, run, data)
+        # Actions on a run that needn't be the current one say which, and what changed.
+        other = ACTIONS[action](state, kind, run, data)
         new, team_name = _summary(state, kind, run)
         changed = [k for k in new if new[k] != old[k]]
-        if not changed:
+        if not changed and not other:
             return True
 
         state.runs = {**state.runs, kind: run}
         state.seq += 1
         state.changed_at = time.time()
         state.save()
+        row, was, now = other or (None, {}, {})
         StateChange.objects.create(
             seq=state.seq, event_id=event_id, kind=kind, action=action,
-            run_id=run["run_id"], team_name=team_name,
-            old={k: old[k] for k in changed}, new={k: new[k] for k in changed},
+            run_id=row.pk if row else run["run_id"],
+            team_name=row.team.team_name if row else team_name,
+            old={**{k: old[k] for k in changed}, **was}, new={**{k: new[k] for k in changed}, **now},
             made_by=made_by, by_device=by_device)
         if "hook_id" in changed and run["hook_id"]:
             # Up Next on the overlay follows the schedule that was published last.
             transaction.on_commit(
                 lambda: recompute_pull_etas.delay(run["hook_id"]), robust=True)
 
+        end = _runs_out_at(run["clock"]) if "clock" in changed else None
+        if end:
+            # A moment late, because a check before the end does nothing.
+            transaction.on_commit(
+                lambda: check_durability_clock.apply_async(
+                    countdown=max(0, end - time.time()) + 0.5),
+                robust=True)
+
     relay = (run["run_id"], _old_status(kind, run)) != (before["run_id"], _old_status(kind, before))
     return publish(kind if relay else None)
+
+
+def check_clock():
+    """Stop the durability clock if it has run out, and finish the run if that is on.
+
+    A background task does this on time. Open run control pages also do, in case
+    the task was lost.
+    """
+    state = LiveState.objects.filter(pk=1).first()
+    end = _runs_out_at(_run_of(state, "durability")["clock"]) if state else None
+    if end is None or end > time.time():
+        return
+    try:
+        act("durability", "clock_out", {}, made_by="clock", by_device=True)
+    except Refused:
+        pass  # someone else was first, or the event is over
 
 
 # ── Telling the live pages ─────────────────────────────────────────────────────

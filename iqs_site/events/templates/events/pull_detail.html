@@ -52,6 +52,7 @@
       Hook : {{ pull.hook.hook_name|default:"N/A" }}
     </div>
   </header>
+  {% include "events/_run_videos.html" with heading="Video" hide_titles=True %}
 {%for vid in yt_embed%}
   <iframe width="1000" height="500" src="https://www.youtube.com/embed/{{vid.link}}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 {%endfor%}
