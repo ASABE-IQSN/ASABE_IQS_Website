@@ -3,7 +3,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from . import views
+from . import app_views, views
 
 app_name = "api"
 
@@ -13,6 +13,10 @@ urlpatterns = [
     path("auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("auth/register/", views.auth_register, name="register"),
     path("auth/me/", views.auth_me, name="auth_me"),
+
+    # ── Mobile app ────────────────────────────────────────────────
+    path("live/", app_views.live, name="live"),
+    path("photos/newest/", app_views.newest_photos, name="newest_photos"),
 
     # ── Events ────────────────────────────────────────────────────
     path("events/", views.event_list, name="event_list"),

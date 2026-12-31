@@ -32,6 +32,7 @@
     </div> -->
 
   </header>
+{% if stream_id %}
   <section class="panel panel-video">
   <div class="panel-head">
     <h2 class="panel-title">Live Stream</h2>
@@ -40,7 +41,7 @@
 
   <div class="video-wrap">
     <iframe
-      src="https://www.youtube.com/embed/X6kVYh22shk?autoplay=1&mute=1&rel=0&modestbranding=1"
+      src="https://www.youtube.com/embed/{{ stream_id }}?autoplay=1&mute=1&rel=0&modestbranding=1"
       title="Live Pull Stream"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       referrerpolicy="strict-origin-when-cross-origin"
@@ -48,6 +49,7 @@
     </iframe>
   </div>
 </section>
+{% endif %}
 
  <div class="panel panel-current">
   <div class="panel-head">

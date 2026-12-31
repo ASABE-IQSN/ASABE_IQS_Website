@@ -66,3 +66,16 @@ def create_thumbnails(path, refresh=False):
         default.backend.get_thumbnail(path, str(width), **OPTIONS)
     # sorl logs unreadable sources rather than raising, so check the result.
     return all(_cached_thumbnail(path, width) for width in WIDTHS)
+
+
+def photo_sizes(path):
+    """Addresses for a photo in each size, for the API.
+
+    They start with /media/, unless the photo was saved with a full address.
+    """
+    if not path:
+        return None
+    if path.startswith(("http://", "https://")):
+        return {"thumb": path, "large": path, "full": path}
+    return {"thumb": photo_url(path), "large": photo_url(path, LARGE_WIDTH),
+            "full": f"/media/{path}"}
