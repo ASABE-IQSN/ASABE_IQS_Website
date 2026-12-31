@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem; padding: .4rem 1.25rem; color: #fff; background: var(--navy); }
 header a { padding: .5rem 0; font-weight: 600; color: #fff; }
 header .back { font-size: 2rem; line-height: 1; padding: 0 .5rem .2rem 0; text-decoration: none; }
-header nav { display: flex; flex: 1; gap: 1.25rem; }
+header nav { display: flex; flex: 1; flex-wrap: wrap; gap: 0 1.25rem; }
 h1 { margin: 0; font-size: 1.25rem; }
 h2 { margin: 0; font-size: 1.25rem; color: var(--navy); }
 .link { padding: .1rem .75rem; border-radius: 1rem; font-weight: 700; color: var(--text); background: var(--hold); }

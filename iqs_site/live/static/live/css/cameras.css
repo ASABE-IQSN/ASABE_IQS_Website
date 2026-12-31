@@ -1,0 +1,17 @@
+/* Cameras. Goes with operator.css. Used at a desk and on a phone. */
+main { max-width: 900px; width: 100%; }
+.muted { margin: 0; color: var(--muted); }
+.panel-head { flex-wrap: wrap; }
+.all { display: flex; gap: .5rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.row b { display: block; font-size: 1.15rem; overflow-wrap: anywhere; }
+.row small { font-size: 1rem; color: var(--muted); overflow-wrap: anywhere; }
+.row small.bad { font-weight: 600; color: var(--stop); }
+.row .btn { flex: none; min-width: 6.5rem; }
+.row .btn.waiting { color: var(--text); background: #fff3cf; border-color: var(--hold); opacity: 1; }
+.row select { flex: none; width: 19rem; max-width: 100%; min-height: 48px; padding: 0 .5rem; font: inherit; background: #fff; border: 2px solid var(--navy); border-radius: 10px; }
+.row select.waiting { background: #fff3cf; border-color: var(--hold); opacity: 1; }
+@media (max-width: 620px) {
+  #joysticks .row { flex-direction: column; align-items: stretch; }
+  .row select { width: 100%; }
+}

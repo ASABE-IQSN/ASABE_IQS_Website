@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, rules, run_state, scene_rules, scenes
+from . import cameras, devices, rules, run_state, scene_rules, scenes
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -480,6 +480,41 @@ def scenes_page(request):
     """Change the scene in the stream OBS."""
     return render(request, "scenes.html", {
         "asset_v": _asset_version("live/js/scenes.js", "live/css/scenes.css",
+                                  "live/js/operator.js", "live/css/operator.css"),
+    })
+
+
+def live_cameras(request):
+    """Which cameras track, and what each joystick moves. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    res = JsonResponse(cameras.report())
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+@require_POST
+def live_camera_change(request):
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        request_id = cameras.change(json.loads(request.body), request.user.get_username())
+    except ValueError:
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    except scenes.Refused as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    except redis_lib.RedisError:
+        logger.exception("Could not send the camera settings")
+        return JsonResponse({"error": "The website couldn't send the change. Try again."}, status=503)
+    return JsonResponse({"ok": True, "id": request_id})
+
+
+@staff_member_required
+@ensure_csrf_cookie
+def cameras_page(request):
+    """Switch tracking, and choose which joystick moves which camera or replay."""
+    return render(request, "cameras.html", {
+        "asset_v": _asset_version("live/js/cameras.js", "live/css/cameras.css",
                                   "live/js/operator.js", "live/css/operator.css"),
     })
 

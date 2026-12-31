@@ -43,6 +43,7 @@ const OTHERS = [
   { id: "replay_1", name: "Replay 1", needs: [] },
   { id: "replay_2", name: "Replay 2", needs: [] },
   { id: "obs", name: "Stream OBS", needs: [] },
+  { id: "camera_control", name: "Camera control", needs: [] },
   { id: "video_box", name: "Video box", needs: [] },
 ];
 const DONGLE = "man_dongle";
