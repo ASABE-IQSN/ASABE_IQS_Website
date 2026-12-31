@@ -490,13 +490,14 @@ def team_event_detail(request, event_id, team_id):
 
     durability_runs = (
         DurabilityRun.objects
-        .select_related("tractor")
+        .select_related("tractor", "event")
         .filter(event=event, team=team)
         .order_by("run_order")
     )
 
     maneuverability_runs = (
         ManeuverabilityRun.objects
+        .select_related("event")
         .filter(event=event, team=team)
         .order_by("run_order")
     )

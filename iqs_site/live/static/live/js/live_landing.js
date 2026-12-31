@@ -11,7 +11,8 @@
 
   function stateBadge(state, label) {
     if (state === "RUNNING") return '<span class="badge badge-green">Running</span>';
-    if (state === "COMPLETED") return '<span class="badge badge-gray">Completed</span>';
+    if (state === "COMPLETED" || state === "DNC")
+      return `<span class="badge badge-gray">${escapeHtml(label || state)}</span>`;
     return `<span class="badge badge-yellow">${escapeHtml(label || state)}</span>`;
   }
 

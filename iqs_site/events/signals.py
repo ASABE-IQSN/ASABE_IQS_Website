@@ -9,9 +9,9 @@ from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 
 from .models import EventTeamPhoto, PerformanceEventMedia, Pull, TractorMedia
-from .run_states import ACTIVE, DONE, SCRATCHED
+from .run_states import ACTIVE, DONE, OUT
 
-_TRIGGER_STATES = ACTIVE | DONE | {SCRATCHED}
+_TRIGGER_STATES = ACTIVE | DONE | OUT
 
 
 @receiver(pre_save, sender=Pull)

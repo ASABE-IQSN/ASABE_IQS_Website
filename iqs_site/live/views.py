@@ -13,7 +13,7 @@ from events.models import (
     Team, Event, EventTeam, Hook, Pull,
     TractorEvent, ManeuverabilityRun, DurabilityRun,
 )
-from events.run_states import ACTIVE, DONE, SCRATCHED
+from events.run_states import ACTIVE, DNC, DONE, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
 from django.conf import settings
@@ -120,7 +120,7 @@ def _run_summary(qs, live_id, fields=()):
     """Up to RUNS_LIMIT rows centred on "now": live run, next up, latest done.
 
     fields: list of model attributes to include in addition to team/state/run_order.
-    `state` is normalised to RUNNING / COMPLETED / the upcoming state.
+    `state` is normalised to RUNNING / COMPLETED / DNC / the upcoming state.
     """
     live, upcoming, done = [], [], []
     for r in qs.select_related("team").exclude(state=SCRATCHED).order_by("run_order"):
@@ -129,6 +129,8 @@ def _run_summary(qs, live_id, fields=()):
         elif r.state in DONE or r.state in ACTIVE:
             # STARTED but not the run the feed says is on track: it's over.
             done.append((r, "COMPLETED"))
+        elif r.state in DNC:
+            done.append((r, "DNC"))
         else:
             upcoming.append((r, r.state))
 
@@ -144,7 +146,7 @@ def _run_summary(qs, live_id, fields=()):
             "team_number": r.team.team_number if r.team_id else "",
             "run_order": r.run_order,
             "state": state,
-            "state_label": (state or "").replace("_", " ").capitalize(),
+            "state_label": label(state),
         }
         for f in fields:
             row[f] = getattr(r, f, None)
@@ -354,7 +356,7 @@ def producer_pull(request):
         for h in hooks:
             pulls = (
                 Pull.objects.filter(hook=h)
-                .select_related("team", "tractor")
+                .select_related("team", "tractor", "event")
                 .order_by("run_order", "pull_id")
             )
             hooks_data.append({
@@ -364,7 +366,7 @@ def producer_pull(request):
                     {
                         "pull_id": p.pull_id,
                         "label": f"#{p.run_order} – {p.team.team_name} (pull {p.pull_id})",
-                        "state": p.state,
+                        "state": p.shown_state,
                     }
                     for p in pulls
                 ],

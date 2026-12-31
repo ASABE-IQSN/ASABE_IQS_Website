@@ -19,7 +19,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from .models import Hook, Pull, PullData, PullExportJob, Team
-from events.run_states import ACTIVE, DONE, UPCOMING
+from events.run_states import ACTIVE, DONE, OUT, UPCOMING, current_name
 
 logger = logging.getLogger(__name__)
 
@@ -247,7 +247,7 @@ def _publish_pull_schedule(hook: Hook, pulls: list[Pull]) -> None:
                 "team_name": getattr(teams_by_id.get(p.team_id), "team_name", None),
                 "team_number": getattr(teams_by_id.get(p.team_id), "team_number", None),
                 "run_order": p.run_order,
-                "state": p.state,
+                "state": current_name(p.state),
                 "start_time": p.start_time,
                 "end_time": p.end_time,
                 "expected_start_time": p.expected_start_time,
@@ -296,7 +296,7 @@ def recompute_pull_etas(self, hook_id: int) -> dict:
             Pull.objects
             .select_for_update()
             .filter(hook_id=hook_id)
-            .exclude(state=Pull.States.SCRATCHED)
+            .exclude(state__in=OUT)
             .order_by("run_order")
         )
         if not pulls:

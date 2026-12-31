@@ -86,7 +86,7 @@
       Event: {{ durability_run.event.event_name|default:durability_run.event_id }}<br>
       Run Order: {{ durability_run.run_order }}<br>
       Laps: {{ durability_run.total_laps|default:"—" }}<br>
-      State: {{ durability_run.state }}<br>
+      State: {{ durability_run.state_label }}<br>
       Updated: {{ durability_run.updated_at }} ({{ durability_run.updated_by_source }})
     </div>
   </header>

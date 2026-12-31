@@ -284,6 +284,7 @@ class PullDetailSerializer(serializers.ModelSerializer):
 # ── Durability ───────────────────────────────────────────────────────
 
 class DurabilityRunListSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
     tractor_name = serializers.CharField(
@@ -296,6 +297,7 @@ class DurabilityRunListSerializer(serializers.ModelSerializer):
 
 
 class DurabilityRunDetailSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
     event_name = serializers.CharField(
@@ -366,6 +368,7 @@ class DurabilityRunDetailSerializer(serializers.ModelSerializer):
 # ── Maneuverability ──────────────────────────────────────────────────
 
 class ManeuverabilityRunListSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
 
@@ -376,6 +379,7 @@ class ManeuverabilityRunListSerializer(serializers.ModelSerializer):
 
 
 class ManeuverabilityRunDetailSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
     event_name = serializers.CharField(
