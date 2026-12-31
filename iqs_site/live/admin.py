@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import StateChange
+from .models import LiveStream, StateChange
 
 
 @admin.register(StateChange)
@@ -27,3 +27,9 @@ class StateChangeAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(LiveStream)
+class LiveStreamAdmin(admin.ModelAdmin):
+    list_display = ("shows", "youtube_id", "visible")
+    list_editable = ("visible",)

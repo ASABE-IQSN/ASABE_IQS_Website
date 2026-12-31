@@ -8,6 +8,7 @@ from events.models import (
     DurabilityRun, DurabilityData, ManeuverabilityRun,
     TeamInfo, TractorInfo,
 )
+from events.photos import photo_sizes
 from schedule.models import ScheduleItem, ScheduleItemType
 from techin.models import (
     RuleCategory, RuleSubCategory, Rule, EventTractorRuleStatus,
@@ -132,12 +133,16 @@ class TractorListSerializer(serializers.ModelSerializer):
     original_team_name = serializers.CharField(
         source="original_team.team_name", default=None, read_only=True)
     primary_photo_url = serializers.SerializerMethodField()
+    photo = serializers.SerializerMethodField()
     nickname = serializers.SerializerMethodField()
 
     class Meta:
         model = Tractor
         fields = ["tractor_id", "tractor_name", "year",
-                  "original_team_name", "primary_photo_url", "nickname"]
+                  "original_team_name", "primary_photo_url", "photo", "nickname"]
+
+    def get_photo(self, obj):
+        return photo_sizes(obj.primary_photo.link) if obj.primary_photo else None
 
     def get_primary_photo_url(self, obj):
         if obj.primary_photo and obj.primary_photo.link:
@@ -155,6 +160,7 @@ class TractorListSerializer(serializers.ModelSerializer):
 class TractorDetailSerializer(serializers.ModelSerializer):
     original_team = TeamListSerializer(read_only=True)
     primary_photo_url = serializers.SerializerMethodField()
+    photo = serializers.SerializerMethodField()
     info = serializers.SerializerMethodField()
     media = serializers.SerializerMethodField()
     usages = serializers.SerializerMethodField()
@@ -162,7 +168,10 @@ class TractorDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tractor
         fields = ["tractor_id", "tractor_name", "year", "original_team",
-                  "primary_photo_url", "info", "media", "usages"]
+                  "primary_photo_url", "photo", "info", "media", "usages"]
+
+    def get_photo(self, obj):
+        return photo_sizes(obj.primary_photo.link) if obj.primary_photo else None
 
     def get_primary_photo_url(self, obj):
         if obj.primary_photo and obj.primary_photo.link:
@@ -178,7 +187,7 @@ class TractorDetailSerializer(serializers.ModelSerializer):
             tractor=obj, approved=True, media_type=TractorMedia.MediaTypes.IMAGE
         ).order_by("-created_at")
         return [{"media_id": m.media_id, "link": m.link,
-                 "caption": m.caption} for m in qs]
+                 "photo": photo_sizes(m.link), "caption": m.caption} for m in qs]
 
     def get_usages(self, obj):
         tes = (TractorEvent.objects
@@ -201,6 +210,7 @@ class TractorDetailSerializer(serializers.ModelSerializer):
 # ── Pulls ────────────────────────────────────────────────────────────
 
 class PullListSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
     hook_name = serializers.CharField(source="hook.hook_name", default=None, read_only=True)
@@ -210,11 +220,13 @@ class PullListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pull
-        fields = ["pull_id", "final_distance", "team_name", "team_id",
-                  "hook_name", "hook_id", "tractor_name"]
+        fields = ["pull_id", "final_distance", "top_speed", "state", "run_order",
+                  "team_name", "team_id", "hook_name", "hook_id",
+                  "tractor_id", "tractor_name"]
 
 
 class PullDetailSerializer(serializers.ModelSerializer):
+    state = serializers.CharField(source="shown_state", read_only=True)
     team_name = serializers.CharField(source="team.team_name", read_only=True)
     team_id = serializers.IntegerField(source="team.team_id", read_only=True)
     team_abbreviation = serializers.CharField(
@@ -233,9 +245,10 @@ class PullDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pull
-        fields = ["pull_id", "final_distance", "team_name", "team_id",
+        fields = ["pull_id", "final_distance", "top_speed", "state",
+                  "team_name", "team_id",
                   "team_abbreviation", "event_name", "event_id",
-                  "hook_name", "tractor_name", "chart_data",
+                  "hook_name", "tractor_id", "tractor_name", "chart_data",
                   "videos", "photos"]
 
     def get_chart_data(self, obj):
@@ -278,7 +291,7 @@ class PullDetailSerializer(serializers.ModelSerializer):
             approved=True,
         ).order_by("-created_at")
         return [{"media_id": p.media_id, "link": p.link,
-                 "caption": p.caption} for p in photos]
+                 "photo": photo_sizes(p.link), "caption": p.caption} for p in photos]
 
 
 # ── Durability ───────────────────────────────────────────────────────
@@ -293,7 +306,7 @@ class DurabilityRunListSerializer(serializers.ModelSerializer):
     class Meta:
         model = DurabilityRun
         fields = ["durability_run_id", "run_order", "state", "total_laps",
-                  "team_name", "team_id", "tractor_name"]
+                  "team_name", "team_id", "tractor_id", "tractor_name"]
 
 
 class DurabilityRunDetailSerializer(serializers.ModelSerializer):
@@ -314,7 +327,7 @@ class DurabilityRunDetailSerializer(serializers.ModelSerializer):
         model = DurabilityRun
         fields = ["durability_run_id", "run_order", "state", "total_laps",
                   "team_name", "team_id", "event_name", "event_id",
-                  "tractor_name", "chart_data", "videos", "photos"]
+                  "tractor_id", "tractor_name", "chart_data", "videos", "photos"]
 
     def get_chart_data(self, obj):
         data_qs = (DurabilityData.objects
@@ -362,7 +375,7 @@ class DurabilityRunDetailSerializer(serializers.ModelSerializer):
             approved=True,
         ).order_by("-created_at")
         return [{"media_id": p.media_id, "link": p.link,
-                 "caption": p.caption} for p in photos]
+                 "photo": photo_sizes(p.link), "caption": p.caption} for p in photos]
 
 
 # ── Maneuverability ──────────────────────────────────────────────────
@@ -411,7 +424,7 @@ class ManeuverabilityRunDetailSerializer(serializers.ModelSerializer):
             approved=True,
         ).order_by("-created_at")
         return [{"media_id": p.media_id, "link": p.link,
-                 "caption": p.caption} for p in photos]
+                 "photo": photo_sizes(p.link), "caption": p.caption} for p in photos]
 
 
 # ── Scores ───────────────────────────────────────────────────────────
@@ -475,10 +488,14 @@ class EventTeamPhotoSerializer(serializers.ModelSerializer):
         source="event_team.team.team_name", read_only=True)
     event_name = serializers.CharField(
         source="event_team.event.event_name", read_only=True)
+    photo = serializers.SerializerMethodField()
+
+    def get_photo(self, obj):
+        return photo_sizes(obj.photo_path)
 
     class Meta:
         model = EventTeamPhoto
-        fields = ["event_team_photo_id", "photo_path", "caption",
+        fields = ["event_team_photo_id", "photo_path", "photo", "caption",
                   "official", "created_at", "team_name", "event_name"]
 
 

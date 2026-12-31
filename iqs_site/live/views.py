@@ -19,6 +19,7 @@ from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
 from . import devices, run_state
+from .models import LiveStream
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -432,18 +433,15 @@ def sensors(request):
 
 
 def live_pull(request):
-    context={}
-    context["api_url"]=settings.APIURL
-    return render(request,"live_pull.html",context)
+    context = {"api_url": settings.APIURL, "stream_id": LiveStream.id_for("pull")}
+    return render(request, "live_pull.html", context)
 
 def live_maneuverability(request):
-    context = {}
-    context["api_url"] = settings.APIURL
+    context = {"api_url": settings.APIURL, "stream_id": LiveStream.id_for("maneuverability")}
     return render(request, "live_maneuverability.html", context)
 
 def live_durability(request):
-    context = {}
-    context["api_url"] = settings.APIURL
+    context = {"api_url": settings.APIURL, "stream_id": LiveStream.id_for("durability")}
     return render(request, "live_durability.html", context)
 
 @xframe_options_sameorigin  # the producer page shows it in frames

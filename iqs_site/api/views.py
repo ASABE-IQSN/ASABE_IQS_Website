@@ -15,7 +15,8 @@ from events.models import (
     EventTeam, EventTeamPhoto, TractorMedia, TractorInfo,
     DurabilityRun, DurabilityData, ManeuverabilityRun,
     PerformanceEventMedia, TeamInfo,
-    ScoreCategoryInstance, ScoreSubCategoryInstance, ScoreSubCategoryScore, Report
+    ScoreCategoryInstance, ScoreCategoryScore, ScoreSubCategoryInstance,
+    ScoreSubCategoryScore, Report
 )
 from schedule.models import ScheduleItem
 from techin.models import (
@@ -43,7 +44,7 @@ from .pagination import StandardPagination
 @permission_classes([AllowAny])
 def event_list(request):
     events = (
-        Event.objects.all()
+        Event.objects.filter(enabled=True)
         .order_by("-event_datetime")
     )
     serializer = EventListSerializer(events, many=True)
@@ -92,48 +93,49 @@ def event_schedule(request, event_id):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def event_results(request, event_id):
-    """Full scoring breakdown: categories -> subcategories -> team scores."""
-    event = get_object_or_404(Event, pk=event_id)
+    """Each team's released scores: categories -> subcategories -> scores.
 
-    cat_instances = (
+    Follows the same rules as the website's scores page: nothing until the
+    event's scores are released, and then only released categories.
+    """
+    event = get_object_or_404(Event, pk=event_id)
+    if not event.scores_released:
+        return Response({"event_id": event_id, "scores_released": False, "categories": []})
+
+    def scores(rows):
+        return [{"team_id": s.team_id, "team_name": s.team.team_name, "score": s.score}
+                for s in rows]
+
+    categories = (
         ScoreCategoryInstance.objects
         .filter(event=event, released=True)
         .select_related("score_category")
-        .order_by("score_category__category_name")
-    )
-
-    result = []
-    for ci in cat_instances:
-        subcat_instances = (
-            ScoreSubCategoryInstance.objects
-            .filter(event=event)
-            .select_related("score_subcategory")
+        .prefetch_related(
+            Prefetch("team_scores", queryset=ScoreCategoryScore.objects
+                     .select_related("team").order_by("-score", "team__team_name")),
+            Prefetch("subcategory_instances", queryset=ScoreSubCategoryInstance.objects
+                     .filter(released=True).select_related("score_subcategory")
+                     .order_by("pk")),
+            Prefetch("subcategory_instances__team_scores", queryset=ScoreSubCategoryScore.objects
+                     .select_related("team").order_by("-score", "team__team_name")),
         )
-        subcats = []
-        for si in subcat_instances:
-            scores = (
-                ScoreSubCategoryScore.objects
-                .filter(subcategory=si)
-                .select_related("team")
-                .order_by("team__team_name")
-            )
-            subcats.append({
-                "subcategory_name": si.score_subcategory.subcategory_name,
-                "max_points": si.max_points,
-                "released": si.released,
-                "scores": [
-                    {"team_id": s.team_id, "team_name": s.team.team_name,
-                     "score_id": s.score_subcategory_score_id}
-                    for s in scores
-                ],
-            })
-        result.append({
-            "category_name": ci.score_category.category_name,
-            "max_points": ci.max_points,
-            "subcategories": subcats,
-        })
-
-    return Response({"event_id": event_id, "categories": result})
+        .order_by("display_order", "score_category__category_name")
+    )
+    return Response({
+        "event_id": event_id,
+        "scores_released": True,
+        "categories": [{
+            "category_name": c.score_category.category_name,
+            "max_points": c.max_points,
+            "scores": scores(c.team_scores.all()),
+            "subcategories": [{
+                "subcategory_name": s.score_subcategory.subcategory_name,
+                "max_points": s.max_points,
+                "released": s.released,
+                "scores": scores(s.team_scores.all()),
+            } for s in c.subcategory_instances.all()],
+        } for c in categories],
+    })
 
 
 @api_view(["GET"])
@@ -211,7 +213,10 @@ def event_maneuverability(request, event_id):
 @permission_classes([AllowAny])
 def team_list(request):
     """All teams grouped by class."""
-    team_qs = Team.objects.select_related("team_class").order_by("team_name")
+    nicknames = Prefetch("teaminfo_set", to_attr="_prefetched_info",
+                         queryset=TeamInfo.objects.filter(info_type=TeamInfo.InfoTypes.NICKNAME))
+    team_qs = (Team.objects.select_related("team_class")
+               .prefetch_related(nicknames).order_by("team_name"))
     team_classes = (
         TeamClass.objects
         .prefetch_related(
@@ -230,8 +235,8 @@ def team_list(request):
         })
 
     # Add unclassified teams
-    unclassified = Team.objects.filter(team_class__isnull=True).order_by("team_name")
-    if unclassified.exists():
+    unclassified = list(team_qs.filter(team_class__isnull=True))
+    if unclassified:
         result.append({
             "team_class_id": None,
             "name": "Unclassified",
