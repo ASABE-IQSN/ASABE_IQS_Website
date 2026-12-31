@@ -98,6 +98,34 @@ class LandingTests(LiveTestCase):
             self.assertEqual(views._event_now().date(), datetime.date(2026, 5, 29))
 
 
+class HookLeadersTests(LiveTestCase):
+    URL = "/live/api/hook_leaders"
+
+    def test_top_five_of_one_hook(self):
+        hook, other = [Hook.objects.create(event=self.event, hook_name=f"Hook {i}") for i in (1, 2)]
+
+        def pull(i, distance, hook=hook, state="COMPLETED"):
+            return Pull.objects.create(event=self.event, hook=hook, team=self.teams[i], run_order=i,
+                                       state=state, final_distance=distance)
+        for i, distance in enumerate([100, 150.126, 90, 120, 110, 80]):
+            pull(i, distance)
+        pull(0, 130)                      # a second pull counts once, at its best
+        pull(7, 300, hook=other)
+        pull(8, 200, state="SCRATCHED")
+        waiting = pull(9, None, state="SCHEDULED")
+        answer = self.client.get(self.URL, {"pull_id": waiting.pk}).json()
+        self.assertEqual((answer["hook_id"], answer["hook_name"]), (hook.pk, "Hook 1"))
+        self.assertEqual([(x["team_name"], x["distance"]) for x in answer["leaders"]],
+                         [("Team 2", 150.13), ("Team 1", 130), ("Team 4", 120), ("Team 5", 110), ("Team 3", 90)])
+        self.assertEqual(self.client.get(self.URL, {"hook_id": hook.pk}).json(), answer)
+
+    def test_no_hook(self):
+        nothing = {"hook_id": None, "hook_name": None, "leaders": []}
+        for params in ({}, {"hook_id": 999}, {"pull_id": 999}):
+            self.assertEqual(self.client.get(self.URL, params).json(), nothing)
+        self.assertEqual(self.client.get(self.URL, {"hook_id": "x"}).status_code, 400)
+
+
 class PullEtaTests(LiveTestCase):
     def test_event_side_states(self):
         hook = Hook.objects.create(event=self.event, hook_name="Hook 1")

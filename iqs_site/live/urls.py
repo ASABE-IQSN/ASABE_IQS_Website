@@ -6,6 +6,7 @@ app_name = "live"
 urlpatterns = [
     path('', views.live_landing, name='landing'),
     path('api/leaderboard.json', views.live_leaderboard_json, name='api_leaderboard'),
+    path('api/hook_leaders', views.live_hook_leaders, name='api_hook_leaders'),
     path('api/runs.json', views.live_runs_json, name='api_runs'),
     path('api/techin.json', views.live_techin_json, name='api_techin'),
     path('api/state', views.live_state, name='api_state'),
