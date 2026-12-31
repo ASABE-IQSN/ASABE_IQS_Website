@@ -18,7 +18,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, OUT, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
-from . import devices, run_state
+from . import devices, rules, run_state
 from django.conf import settings
 from django.db.models import Max
 from compforms.models import OverlayScene
@@ -398,7 +398,8 @@ def live_state_runs(request):
     run_state.check_clock()
     # The state first: if a change lands in between, its live message brings the page back.
     state = run_state.message(staff=True)
-    res = JsonResponse({"state": state, **run_state.run_lists()})
+    res = JsonResponse({"state": state, **run_state.run_lists(),
+                        "engines": devices.engines(), "auto_works": rules.is_alive()})
     res["Cache-Control"] = "no-store"
     return res
 

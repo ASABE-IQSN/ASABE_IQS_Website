@@ -17,8 +17,8 @@ from django.db.models import Max
 from django.utils import timezone
 
 from events.models import (
-    DurabilityRun, Event, EventTeam, Hook, ManeuverabilityRun, Pull, TractorEvent)
-from events.run_states import DNC, DONE, OUT, UPCOMING, current_name
+    DurabilityRun, Event, EventTeam, Hook, ManeuverabilityRun, Pull, Team, TractorEvent)
+from events.run_states import DNC, DONE, OUT, SCRATCHED, UPCOMING, current_name
 from events.tasks import recompute_pull_etas
 
 from .models import LiveState, StateChange
@@ -31,8 +31,8 @@ MODELS = {
     "maneuverability": ManeuverabilityRun,
     "durability": DurabilityRun,
 }
-# What can be switched between auto and manual. Only durability's "finish" does
-# anything until there are auto rules.
+# What can be switched between auto and manual. In auto, live/rules.py passes on
+# what the site reports, with the actions in FROM_SITE.
 AUTO_ITEMS = {
     "pull": ("team", "start_stop"),
     "maneuverability": ("team",),
@@ -49,7 +49,13 @@ EMPTY = {
     "ended_at": None,
     "auto": {},
     "flags": [],
+    # Only for the auto rules:
+    "running_since": None,  # when the track last went to running
+    "engine_hold": False,  # held because the engine went off, not by an operator
+    "kept": None,  # {"run_id", "team_id"}: an operator said this engine is fine here
+    "last_team_id": None,  # whose tractor the last run had, which may not have left yet
 }
+PRIVATE = ("open", "running_since", "engine_hold", "kept", "last_team_id")
 CLOCK_S = 20 * 60
 # The durability clock. While it runs, `remaining_s` was true at `as_of` (Unix
 # time) and screens count down from there. While it is stopped, `as_of` is None.
@@ -166,6 +172,7 @@ def message(state=None, staff=False):
         if staff:
             section["flags"] = run["flags"]
             section["open"] = run["open"]
+            section["engine_hold"] = run["engine_hold"]
         out[kind] = section
     return out
 
@@ -176,7 +183,7 @@ def run_lists():
     out = {"event_name": event.event_name if event else None, "hooks": [],
            "teams": [], "runs": {}}
     for kind, model in MODELS.items():
-        fields = ["pk", "state", "run_order", "team__team_name", "team__team_number"]
+        fields = ["pk", "state", "run_order", "team_id", "team__team_name", "team__team_number"]
         if kind == "pull":
             fields.append("hook_id")
         rows = list(model.objects.filter(event=event).order_by("run_order", "pk")
@@ -184,7 +191,7 @@ def run_lists():
         arrived = _checked_in(kind, [(row["pk"], row["state"]) for row in rows])
         out["runs"][kind] = [
             {"run_id": row["pk"], "state": current_name(row["state"]),
-             "run_order": row["run_order"], "team_name": row["team__team_name"],
+             "run_order": row["run_order"], "team_id": row["team_id"], "team_name": row["team__team_name"],
              "team_number": row["team__team_number"], "hook_id": row.get("hook_id"),
              "checked_in": row["pk"] in arrived}
             for row in rows]
@@ -236,7 +243,7 @@ def _select(kind, run, row):
     if run["open"]:
         raise Refused("Finish the current run or mark it DNC first.")
     over = row.state in DONE | DNC
-    run.update(run_id=row.pk, track="stopped", flags=[], ended_at=None,
+    run.update(run_id=row.pk, track="stopped", ended_at=None,
                started_at=_first_start(kind, row) if over else None)
     if kind == "pull":
         run["hook_id"] = row.hook_id
@@ -270,7 +277,7 @@ def _start(state, kind, run, data):
         run.update(open=True, started_at=now, ended_at=None)
         _save_row(row, "RUNNING",
                   **({"start_time": int(now), "end_time": None} if kind == "pull" else {}))
-    run["track"] = "running"
+    run.update(track="running", running_since=time.time())
 
 
 def _reopen(state, kind, run, data):
@@ -279,7 +286,7 @@ def _reopen(state, kind, run, data):
     if run["open"] or row.state not in DONE | DNC:
         raise Refused("Only a run that is over can be reopened.")
     _check_track_free(kind, state)
-    run.update(open=True, track="running", ended_at=None,
+    run.update(open=True, track="running", running_since=time.time(), ended_at=None,
                started_at=run["started_at"] or time.time())
     _save_row(row, "RUNNING",
               **({"start_time": int(run["started_at"]), "end_time": None}
@@ -314,6 +321,7 @@ def _stop(state, kind, run, data):
 def _end(state_name, kind, run, row, at=None):
     fields = {}
     if run["open"]:
+        run["last_team_id"] = _engine_team(run, row)
         run.update(open=False, track="stopped", ended_at=at or time.time())
         if kind == "durability":
             run["clock"] = _stopped(run["clock"], run["ended_at"])
@@ -330,6 +338,8 @@ def _dnc(state, kind, run, data):
     row = _current(state, kind, run, data, must_be_open=False)
     if not run["open"] and row.state in DONE | OUT:
         raise Refused("This run is already over.")
+    if not run["open"]:
+        _drop_flags(run, row.pk)  # it never ran, so there is no team to correct
     _end("DNC", kind, run, row)
 
 
@@ -362,7 +372,8 @@ def _set_hook(state, kind, run, data):
         return
     if run["open"]:
         raise Refused("Finish the current run or mark it DNC first.")
-    run.update({**copy.deepcopy(EMPTY), "auto": run["auto"], "hook_id": hook_id})
+    kept = {k: run[k] for k in ("auto", "flags", "last_team_id")}
+    run.update({**copy.deepcopy(EMPTY), **kept, "hook_id": hook_id})
 
 
 def _set_auto(state, kind, run, data):
@@ -375,8 +386,18 @@ def _set_auto(state, kind, run, data):
         run["auto"] = {**run["auto"], item: value}
 
 
+def _drop_flags(run, *run_ids):
+    run["flags"] = [f for f in run["flags"] if f.get("run_id") not in run_ids]
+
+
 def _clear_flag(state, kind, run, data):
-    run["flags"] = [f for f in run["flags"] if f["kind"] != data.get("kind")]
+    """The run's team is right. The same engine doesn't raise the flag for it again."""
+    cleared = [f for f in run["flags"] if f["kind"] == data.get("kind")
+               and data.get("run_id") in (None, f.get("run_id"))]
+    run["flags"] = [f for f in run["flags"] if f not in cleared]
+    for flag in cleared:
+        if flag.get("detected_team_id"):
+            run["kept"] = {"run_id": flag["run_id"], "team_id": flag["detected_team_id"]}
 
 
 def _clock_of(state, kind, run, data):
@@ -453,12 +474,157 @@ def _add_run(state, kind, run, data):
     last = rows.filter(**where).aggregate(last=Max("run_order"))["last"] or 0
     row = model.objects.create(
         event_id=state.event_id, team_id=team_id, run_order=last + 1, state="SCHEDULED",
-        tractor_id=TractorEvent.objects.filter(event_id=state.event_id, team_id=team_id)
-        .values_list("tractor_id", flat=True).first(),
+        tractor_id=_tractor_id(state.event_id, team_id),
         updated_at=timezone.now(), updated_by_source="website", **where)
     return row, {"added": False}, {"added": True}
 
 
+def _tractor_id(event_id, team_id):
+    return (TractorEvent.objects.filter(event_id=event_id, team_id=team_id)
+            .values_list("tractor_id", flat=True).first())
+
+
+def _set_team(state, kind, run, data):
+    """Correct the team of a run that has started, such as when the wrong one pulled.
+
+    If that team still has a run to come (on the same hook), the two swap, so each
+    still gets its turn.
+    """
+    row = _find(kind, data.get("run_id", run["run_id"]), state.event_id)
+    team_id = data.get("team_id")
+    if row.state in UPCOMING | OUT:
+        raise Refused("This run hasn't started. Get the right team's run ready instead.")
+    entry = EventTeam.objects.select_related("team").filter(
+        event_id=state.event_id, team_id=team_id if type(team_id) is int else None).first()
+    if entry is None:
+        raise Refused("Choose a team that is in the active event.")
+    if row.team_id == team_id:
+        return None
+    was, now = {"team": row.team.team_name}, {"team": entry.team.team_name}
+    has_tractor = hasattr(row, "tractor_id")
+    others = MODELS[kind].objects.filter(
+        event_id=state.event_id, team_id=team_id, state__in=UPCOMING)
+    if kind == "pull":
+        others = others.filter(hook_id=row.hook_id)
+    other = others.order_by("run_order", "pk").first()
+    if other:
+        fields = {"team_id": row.team_id, **({"tractor_id": row.tractor_id} if has_tractor else {})}
+        tractor_id = other.tractor_id if has_tractor else None
+        _save_row(other, other.state, **fields)
+        now["swapped_with_run"] = other.pk
+        was["swapped_with_run"] = None
+    else:
+        tractor_id = _tractor_id(state.event_id, team_id) if has_tractor else None
+    row.team = entry.team
+    _save_row(row, row.state, **({"team_id": team_id, "tractor_id": tractor_id}
+                                 if has_tractor else {"team_id": team_id}))
+    _drop_flags(run, row.pk, *([other.pk] if other else []))
+    return row, was, now
+
+
+# ── What the site reports, passed on by live/rules.py ──────────────────────────
+# In manual these change nothing. They check everything again here, because an
+# operator may have pressed something since.
+
+def _expected(state, kind, run):
+    """The run whose tractor should be here: the current one, or the next if that's over."""
+    model = MODELS[kind]
+    row = model.objects.filter(pk=run["run_id"]).first() if run["run_id"] else None
+    if row is None or (not run["open"] and row.state in DONE | OUT):
+        row = model.objects.filter(pk=_next_run_id(kind, state.event_id, run)).first()
+    return row
+
+
+def _is_engine_of(run, row, team_ids):
+    kept = run["kept"] or {}
+    return row.team_id in team_ids or (
+        kept.get("run_id") == row.pk and kept["team_id"] in team_ids)
+
+
+def _engine_team(run, row):
+    """The team whose tractor was in this run, as far as we know."""
+    for flag in run["flags"]:
+        if flag.get("run_id") == row.pk and flag.get("detected_team_id"):
+            return flag["detected_team_id"]
+    kept = run["kept"] or {}
+    return kept["team_id"] if kept.get("run_id") == row.pk else row.team_id
+
+
+def _engine_seen(state, kind, run, data):
+    """An engine is connected. Picks the expected run, or flags another team's engine."""
+    team_ids = data["team_ids"]
+    if not _auto(kind, run)["team"] or not team_ids:
+        return
+    row = _expected(state, kind, run)
+    if row is None:
+        return
+    selected = row.pk == run["run_id"]
+    if not run["open"] and run["last_team_id"] in team_ids and not (
+            selected and row.team_id in team_ids):
+        return  # it just ran, and hasn't left yet
+    if _is_engine_of(run, row, team_ids):
+        _drop_flags(run, row.pk)
+        _select(kind, run, row)
+        return
+    team_id = team_ids[0]
+    if any(f.get("run_id") == row.pk and f.get("detected_team_id") == team_id for f in run["flags"]):
+        return
+    _drop_flags(run, row.pk)
+    team = Team.objects.filter(pk=team_id).first()
+    run["flags"] = [*run["flags"], {
+        "kind": "wrong_team", "run_id": row.pk, "expected_team_id": row.team_id,
+        "detected_team_id": team_id, "detected_team_name": team.team_name if team else None,
+        "since": time.time()}]
+
+
+def _sled_pulling(state, kind, run, data):
+    """The sled went from resetting or stopped to pulling."""
+    if kind != "pull" or not _auto(kind, run)["start_stop"] or run["track"] == "running":
+        return
+    if run["run_id"] is None:
+        raise Refused("No run is selected.")
+    _start(state, kind, run, {})
+
+
+def _sled_stopped(state, kind, run, data):
+    """The sled has been stopped and still since `at`. It last pulled at `pulling_at`."""
+    if kind != "pull" or not _auto(kind, run)["start_stop"] or run["track"] != "running":
+        return
+    if data["pulling_at"] <= (run["running_since"] or 0):
+        raise Refused("The sled hasn't pulled since this run started.")
+    _end("COMPLETED", kind, run, _current(state, kind, run, {}),
+         at=max(data["at"], run["running_since"]))
+
+
+def _engine_on(state, kind, run, data):
+    """The engine is running, in a tractor of one of `team_ids`."""
+    if kind != "durability" or not _auto(kind, run)["start_stop"] or run["run_id"] is None:
+        return
+    if run["open"]:
+        # A run that an operator held or stopped is theirs to resume.
+        if run["engine_hold"]:
+            _start(state, kind, run, {})
+        return
+    row = _find(kind, run["run_id"], state.event_id)
+    if row.state in UPCOMING and _is_engine_of(run, row, data["team_ids"]):
+        _start(state, kind, run, {})
+
+
+def _engine_off(state, kind, run, data):
+    """The engine reports that it isn't turning. Losing its connection doesn't count."""
+    if kind == "durability" and _auto(kind, run)["start_stop"] and run["track"] == "running":
+        run.update(track="held", engine_hold=True)
+
+
+# Only sent by the website itself, never by a button.
+FROM_SITE = {
+    "clock_out": _clock_out,
+    "engine_seen": _engine_seen,
+    "sled_pulling": _sled_pulling,
+    "sled_stopped": _sled_stopped,
+    "engine_on": _engine_on,
+    "engine_off": _engine_off,
+}
 ACTIONS = {
     "select_run": _select_run,
     "set_next": _set_next,
@@ -474,18 +640,32 @@ ACTIONS = {
     "clock_start": _clock_start,
     "clock_stop": _clock_stop,
     "clock_reset": _clock_reset,
-    "clock_out": _clock_out,
     "check_in": _check_in,
     "undo_check_in": _undo_check_in,
     "add_run": _add_run,
+    "set_team": _set_team,
 }
+
+
+def _tidy(state, kind, run):
+    """Drop what a change has made out of date."""
+    if run["track"] != "held":
+        run["engine_hold"] = False
+    if run["flags"]:
+        # A flag about a run that has started stays until someone deals with it. One
+        # about a run still to come only matters while that run is expected.
+        row = _expected(state, kind, run)
+        to_come = set(MODELS[kind].objects.filter(
+            pk__in=[f.get("run_id") for f in run["flags"]], state__in=UPCOMING | {SCRATCHED})
+            .values_list("pk", flat=True)) - {row.pk if row else None}
+        _drop_flags(run, *to_come)
 
 
 def _summary(state, kind, run):
     """What the history compares before and after a change."""
     row = (MODELS[kind].objects.select_related("team").filter(pk=run["run_id"]).first()
            if run["run_id"] else None)
-    return ({**{k: v for k, v in run.items() if k != "open"},
+    return ({**{k: v for k, v in run.items() if k not in PRIVATE},
              "state": current_name(row.state) if row else None,
              "next_run_id": _next_run_id(kind, state.event_id, run)},
             row.team.team_name if row else "")
@@ -508,7 +688,9 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
     """
     if not isinstance(kind, str) or kind not in MODELS:
         raise Refused(f"event must be one of: {', '.join(MODELS)}.")
-    if not isinstance(action, str) or action not in ACTIONS:
+    change = {**ACTIONS, **(FROM_SITE if by_device else {})}.get(
+        action if isinstance(action, str) else None)
+    if change is None:
         raise Refused(f"action must be one of: {', '.join(ACTIONS)}.")
 
     LiveState.objects.get_or_create(pk=1)
@@ -529,7 +711,8 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
         run = copy.deepcopy(before)
         old, _ = _summary(state, kind, before)
         # Actions on a run that needn't be the current one say which, and what changed.
-        other = ACTIONS[action](state, kind, run, data)
+        other = change(state, kind, run, data)
+        _tidy(state, kind, run)
         new, team_name = _summary(state, kind, run)
         changed = [k for k in new if new[k] != old[k]]
         if not changed and not other:
@@ -546,7 +729,7 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
             team_name=row.team.team_name if row else team_name,
             old={**{k: old[k] for k in changed}, **was}, new={**{k: new[k] for k in changed}, **now},
             made_by=made_by, by_device=by_device)
-        if "hook_id" in changed and run["hook_id"]:
+        if ("hook_id" in changed or (kind == "pull" and action == "set_team")) and run["hook_id"]:
             # Up Next on the overlay follows the schedule that was published last.
             transaction.on_commit(
                 lambda: recompute_pull_etas.delay(run["hook_id"]), robust=True)
@@ -559,7 +742,9 @@ def act(kind, action, data, made_by, seen_seq=None, by_device=False):
                     countdown=max(0, end - time.time()) + 0.5),
                 robust=True)
 
-    relay = (run["run_id"], _old_status(kind, run)) != (before["run_id"], _old_status(kind, before))
+    # A new team has to be told too, because the live pages get its name with the status.
+    relay = action == "set_team" or (
+        (run["run_id"], _old_status(kind, run)) != (before["run_id"], _old_status(kind, before)))
     return publish(kind if relay else None)
 
 
