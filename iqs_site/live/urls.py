@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/techin.json', views.live_techin_json, name='api_techin'),
     path('api/state', views.live_state, name='api_state'),
     path('api/state/action', views.live_state_action, name='api_state_action'),
+    path('api/state/fob', views.live_state_fob, name='api_state_fob'),
     path('api/state/runs', views.live_state_runs, name='api_state_runs'),
     path('api/devices', views.live_devices, name='api_devices'),
     path('sensors', views.sensors, name='sensors'),

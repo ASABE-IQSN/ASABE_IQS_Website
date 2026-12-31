@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import DeviceKey
+from .models import DeviceKey, KeyFob
 
 
 class DeviceKeyAdminTests(TestCase):
@@ -37,3 +37,12 @@ class DeviceKeyAdminTests(TestCase):
     def test_only_people_with_permission(self):
         self.client.force_login(get_user_model().objects.create_user("staff", is_staff=True))
         self.assertEqual(self.client.get(reverse("admin:devices_devicekey_add")).status_code, 403)
+
+    def test_key_fob(self):
+        page = self.client.post(reverse("admin:devices_keyfob_add"),
+                                {"name": "fob-pull-1", "event": "pull", "active": "on"})
+        self.assertContains(page, reverse("admin:devices_keyfob_changelist"))
+        key = re.search(r'value="([0-9a-f]{64})"', page.content.decode()).group(1)
+        fob = KeyFob.objects.get()
+        self.assertEqual((fob.event, fob.key_hash), ("pull", hashlib.sha256(key.encode()).hexdigest()))
+        self.assertFalse(DeviceKey.objects.exists())
