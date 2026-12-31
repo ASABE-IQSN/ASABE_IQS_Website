@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Copy this key into the device's settings now. It won't be shown again. If it gets lost, turn it off and add a new one.</p>
+<p><input type="text" readonly size="70" value="{{ key }}" aria-label="Device key" onfocus="this.select()"></p>
+<p><a href="{% url 'admin:devices_devicekey_changelist' %}">Back to device keys</a></p>
+{% endblock %}

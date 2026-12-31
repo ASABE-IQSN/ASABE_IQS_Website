@@ -109,6 +109,7 @@ INSTALLED_APPS = [
     "compforms",
     "engagement",
     "recording",
+    "devices",
     "storages",
     "sorl.thumbnail",
 ]
