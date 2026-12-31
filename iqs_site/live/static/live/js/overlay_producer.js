@@ -8,6 +8,7 @@
 const CARDS = [
   { key: "pull_hud", name: "Pull info", group: "Pull", data: () => readings("sled") },
   { key: "pull_chart", name: "Pull chart", group: "Pull", data: () => readings("sled") },
+  { key: "leaderboard", name: "Leaderboard", group: "Pull", data: leadersData },
   { key: "load_toad", name: "Load Toad", group: "Durability", data: () => readings("load_toad") },
   { key: "dur_hud", name: "Durability info", group: "Durability", data: () => runLive("dur_status", "durability") },
   { key: "dur_chart", name: "Durability chart", group: "Durability", data: () => readings("load_toad") },
@@ -21,7 +22,7 @@ const SETS = [
   ["Pull", ["pull_hud", "pull_chart"]],
   ["Durability", ["dur_hud", "dur_chart"]],
   ["Maneuverability", ["man_hud"]],
-  ["Between runs", ["tractor_card", "up_next"]],
+  ["Between runs", ["leaderboard", "tractor_card", "up_next"]],
 ];
 // Everything the overlay listens for, apart from the two this page decides on.
 const FORWARDED = [
@@ -38,6 +39,8 @@ let busy = false;
 let problem = "";
 let feed = null;
 let feedOpen = false;
+let hookLeaders = null;  // see watchHookLeaders in track.js
+const relay = new EventTarget();  // the feed's messages, also after it is replaced
 
 function message(name) {
   try { return JSON.parse(latest[name]) || {}; } catch (_) { return {}; }
@@ -60,6 +63,13 @@ function runLive(event, name) {
 function tractorData() {
   const info = message("info");
   return info.tractor_id ? [true, info.tractor_name || "Ready"] : [false, "This pull has no tractor set"];
+}
+
+function leadersData() {
+  if (!hookLeaders?.hook_id) return [false, "No hook chosen yet"];
+  const n = hookLeaders.leaders.length;
+  return n ? [true, `${hookLeaders.hook_name}, ${n === 1 ? "1 team" : `${n} teams`}`]
+    : [false, `${hookLeaders.hook_name} has no distances yet`];
 }
 
 function upNextData() {
@@ -334,6 +344,7 @@ function connect() {
   for (const name of FORWARDED) {
     on(name, (_, text) => {
       latest[name] = text;
+      relay.dispatchEvent(new MessageEvent(name, { data: text }));
       send("preview", name, text);
       send("stream", name, text);
     });
@@ -358,6 +369,7 @@ setInterval(() => {
   draw();
 }, 1000);
 
+watchHookLeaders(relay, answer => { hookLeaders = answer; draw(); });
 fitFrames();
 connect();
 loadResponses();

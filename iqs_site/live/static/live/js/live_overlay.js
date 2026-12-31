@@ -282,10 +282,13 @@ function startSSE() {
     try { handleDurClock(JSON.parse(e.data) || {}); } catch (_) {}
   });
 
-  // ── Maneuverability scene (HUD stub — no telemetry stream) ─────────
+  // ── Maneuverability scene (no telemetry stream) ───────────────────
   es.addEventListener("man_info", (e) => {
     try { handleManInfo(JSON.parse(e.data) || {}); } catch (_) {}
   });
+  watchRunTime(es, (seconds) => setManField("time", seconds === null ? "—" : fmtClock(seconds)));
+
+  watchHookLeaders(es, showLeaders);
 
   es.onerror = (err) => {
     // Browser auto-reconnects; this fires frequently during reconnect
@@ -621,6 +624,7 @@ const STATIC_CARD_IDS = {
   pull_hud:   "pullHud",
   pull_chart: "pullChartCard",
   load_toad:  "loadToadCard",
+  leaderboard: "leaderboardCard",
   dur_hud:    "durHud",
   dur_chart:  "durChartCard",
   man_hud:    "manHud",
@@ -670,6 +674,18 @@ function applyOverlayToggle(state) {
     if (pollCardTimeline) pollCardTimeline.kill();
     gsap.set(ocPollCard, { opacity: 0, visibility: "hidden" });
   }
+}
+
+// --- leaderboard card ---
+function showLeaders({ hook_name, leaders }) {
+  document.getElementById("lbHook").textContent = hook_name || "";
+  document.getElementById("lbList").innerHTML = leaders.map((x, i) => `
+      <div class="un-row">
+        <div class="un-order">${i + 1}</div>
+        <div class="un-team">${escapeHtml(x.team_name)}</div>
+        <div class="lb-distance">${x.distance.toFixed(1)} ft</div>
+      </div>
+    `).join("") || '<div class="un-empty">No distances yet</div>';
 }
 
 // --- up next card ---
@@ -981,7 +997,7 @@ function handleDurClock(clock) {
 }
 
 // =====================================================================
-// Maneuverability scene (HUD stub — man:info / man:status only, no chart)
+// Maneuverability scene (no chart: there are no readings)
 // =====================================================================
 const manFields = {};
 const manStatusPill = document.getElementById("manStatusPill");
