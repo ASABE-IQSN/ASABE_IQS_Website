@@ -114,11 +114,34 @@ class SavedRunTests(TransactionTestCase):
         self.sled((0.5, 1.5, 300, 4), (0, 1, 100, 0), (0.5, 1.5, 300, 4), (2.75, 0, 50, 9.5))
         self.record("ingest:pull:data", {"pull_id": None, "ts": T0 + 9, "speed": 9, "distance": 99})
         self.finish()
-        self.assertEqual(self.chart(), [(0, 1, 100, 0), (0.5, 1.5, 300, 4), (2.75, 0, 50, 9.5)])
+        self.assertEqual(self.chart(),
+                         [(0, 6.82, 100, 0), (0.5, 10.23, 300, 4), (2.75, 0, 50, 9.5)])
         self.pull.refresh_from_db()
         self.assertEqual((self.pull.final_distance, self.pull.top_speed, self.pull.start_time,
-                          self.pull.end_time), (9.5, 1.5, T0, T0 + 3))
+                          self.pull.end_time), (9.5, 10.23, T0, T0 + 3))
         self.assertFalse(self.saved().stale)
+
+    def test_speed_is_the_one_ingest_worked_out(self):
+        self.record("ingest:pull:data", {"pull_id": self.pull.pk, "ts": T0, "speed": 1,
+                                         "speed_mph": 6.5, "force": 1, "distance": 1})
+        self.finish()
+        self.assertEqual(self.chart()[0][1], 6.5)
+        self.assertTrue(results.speed_is_mph(self.pull.pk))
+
+    def test_a_pull_saved_before_speeds_were_in_mph(self):
+        """It is known to be the old kind, until it is saved again."""
+        self.sled((0, 1, 100, 1))
+        PullData.objects.create(pull=self.pull, pull_time=0, speed=1, chain_force=100, distance=1)
+        Pull.objects.filter(pk=self.pull.pk).update(top_speed=1, final_distance=1)
+        SavedRun.objects.filter(kind="pull").update(
+            stale=False, rows={"pull_data": 1}, results={"top_speed": 1, "final_distance": 1})
+        self.assertFalse(results.speed_is_mph(self.pull.pk))
+        SavedRun.objects.update(stale=True)
+        self.finish()
+        self.assertEqual(self.chart()[0][1], 6.82)
+        self.pull.refresh_from_db()
+        self.assertEqual(self.pull.top_speed, 6.82)
+        self.assertTrue(results.speed_is_mph(self.pull.pk))
 
     def test_waits_until_the_run_is_over(self):
         self.sled((0, 1, 100, 1))
@@ -140,7 +163,7 @@ class SavedRunTests(TransactionTestCase):
         self.finish()
         self.assertEqual([d for *_, d in self.chart()], [1, 3, 5])
         self.pull.refresh_from_db()
-        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (5, 3))
+        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (5, 20.45))
 
     def test_a_restarted_recorder_still_saves_the_run(self):
         self.sled((0, 1, 100, 1))
@@ -157,6 +180,7 @@ class SavedRunTests(TransactionTestCase):
         self.assertIsNone(self.pull.final_distance)
         self.assertIn("pull_data left alone", self.saved().note)
         self.assertEqual(self.saved().results["final_distance"], 1)  # to compare the two
+        self.assertFalse(results.speed_is_mph(self.pull.pk))
 
     def test_a_result_typed_in_by_hand_is_kept(self):
         self.sled((0, 1, 100, 1))
@@ -166,7 +190,7 @@ class SavedRunTests(TransactionTestCase):
             self.sled((t, 4, 100, 7))
             self.finish()
         self.pull.refresh_from_db()
-        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (1.25, 4))
+        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (1.25, 27.27))
         self.assertIn("final_distance kept", self.saved().note)
 
     def test_durability(self):

@@ -1260,7 +1260,7 @@ EXPLORE_SOURCES = {
         "fields": {
             "distance":    {"label": "Distance (ft)",     "unit": "ft"},
             "chain_force": {"label": "Chain Force (lbf)", "unit": "lbf"},
-            "speed":       {"label": "Speed (ft/s)",      "unit": "ft/s"},
+            "speed":       {"label": "Speed (mph)",       "unit": "mph"},
             "pull_time":   {"label": "Pull Time (s)",     "unit": "s"},
             "event_year":  {"label": "Event Year",        "unit": "yr"},
         },

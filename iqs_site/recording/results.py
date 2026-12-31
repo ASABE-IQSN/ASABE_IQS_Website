@@ -2,7 +2,8 @@
 
 The recorder saves every reading to the `rec_` tables. Once a run is over, this
 fills `pull_data`, `durability_data` and `engine_data` from them, and works out the
-run's results. It replaces the on-site `pull_recorder`, and stores the same values.
+run's results. It replaces the on-site `pull_recorder`, and stores the same values,
+except that it saves a pull's speed in mph (see `speed_is_mph`).
 
 A run is saved again when more readings for it arrive, so a late one is never lost.
 Two things are never overwritten: rows that something else put in those tables (such
@@ -22,6 +23,10 @@ from .models import (
 ENGINE_SIGNALS = ("eng_speed", "eng_percent_torque", "coolant_temp", "oil_press", "oil_temp",
                   "fuel_rate", "turbo_boost_press", "throttle_pos", "percent_load", "fuel_level")
 BATCH = 1000
+
+# The sled's `speed` is in ft/s, but 10 times too low. The live API makes the same
+# correction (SLED_SPEED_SCALE) and sends the result as `speed_mph`.
+SLED_SPEED_TO_MPH = 10 * 3600 / 5280
 
 
 def run_of(row):
@@ -67,6 +72,16 @@ def readings(model, fields, **run):
             rows.append((ts.timestamp(), *values))
             last = ts
     return rows
+
+
+def speed_is_mph(pull_id):
+    """Whether this pull's rows in pull_data are in mph.
+
+    If not, they hold the sled's own `speed`: those from pull_recorder, and those we
+    saved before 2027.
+    """
+    saved = SavedRun.objects.filter(kind="pull", run_id=pull_id).first()
+    return bool(saved) and saved.results.get("speed_unit") == "mph"
 
 
 # ── Writing ────────────────────────────────────────────────────────────────────
@@ -116,13 +131,20 @@ def _save_engine(saved, column):
     _replace(saved, EngineData, {column: saved.run_id}, ["time", column, *ENGINE_SIGNALS], rows)
 
 
+def _mph(speed, raw):
+    """The speed ingest worked out, so a saved pull matches what was shown live."""
+    mph = _number(raw.get("speed_mph"))
+    return round(speed * SLED_SPEED_TO_MPH, 2) if mph is None and speed is not None else mph
+
+
 def _save_pull(saved):
     pull = Pull.objects.filter(pk=saved.run_id).first()
     if pull is None:
         saved.note = "There is no such pull. "
         return
     _save_engine(saved, "pull_id")
-    sled = readings(PullDataPoint, ["speed", "force", "distance"], pull_id=pull.pk)
+    sled = [(ts, _mph(speed, raw), force, distance) for ts, speed, raw, force, distance
+            in readings(PullDataPoint, ["speed", "raw", "force", "distance"], pull_id=pull.pk)]
     if not sled:
         return
     start, end = sled[0][0], sled[-1][0]
@@ -132,15 +154,17 @@ def _save_pull(saved):
         columns.append("time")
         rows = [(*row, ts) for row, (ts, *_) in zip(rows, sled)]
 
-    # `speed` is stored as the sled sent it, as pull_recorder does.
     results = {
         "final_distance": max((r[3] for r in sled if r[3] is not None), default=None),
         "top_speed": max((r[1] for r in sled if r[1] is not None), default=None),
     }
     times = {"start_time": round(start), "end_time": round(end)}
+    unit = saved.results.get("speed_unit")
     if _replace(saved, PullData, {"pull_id": pull.pk}, columns, rows):
         _set_results(saved, pull, results, **times)
-    saved.results = {**results, **times}
+        unit = "mph"
+    # With no unit, the rows in pull_data aren't ours. `results` are always in mph.
+    saved.results = {**results, **times, **({"speed_unit": unit} if unit else {})}
 
 
 def has_time_column():
