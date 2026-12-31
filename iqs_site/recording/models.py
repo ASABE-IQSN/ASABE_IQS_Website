@@ -88,6 +88,19 @@ class DurabilityDataPoint(IngestRecord):
         indexes = [models.Index(fields=["run_id", "event_ts"])]
 
 
+class DurabilityClockReport(IngestRecord):
+    """Laps and the 20-minute clock, from lap_counter."""
+
+    run_id = models.IntegerField(null=True, blank=True)
+    lap_count = models.IntegerField(null=True, blank=True)
+    time_remaining = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        managed = True
+        db_table = "rec_dur_clock"
+        indexes = [models.Index(fields=["run_id", "event_ts"])]
+
+
 # --- Maneuverability --------------------------------------------------------
 
 class ManeuverabilityStatusEvent(IngestRecord):
@@ -152,3 +165,27 @@ class PylonPass(IngestRecord):
         managed = True
         db_table = "rec_pylon_pass"
         indexes = [models.Index(fields=["pylon_id", "event_ts"])]
+
+
+# --- What has been passed on to the website ---------------------------------
+
+class SavedRun(models.Model):
+    """A run whose readings go to the tables the website reads (see results.py)."""
+
+    kind = models.CharField(max_length=16)  # "pull" or "durability"
+    run_id = models.IntegerField()
+    stale = models.BooleanField(
+        "waiting to be saved", default=True,
+        help_text="Set when a reading arrives. Tick it to save the run again.")
+    rows = models.JSONField(default=dict)  # table -> how many rows we put there
+    results = models.JSONField(default=dict)  # what we worked out
+    note = models.TextField(blank=True, help_text="What was left alone, or went wrong.")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "rec_saved_runs"
+        constraints = [models.UniqueConstraint(fields=["kind", "run_id"], name="rec_saved_run")]
+        indexes = [models.Index(fields=["stale"], name="rec_saved_stale_idx")]
+
+    def __str__(self):
+        return f"{self.kind} {self.run_id}"

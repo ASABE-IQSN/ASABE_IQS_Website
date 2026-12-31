@@ -53,6 +53,11 @@ def _dur_data(p):
             "event_ts": _ts(p, "ts")}
 
 
+def _dur_clock(p):
+    return {"run_id": p.get("run_id"), "lap_count": p.get("lap_count"),
+            "time_remaining": p.get("time_remaining"), "event_ts": _ts(p, "ts")}
+
+
 def _man_status(p):
     return {"run_id": p.get("run_id"), "status": p.get("status"),
             "event_ts": _ts(p, "ts")}
@@ -84,6 +89,7 @@ REGISTRY = {
     "ingest:pull:data":    (models.PullDataPoint,              _pull_data),
     "ingest:dur:status":   (models.DurabilityStatusEvent,      _dur_status),
     "ingest:dur:data":     (models.DurabilityDataPoint,        _dur_data),
+    "ingest:dur:clock":    (models.DurabilityClockReport,      _dur_clock),
     "ingest:man:status":   (models.ManeuverabilityStatusEvent, _man_status),
     "ingest:load_toad":    (models.LoadToadDataPoint,          _load_toad),
     "ingest:engine:data":  (models.EngineDataPoint,            _engine_data),

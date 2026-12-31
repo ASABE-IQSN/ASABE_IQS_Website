@@ -3,9 +3,15 @@ from unittest import mock
 
 from django.db import OperationalError
 from django.test import TransactionTestCase
+from django.utils import timezone
 
+from events.models import (
+    DurabilityData, DurabilityRun, EngineData, Event, Hook, Pull, PullData, Team)
+from live.models import LiveState
+from recording import results
 from recording.management.commands.record_ingest import Command
-from recording.models import EngineDataPoint, LoadToadDataPoint, PullDataPoint, PylonPass
+from recording.models import (
+    EngineDataPoint, LoadToadDataPoint, PullDataPoint, PylonPass, SavedRun)
 from recording.streams import REGISTRY
 
 
@@ -59,3 +65,156 @@ class RecorderTests(TransactionTestCase):  # a failed insert would poison TestCa
         # stream ids are only unique within one stream
         models = [model for model, _ in REGISTRY.values()]
         self.assertEqual(len(models), len(set(models)))
+
+
+T0 = 1800000000
+
+
+class SavedRunTests(TransactionTestCase):
+    """What a finished run leaves in the tables the website reads."""
+
+    def setUp(self):
+        self.event = Event.objects.create(event_name="IQS", event_active=True)
+        self.team = Team.objects.create(team_name="A", team_number="1", team_abbreviation="A")
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        self.pull = Pull.objects.create(team=self.team, event=self.event, hook=hook)
+        self.dur = DurabilityRun.objects.create(team=self.team, event=self.event, run_order=1,
+                                                updated_at=timezone.now())
+        self.command = Command(stdout=mock.Mock())
+        self.sent = 0
+
+    def record(self, stream, *payloads):
+        entries = []
+        for p in payloads:
+            self.sent += 1
+            entries.append((f"{self.sent}-0", {"data": json.dumps(p)}))
+        self.command._persist(mock.Mock(), stream, entries)
+
+    def sled(self, *readings):
+        self.record("ingest:pull:data", *(
+            {"pull_id": self.pull.pk, "ts": T0 + t, "speed": v, "force": f, "distance": d}
+            for t, v, f, d in readings))
+
+    def finish(self, quiet=True):
+        """Let the recorder look for finished runs, as if the last reading was a while ago."""
+        if quiet:
+            self.command.last_reading = {}
+        self.command.next_check = 0
+        self.command._save_finished_runs()
+
+    def chart(self):
+        return list(PullData.objects.filter(pull=self.pull).order_by("data_id")
+                    .values_list("pull_time", "speed", "chain_force", "distance"))
+
+    def saved(self):
+        return SavedRun.objects.get(kind="pull")
+
+    def test_pull(self):
+        # Out of order, and with one reading sent twice.
+        self.sled((0.5, 1.5, 300, 4), (0, 1, 100, 0), (0.5, 1.5, 300, 4), (2.75, 0, 50, 9.5))
+        self.record("ingest:pull:data", {"pull_id": None, "ts": T0 + 9, "speed": 9, "distance": 99})
+        self.finish()
+        self.assertEqual(self.chart(), [(0, 1, 100, 0), (0.5, 1.5, 300, 4), (2.75, 0, 50, 9.5)])
+        self.pull.refresh_from_db()
+        self.assertEqual((self.pull.final_distance, self.pull.top_speed, self.pull.start_time,
+                          self.pull.end_time), (9.5, 1.5, T0, T0 + 3))
+        self.assertFalse(self.saved().stale)
+
+    def test_waits_until_the_run_is_over(self):
+        self.sled((0, 1, 100, 1))
+        self.finish(quiet=False)
+        self.assertEqual(self.chart(), [])
+        state = LiveState.objects.create(
+            pk=1, runs={"pull": {"run_id": self.pull.pk, "open": True, "track": "held"}})
+        self.finish()
+        self.assertEqual(self.chart(), [])
+        state.runs["pull"]["open"] = False
+        state.save()
+        self.finish()
+        self.assertEqual(len(self.chart()), 1)
+
+    def test_late_reading_is_added(self):
+        self.sled((0, 1, 100, 1), (2, 1, 100, 5))
+        self.finish()
+        self.sled((1, 3, 200, 3))
+        self.finish()
+        self.assertEqual([d for *_, d in self.chart()], [1, 3, 5])
+        self.pull.refresh_from_db()
+        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (5, 3))
+
+    def test_a_restarted_recorder_still_saves_the_run(self):
+        self.sled((0, 1, 100, 1))
+        self.command = Command(stdout=mock.Mock())
+        self.finish(quiet=False)
+        self.assertEqual(len(self.chart()), 1)
+
+    def test_rows_from_pull_recorder_are_left_alone(self):
+        self.sled((0, 1, 100, 1))
+        PullData.objects.create(pull=self.pull, distance=2, speed=2, chain_force=2, pull_time=0)
+        self.finish()
+        self.assertEqual(len(self.chart()), 1)
+        self.pull.refresh_from_db()
+        self.assertIsNone(self.pull.final_distance)
+        self.assertIn("pull_data left alone", self.saved().note)
+        self.assertEqual(self.saved().results["final_distance"], 1)  # to compare the two
+
+    def test_a_result_typed_in_by_hand_is_kept(self):
+        self.sled((0, 1, 100, 1))
+        self.finish()
+        Pull.objects.filter(pk=self.pull.pk).update(final_distance=1.25)
+        for t in (1, 2):  # still kept the second time
+            self.sled((t, 4, 100, 7))
+            self.finish()
+        self.pull.refresh_from_db()
+        self.assertEqual((self.pull.final_distance, self.pull.top_speed), (1.25, 4))
+        self.assertIn("final_distance kept", self.saved().note)
+
+    def test_durability(self):
+        def clock(t, laps, left):
+            return {"run_id": self.dur.pk, "ts": T0 + t, "lap_count": laps, "time_remaining": left}
+
+        self.record("ingest:dur:clock", clock(1, 0, 1200), clock(3, 1, 1198), clock(9, 0, 1200))
+        self.record("ingest:load_toad", *(
+            {"run_id": self.dur.pk, "ts": T0 + t, "speed": 2, "drive_pressure": p}
+            for t, p in ((0, 10), (4, 30), (2, 20), (5, None))))
+        self.finish()
+        self.assertEqual(
+            list(DurabilityData.objects.order_by("durability_data_id")
+                 .values_list("speed", "pressure", "power", "lap_count", "time_remaining")),
+            [(2, 10, 20, None, None), (2, 20, 40, 0, 1200), (2, 30, 60, 1, 1198)])
+        self.dur.refresh_from_db()
+        self.assertEqual(self.dur.total_laps, 1)
+
+    def test_engine(self):
+        for kind, run in (("pull", self.pull), ("durability", self.dur), (None, None)):
+            self.record("ingest:engine:data", {"run_type": kind, "run_id": run and run.pk,
+                                               "ts": T0, "eng_speed": 2100, "oil_temp": "hot"})
+        self.finish()
+        self.assertEqual(
+            sorted(EngineData.objects.values_list("time", "eng_speed", "oil_temp", "pull_id",
+                                                  "durability_run_id"), key=str),
+            sorted([(T0, 2100, None, self.pull.pk, None), (T0, 2100, None, None, self.dur.pk)],
+                   key=str))
+
+    def test_one_bad_run_does_not_stop_the_others(self):
+        self.record("ingest:pull:data", {"pull_id": 999, "ts": T0}, {"pull_id": "x", "ts": T0})
+        self.sled((0, 1, 100, 1))
+        real = results._SAVE["pull"]
+
+        def save(saved):
+            if saved.run_id == 999:
+                raise ValueError("broken")
+            real(saved)
+
+        with mock.patch.dict(results._SAVE, pull=save):
+            self.finish()
+        self.assertIn("broken", SavedRun.objects.get(run_id=999).note)
+        self.assertEqual(len(self.chart()), 1)
+        self.assertFalse(SavedRun.objects.filter(stale=True).exists())
+
+    def test_a_page_with_no_chart_yet_is_not_cached(self):
+        url = f"/pulls/{self.pull.pk}"
+        self.assertIn("no-store", self.client.get(url, follow=True)["Cache-Control"])
+        self.sled((0, 1, 100, 1))
+        self.finish()
+        self.assertNotIn("no-store", self.client.get(url, follow=True)["Cache-Control"])

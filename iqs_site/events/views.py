@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.text import slugify
+from django.utils.cache import add_never_cache_headers
 from django.views.decorators.cache import cache_page
 from django.db.models import Prefetch, OuterRef, Subquery
 from django.db.models.functions import Coalesce
@@ -1027,6 +1028,13 @@ def event_detail(request, event_id):
     }
     return render(request, "events/event_detail.html", context)
 
+def _keep_fresh(response, run, has_data):
+    """Don't cache a run's page while its chart may still be on its way."""
+    if not has_data and run.event and run.event.event_active:
+        add_never_cache_headers(response)
+    return response
+
+
 @cache_page(300)
 def pull_detail(request, pull_id):
     pull = (
@@ -1090,7 +1098,7 @@ def pull_detail(request, pull_id):
         "active_page": "events",
     }
 
-    return render(request, "events/pull_detail.html", context)
+    return _keep_fresh(render(request, "events/pull_detail.html", context), pull, has_data)
 
 @cache_page(300)
 def durability_run_detail(request, run_id: int):
@@ -1171,7 +1179,8 @@ def durability_run_detail(request, run_id: int):
         "active_page": "events",
     }
 
-    return render(request, "events/durability_run_detail.html", context)
+    return _keep_fresh(render(request, "events/durability_run_detail.html", context),
+                       durability_run, has_data)
 
 @cache_page(300)
 def maneuverability_run_detail(request, run_id: int):

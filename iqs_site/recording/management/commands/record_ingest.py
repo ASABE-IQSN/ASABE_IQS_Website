@@ -1,5 +1,7 @@
 """Save every reading that ingest receives, by draining its Redis Streams.
 
+When a run is over, also fill the tables the website reads (see recording/results.py).
+
 Run as its own long-lived service:
 
     python manage.py record_ingest
@@ -23,11 +25,19 @@ import time
 import redis
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.db import DatabaseError, DataError, Error, close_old_connections, connection
+from django.db import (
+    DatabaseError, DataError, Error, InterfaceError, OperationalError, close_old_connections,
+    connection)
 
+from recording import results
+from recording.models import SavedRun
 from recording.streams import REGISTRY
 
 GROUP = "recorder"
+
+# A run is over once run control has ended it and no reading has come for this long.
+# Runs that run control doesn't have open only need the second part.
+QUIET_S = 5
 
 # Errors that mean "this row is bad". Anything else means the database is, and the
 # readings have to wait until it works again.
@@ -55,6 +65,11 @@ def _decode(text):
 
 class Command(BaseCommand):
     help = "Consume ingest Redis Streams and persist telemetry via the ORM."
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.last_reading = {}  # (kind, run_id) -> when we last got one, for unsaved runs
+        self.next_check = 0  # when to look for finished runs again
 
     def add_arguments(self, parser):
         parser.add_argument("--redis-url", default=getattr(settings, "REDIS_URL", None),
@@ -116,6 +131,7 @@ class Command(BaseCommand):
             batches = [(key, entries) for key, entries in resp or [] if entries]
             for key, entries in batches:
                 saved += self._persist(r, key, entries)
+            self._save_finished_runs()
             if batches:
                 continue
             if position == "0":
@@ -148,6 +164,8 @@ class Command(BaseCommand):
                 columns = {}
             rows.append(model(stream_id=entry_id, raw=payload, **columns))
 
+        # Before the readings are saved, so a crash in between can't lose the mark.
+        self._mark_runs(rows)
         try:
             model.objects.bulk_create(rows)
             saved = len(rows)
@@ -157,6 +175,41 @@ class Command(BaseCommand):
             saved = sum(self._save_one(stream_key, model, row) for row in rows)
         r.xack(stream_key, GROUP, *[entry_id for entry_id, _ in entries])
         return saved
+
+    def _mark_runs(self, rows):
+        """Note which runs these readings are for, so they get saved when they end."""
+        for run in {results.run_of(row) for row in rows} - {None}:
+            if run not in self.last_reading:
+                kind, run_id = run
+                try:
+                    SavedRun.objects.update_or_create(kind=kind, run_id=run_id,
+                                                      defaults={"stale": True})
+                except BAD_ROW as e:
+                    self._log(f"{kind} {run_id} can't be a run: {e!r}")
+                    continue
+            self.last_reading[run] = time.monotonic()
+
+    def _save_finished_runs(self):
+        now = time.monotonic()
+        if now < self.next_check:
+            return
+        self.next_check = now + 1
+        for saved in SavedRun.objects.filter(stale=True):
+            run = (saved.kind, saved.run_id)
+            if now - self.last_reading.get(run, -math.inf) < QUIET_S or results.is_open(*run):
+                continue
+            started = time.monotonic()
+            try:
+                results.save_run(saved)
+            except (OperationalError, InterfaceError):
+                raise  # the database is away or busy, so try again
+            except Exception as e:  # noqa: BLE001 - one bad run must not stop the recorder
+                SavedRun.objects.filter(pk=saved.pk).update(stale=False, note=f"Failed: {e!r}")
+                self._log(f"can't save {saved} for the website: {e!r}")
+            else:
+                self._log(f"{saved} is on the website after {time.monotonic() - started:.1f} s. "
+                          f"{saved.results} {saved.note}".rstrip())
+            self.last_reading.pop(run, None)
 
     def _save_one(self, stream_key, model, row):
         raw_only = model(stream_id=row.stream_id, raw=row.raw)
