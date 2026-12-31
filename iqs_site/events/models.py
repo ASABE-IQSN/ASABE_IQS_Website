@@ -302,6 +302,8 @@ class PerformanceEventMedia(models.Model):
     class MediaTypes(models.IntegerChoices):
         YOUTUBE_VIDEO = PullMedia.types.YOUTUBE_VIDEO
         IMAGE = PullMedia.types.IMAGE
+        # Recorded by the video server. link is the file's path there. See run_videos.py.
+        RUN_VIDEO = 3, "Run video"
 
     media_type = models.IntegerField(choices=MediaTypes.choices, blank=True, null=True)
     link = models.CharField(max_length=255, blank=True, null=True)

@@ -447,3 +447,10 @@ def generate_photo_thumbnails(path: str, refresh: bool = False) -> bool:
     from .photos import create_thumbnails
 
     return create_thumbnails(path, refresh=refresh)
+
+
+@shared_task
+def add_run_videos() -> int:
+    from .run_videos import add_new_videos
+
+    return add_new_videos()

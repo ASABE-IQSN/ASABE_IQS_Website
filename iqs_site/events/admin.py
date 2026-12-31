@@ -398,8 +398,10 @@ class PerformanceEventMediaAdmin(admin.ModelAdmin):
         "performance_event_type",
         "performance_event_id",
         "link",
+        "caption",
+        "approved",
     )
-    list_filter = ("media_type", "performance_event_type")
+    list_filter = ("media_type", "performance_event_type", "approved")
     search_fields = (
         "link",
     )
