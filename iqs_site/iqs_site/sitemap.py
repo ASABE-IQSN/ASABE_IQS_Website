@@ -23,7 +23,7 @@ class EventSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return Event.objects.filter()
+        return Event.objects.exclude(enabled=False)
 
     def lastmod(self, obj):
         return datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -34,7 +34,7 @@ class EventTeamsSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return EventTeam.objects.filter()
+        return EventTeam.objects.exclude(event__enabled=False)
 
     def lastmod(self, obj):
         return datetime(2026, 1, 1, tzinfo=timezone.utc)

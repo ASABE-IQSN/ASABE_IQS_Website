@@ -81,6 +81,13 @@ function badge(c) {
   return c.state === "RUNNING" ? ["stopped", "Stopped, not finished"] : ["", "Not running"];
 }
 
+/** Laps are on the clock message. The status message only has them once the run changes. */
+function laps(id) {
+  if (!id) return null;
+  if (feed.dur_clock?.run_id === id && feed.dur_clock.lap_count != null) return feed.dur_clock.lap_count;
+  return feed.dur_status?.run_id === id ? feed.dur_status.current_lap : null;
+}
+
 function values(kind, id) {
   const fresh = source => lastReading[source] && Date.now() - lastReading[source] < QUIET_MS;
   const from = (source, event, key, digits) => fresh(source) ? number(feed[event]?.[key], digits) : "–";
@@ -89,7 +96,7 @@ function values(kind, id) {
       ["Force, lbf", from("sled", "data", "force")]],
     maneuverability: () => [["Time", clock(runTime)]],
     durability: () => [["Time left", clock(timeLeft.id === id ? timeLeft.s : null)],
-      ["Laps", number(feed.dur_status?.run_id === id ? feed.dur_status?.total_laps : null)],
+      ["Laps", number(laps(id))],
       ["Speed, mph", from("load_toad", "load_toad", "speed", 1)]],
   }[kind]();
 }

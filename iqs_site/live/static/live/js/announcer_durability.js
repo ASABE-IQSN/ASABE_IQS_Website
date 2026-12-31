@@ -43,13 +43,11 @@ function startSSE() {
     fetchAnnouncerData(id);
   });
 
-  // Also update laps in real time without a full re-fetch
-  es.addEventListener("dur_status", (e) => {
-    const s = JSON.parse(e.data);
-    if (s.run_id === currentRunId && s.total_laps != null) {
-      setField("total_laps", s.total_laps);
-      if (s.state) setField("run_state", s.state);
-    }
+  // Also update laps in real time without a full re-fetch. They are on the clock message,
+  // because the status message only has the laps saved before the run.
+  es.addEventListener("dur_clock", (e) => {
+    const clock = JSON.parse(e.data);
+    if (clock.run_id === currentRunId && clock.lap_count != null) setField("total_laps", clock.lap_count);
   });
 
   watchTrack(es, "durability", (track, state) => {
