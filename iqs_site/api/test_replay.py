@@ -1,4 +1,3 @@
-import gc
 import json
 from unittest import mock
 
@@ -32,7 +31,6 @@ class ReplayRunTests(TransactionTestCase):
         self.addCleanup(self.drop_time_column)
 
     def drop_time_column(self):
-        gc.collect()  # SQLite won't change a table that an old cursor is still reading
         with connection.cursor() as cursor:
             cursor.execute("ALTER TABLE pull_data DROP COLUMN time")
 

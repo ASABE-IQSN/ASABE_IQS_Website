@@ -12,6 +12,9 @@ from .settings import *  # noqa: E402,F401,F403
 
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+# It saves page views from a thread of its own, which locks the tests' shared SQLite database
+# at random moments.
+MIDDLEWARE = [m for m in MIDDLEWARE if m != "iqs_site.middleware.PageViewMiddleware"]  # noqa: F405
 CELERY_TASK_ALWAYS_EAGER = True
 ALLOWED_HOSTS = ["*"]
 LOGGING = {"version": 1, "disable_existing_loggers": False}
