@@ -437,7 +437,7 @@ class RunControlPageTests(RunStateTestCase):
         self.assertEqual(d["hooks"], [{"hook_id": self.hook.pk, "name": "Hook 1"}])
         self.assertEqual(d["runs"][PULL][0], {
             "run_id": self.pulls[0].pk, "state": "COMPLETED", "run_order": 1,
-            "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk,
+            "team_id": self.teams[0].pk, "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk,
             "checked_in": False})
         self.assertEqual([len(d["runs"][k]) for k in (PULL, MAN, DUR)], [4, 3, 3])
         self.assertNotIn("open", self.redis.published[-1][1][PULL])

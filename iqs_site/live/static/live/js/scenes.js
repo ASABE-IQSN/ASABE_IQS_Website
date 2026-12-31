@@ -131,6 +131,7 @@ function drawRule() {
   const missing = [...new Set([rule.waiting_scene, rule.start_scene, rule.far_scene])].filter(s => s && scenes.length && !scenes.includes(s));
   setText($("autoText"), [
     rule.on ? "The scene changes by itself at each step below. A scene you press stays until the next step." : "The scene only changes when someone presses one.",
+    rule.on && !site.rules_running && "It isn't working right now, because the program on the server that does this isn't running.",
     missing.length && `OBS has no scene called ${missing.join(" or ")}, so ${missing.length > 1 ? "those steps do" : "that step does"} nothing.`,
   ].filter(Boolean).join(" "));
 

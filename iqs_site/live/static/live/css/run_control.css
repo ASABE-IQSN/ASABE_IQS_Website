@@ -59,6 +59,9 @@ li { border-bottom: 1px solid var(--line); }
 .row .tag { font-size: .9rem; color: var(--muted); }
 .row .tag.isnext { padding: 0 .5rem; border-radius: 6px; font-weight: 700; color: #fff; background: var(--navy); }
 .row .tag.here { font-weight: 700; color: var(--go); }
+.flag { margin: 0 0 .75rem; padding: .75rem; border: 3px solid var(--stop); border-radius: 12px; background: #fdecea; }
+.flag p { margin: .2rem 0 .6rem; }
+.flag strong { font-size: 1.15rem; }
 .auto { display: flex; align-items: center; gap: .6rem; min-height: 48px; font-weight: 600; }
 .auto input { width: 1.5rem; height: 1.5rem; margin: 0; }
 .btn.add { width: 100%; margin-top: .75rem; }

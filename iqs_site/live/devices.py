@@ -22,37 +22,46 @@ def _load(raw):
     return value if isinstance(value, dict) else None
 
 
-def report():
+def _aged(item):
     """Ages are in seconds, so a screen with a wrong clock still shows them right."""
-    r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
-    now = time.time()
+    ts = item.pop("ts", None)
+    item["age_s"] = round(max(0, time.time() - ts), 1) if isinstance(ts, (int, float)) else None
+    return item
 
-    def aged(item):
-        ts = item.pop("ts", None)
-        item["age_s"] = round(max(0, now - ts), 1) if isinstance(ts, (int, float)) else None
-        return item
+
+def _engines(r):
+    serials = {place: _load(r.get(f"engine:serial:{place}:latest")) for place in LOCATIONS}
+    return {place: _aged(serial) if serial else None for place, serial in serials.items()}
+
+
+def engines():
+    """The last engine seen at each location. Empty if Redis can't be read."""
+    try:
+        return _engines(redis_lib.Redis.from_url(
+            settings.REDIS_URL, decode_responses=True, socket_timeout=1, socket_connect_timeout=1))
+    except redis_lib.RedisError:
+        return {}
+
+
+def report():
+    r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
 
     def all_in(key):
-        return [aged(d) for d in map(_load, r.hgetall(key).values()) if d]
+        return [_aged(d) for d in map(_load, r.hgetall(key).values()) if d]
 
     last_pass = {}
     for _, fields in r.xrevrange("ingest:pylon:pass", count=PASSES_TO_CHECK):
         p = _load(fields.get("data"))
         if p and p.get("pylon_id") not in last_pass:
-            last_pass[p["pylon_id"]] = aged({"ts": p.get("ts"), "distance_cm": p.get("distance_cm")})
+            last_pass[p["pylon_id"]] = _aged({"ts": p.get("ts"), "distance_cm": p.get("distance_cm")})
 
     pylons = sorted(all_in("pylon:status:latest"), key=lambda p: p["pylon_id"])
     for p in pylons:
         p["light"] = (_load(r.get(f"pylon:{p['pylon_id']}:light")) or {}).get("color")
         p["last_pass"] = last_pass.get(p["pylon_id"])
 
-    engines = {}
-    for location in LOCATIONS:
-        serial = _load(r.get(f"engine:serial:{location}:latest"))
-        engines[location] = aged(serial) if serial else None
-
     return {
         "devices": sorted(all_in("device:status:latest"), key=lambda d: d["device"]),
         "pylons": pylons,
-        "engines": engines,
+        "engines": _engines(r),
     }

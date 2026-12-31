@@ -4,12 +4,18 @@ The rules are the ones the ROS `automation` node used: one scene while a pull wa
 start, one from its start, and one once the sled is far enough down the track. It acts
 only when a pull gets to the next of these, so a scene an operator picks in between
 stays until then.
+
+`python manage.py follow_reports` runs it, together with the run rules in live/rules.py.
 """
+import json
 import logging
+import time
 
 import redis as redis_lib
+from django.conf import settings
+from django.db import Error, close_old_connections, connection
 
-from . import scenes
+from . import rules, run_state, scenes
 from .models import SceneRule
 
 logger = logging.getLogger(__name__)
@@ -21,14 +27,42 @@ MADE_BY = "automatic"
 # A distance that jumps around the limit must not switch back and forth. A sled that
 # goes back this much further is starting over.
 BACK_FT = 20
+LOOK_S = 0.2        # how often to look at the run state and the settings
+LOOK_AGAIN_S = 5    # after that failed
 
 
 class SceneRules:
-    """Told about every run state message and sled reading, in the order they come."""
+    """A follower for rules.follow. Errors stay in here, or they would stop the run rules too."""
 
     def __init__(self):
+        self.redis = None
+        self.look_at = 0
+        self.rule = SceneRule()
         self.pull = {}
         self.at = None      # (run_id, step) that was acted on last
+
+    def tick(self):
+        """Look at what operators did. It is saved in Redis for each change, so that is cheap."""
+        if time.monotonic() < self.look_at:
+            return
+        self.look_at = time.monotonic() + LOOK_S
+        try:
+            self.redis = self.redis or redis_lib.Redis.from_url(
+                settings.REDIS_URL, decode_responses=True, socket_timeout=1, socket_connect_timeout=1)
+            state = json.loads(self.redis.get(run_state.SNAPSHOT_KEY) or "{}")
+            close_old_connections()
+            self.rule = load()
+        except (redis_lib.RedisError, Error, ValueError):
+            logger.exception("Could not look at the run state for automatic scenes")
+            connection.close()
+            self.look_at = time.monotonic() + LOOK_AGAIN_S
+            return
+        self.on_state(state)
+
+    def take(self, stream, payload):
+        ts = payload.get("ts")
+        if stream == rules.SLED and isinstance(ts, (int, float)) and abs(time.time() - ts) <= rules.MAX_AGE_S:
+            self.on_sled(payload)
 
     def on_state(self, message):
         self.pull = message.get("pull") or {}
@@ -50,7 +84,7 @@ class SceneRules:
         if (self.pull.get("state") != "RUNNING" or self.pull.get("track") != "running"
                 or reading.get("pull_id") != run_id or not isinstance(distance, (int, float))):
             return
-        limit = settings().distance_ft
+        limit = self.rule.distance_ft
         if distance > limit:
             self._reach(run_id, FAR)
         elif distance < limit - BACK_FT:
@@ -61,9 +95,8 @@ class SceneRules:
         # When this program has just started, the scene is up to the operator until the next step.
         if before is None or before in ((run_id, step), (run_id, UNKNOWN)):
             return
-        rule = settings()
-        scene = getattr(rule, STEPS[step])
-        if not rule.on or not scene:
+        scene = getattr(self.rule, STEPS[step])
+        if not self.rule.on or not scene:
             return
         try:
             scenes.change(scene, MADE_BY)
@@ -73,12 +106,12 @@ class SceneRules:
             logger.exception("Automatic scene %s", scene)
 
 
-def settings():
+def load():
     return SceneRule.objects.filter(pk=1).first() or SceneRule()
 
 
 def report():
-    rule = settings()
+    rule = load()
     return {k: getattr(rule, k) for k in ("on", "distance_ft", *STEPS.values(), "changed_by")}
 
 

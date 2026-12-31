@@ -4,6 +4,7 @@ from unittest import mock
 
 import redis
 from django.contrib.auth import get_user_model
+from django.db import OperationalError
 from django.test import TestCase
 from django.utils import timezone
 
@@ -303,10 +304,11 @@ class ScenesTests(LiveTestCase):
             self.assertEqual(self.change("High_Track").status_code, 503)
 
 
-class SceneRuleTests(TestCase):
+class SceneRuleTests(LiveTestCase):
     URL = "/live/api/scenes/rule"
 
     def setUp(self):
+        super().setUp()
         p = mock.patch("live.scenes.change")
         self.change = p.start()
         self.addCleanup(p.stop)
@@ -314,11 +316,18 @@ class SceneRuleTests(TestCase):
         SceneRule.objects.create(pk=1, on=True)
 
     def state(self, state, run_id=1, track="running"):
-        self.rules.on_state({"pull": {"run_id": run_id, "state": state, "track": track}})
+        self.redis.kv["run:state:latest"] = json.dumps(
+            {"pull": {"run_id": run_id, "state": state, "track": track}})
+        self.look()
+
+    def look(self):
+        self.rules.look_at = 0
+        self.rules.tick()
 
     def sled(self, *distances, pull_id=1):
         for d in distances:
-            self.rules.on_sled({"pull_id": pull_id, "distance": d})
+            self.rules.take("ingest:pull:data", {
+                "pull_id": pull_id, "distance": d, "ts": timezone.now().timestamp()})
 
     def scenes(self):
         """The changes since the last call."""
@@ -375,6 +384,7 @@ class SceneRuleTests(TestCase):
         self.state("RUNNING")
         self.assertEqual(self.scenes(), [])
         SceneRule.objects.update(on=True, distance_ft=50)   # doesn't act until the next step
+        self.look()
         self.sled(40)
         self.assertEqual(self.scenes(), [])
         self.sled(51)
@@ -391,11 +401,30 @@ class SceneRuleTests(TestCase):
         self.sled(150)
         self.assertEqual(self.scenes(), ["Low_Track", "High_Track"])
 
+    def test_late_and_other_readings_are_ignored(self):
+        self.state("ON_DECK")
+        self.state("RUNNING")
+        self.scenes()
+        now = timezone.now().timestamp()
+        for stream, ts in (("ingest:pull:data", now - 60), ("ingest:pull:data", None), ("ingest:engine:data", now)):
+            self.rules.take(stream, {"pull_id": 1, "distance": 150, "ts": ts})
+        self.assertEqual(self.scenes(), [])
+
+    def test_faults_do_not_get_out(self):
+        self.state("ON_DECK")
+        for fault in (redis.ConnectionError, OperationalError):
+            target = (self.redis, "get") if fault is redis.ConnectionError else (scene_rules, "load")
+            with mock.patch.object(*target, side_effect=fault), mock.patch("live.scene_rules.connection"):
+                self.look()
+        self.state("RUNNING")
+        self.assertEqual(self.scenes(), ["Low_Track"])
+
     def test_nothing_selected(self):
-        self.rules.on_state({"pull": None})
+        self.look()
+        self.redis.kv["run:state:latest"] = '{"pull": null}'
+        self.look()
         self.state(None, run_id=None)
-        self.rules.on_sled({"distance": 150, "pull_id": None})
-        self.rules.on_sled({"distance": None})
+        self.sled(150, None, pull_id=None)
         self.assertEqual(self.scenes(), [])
 
     def test_saving(self):
