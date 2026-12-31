@@ -188,12 +188,24 @@ function drawCameras() {
   const late = recorder && age(recorder) > LATE_S;
   const recorderBad = trouble(recorder, "The camera recorder"), goproBad = trouble(gopro, "The GoPro program");
   const controlBad = control && trouble(control, "Camera control");
+  const moving = controlBad && age(control) > LATE_S ? [] : (control?.details?.targets || []).filter(t => "tracking" in t);
   show($("cameras"),
     !late && list.length > 0 && el("ul", {}, ...list.map(cam => el("li", { class: cam.connected && cam.recording ? "" : "bad" },
       el("b", {}, cam.name), !cam.connected ? "Not connected" : cam.recording ? "Recording" : "Not recording"))),
     recorderBad && p("bad", recorderBad),
     p("", goproBad ? el("span", { class: "bad" }, goproBad) : `GoPro: ${gopro.details?.state || "connected"}`),
-    controlBad ? p("bad", controlBad) : control && p("", `Following the sled: ${control.details?.tracking || "none"}`));
+    moving.length > 0 && el("ul", {}, ...moving.map(t => el("li", { class: t.connected ? "" : "bad" }, el("b", {}, t.name),
+      !t.connected ? "Can't be moved, not connected"
+        : [t.tracking ? "Following the sled" : "Not following the sled", holder(t.target)].filter(Boolean).join(". ")))),
+    controlBad && p("bad", controlBad));
+}
+
+/** Whose joystick moves a camera or replay, as camera control last said. */
+function holder(target) {
+  const control = site.devices.camera_control;
+  if (!control || age(control) > LATE_S) return "";
+  const stick = (control.details?.joysticks || []).find(j => j.connected && j.target === target);
+  return stick ? `${stick.name} has it` : "";
 }
 
 function drawReplays() {
@@ -206,7 +218,8 @@ function drawReplays() {
       bad && el("span", { class: d ? "bad" : "muted" }, `${bad}. `),
       playing ? `${run?.team_name || `Run ${c.run_id}`}, ${EVENTS[c.run_type]?.name.toLowerCase() || c.run_type}. `
         + (c.playing ? `Playing${c.speed === 1 ? "" : ` at ${c.speed}×`}, ${clock(c.t + age(c) * c.speed)}` : `Paused at ${clock(c.t)}`)
-        : !bad && "No run loaded");
+        : !bad && "No run loaded. ",
+      holder(`replay_${i + 1}`) && ` ${holder(`replay_${i + 1}`)}`);
   })));
 }
 

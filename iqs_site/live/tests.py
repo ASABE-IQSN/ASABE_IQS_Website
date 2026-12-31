@@ -442,6 +442,74 @@ class SceneRuleTests(LiveTestCase):
             "start_scene": "Low_Track", "far_scene": "Wide", "changed_by": "dana"})
 
 
+class CamerasTests(LiveTestCase):
+    URL, CHANGE = "/live/api/cameras", "/live/api/cameras/change"
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user("dana", is_staff=True))
+
+    def control_says(self, age=4):
+        self.redis.kv["device:status:latest"] = {"camera_control": json.dumps({
+            "device": "camera_control", "ok": True, "message": "", "ts": timezone.now().timestamp() - age,
+            "details": {"targets": [
+                {"target": "camera_1", "name": "Start", "can_track": True, "tracking": False},
+                {"target": "camera_3", "name": "Zoomer", "can_track": False, "why_not": "it only zooms", "tracking": False},
+                {"target": "replay_1", "name": "Replay 1"}],
+                "joysticks": [{"name": "joy_1", "target": None, "connected": True}]}})}
+
+    def change(self, wanted):
+        return self.client.post(self.CHANGE, json.dumps(wanted), content_type="application/json")
+
+    def test_staff_only(self):
+        self.control_says()
+        self.assertEqual(self.client.get(self.URL).status_code, 403)
+        self.assertEqual(self.change({"tracking": {"camera_1": True}}).status_code, 403)
+        self.assertEqual(self.client.get("/live/cameras").status_code, 302)
+        self.assertEqual(self.redis.published, [])
+        self.login()
+        self.assertContains(self.client.get("/live/cameras"), "cameras.js")
+
+    def test_change(self):
+        self.login()
+        self.control_says()
+        self.assertEqual(self.change({"tracking": {"camera_1": True}}).json(), {"ok": True, "id": 1})
+        self.assertEqual(self.change({"joysticks": {"joy_1": "replay_1"}}).json()["id"], 2)
+        self.assertEqual(self.change({"joysticks": {"joy_1": None}}).json()["id"], 3)
+        self.assertEqual([(ch, m["id"], m["tracking"], m["joysticks"]) for ch, m in self.redis.published],
+                         [("control:camera", 1, {"camera_1": True}, {}),
+                          ("control:camera", 2, {}, {"joy_1": "replay_1"}),
+                          ("control:camera", 3, {}, {"joy_1": None})])
+        got = self.client.get(self.URL).json()
+        self.assertEqual((got["asked"]["id"], got["asked"]["by"]), (3, "dana"))
+        self.assertEqual(got["control"]["details"]["targets"][0]["name"], "Start")
+
+    def test_refused(self):
+        self.login()
+        self.control_says()
+        for wanted in ({}, [], "x", None, {"tracking": []}, {"tracking": True}, {"tracking": {"camera_9": True}},
+                       {"tracking": {"replay_1": True}}, {"tracking": {"camera_1": "yes"}},
+                       {"tracking": {"camera_3": True}}, {"joysticks": {"joy_9": "camera_1"}},
+                       {"joysticks": {"joy_1": "camera_9"}}, {"joysticks": {"joy_1": ["camera_1"]}}):
+            self.assertEqual(self.change(wanted).status_code, 400, wanted)
+        self.assertEqual(self.client.post(self.CHANGE, "x", content_type="application/json").status_code, 400)
+        self.assertEqual(self.redis.published, [])
+
+    def test_not_connected(self):
+        self.login()
+        self.assertEqual(self.client.get(self.URL).json(), {"control": None, "asked": None})
+        for age in (None, 60):
+            if age:
+                self.control_says(age)
+            r = self.change({"tracking": {"camera_1": True}})
+            self.assertEqual((r.status_code, r.json()["error"]), (400, "Camera control isn't connected to the website."))
+
+    def test_redis_down(self):
+        self.login()
+        self.control_says()
+        with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
+            self.assertEqual(self.change({"tracking": {"camera_1": True}}).status_code, 503)
+
+
 class ProducerPullSendTests(LiveTestCase):
     URL = "/live/producer/pull/send"
 
