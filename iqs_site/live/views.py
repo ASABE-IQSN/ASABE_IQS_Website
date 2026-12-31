@@ -1,3 +1,4 @@
+from django.urls import reverse
 from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
@@ -452,10 +453,27 @@ def overlay(request):
         "api_url": settings.APIURL,
         # "preview" or "stream" when shown on the producer page, which then feeds it.
         "embed": request.GET.get("embed", ""),
+        "replay": _replay_number(request),
         "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js",
-                                  "live/js/durability_clock.js"),
+                                  "live/js/durability_clock.js", "live/js/replay_overlay.js"),
     }
     return render(request, "overlay.html", context)
+
+
+def _replay_number(request):
+    """Which replay's overlay a page is about, or 0 for the live one."""
+    return {"1": 1, "2": 2}.get(request.GET.get("replay"), 0)
+
+
+def live_replay(request, n):
+    """What a replay shows, for the overlay producer page. Staff only."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    if n not in (1, 2):
+        return JsonResponse({"error": "replay must be 1 or 2"}, status=404)
+    res = JsonResponse(devices.replay(n))
+    res["Cache-Control"] = "no-store"
+    return res
 
 
 @staff_member_required
@@ -473,7 +491,11 @@ def live_monitor(request):
 @staff_member_required
 @ensure_csrf_cookie
 def overlay_producer(request):
+    replay = _replay_number(request)
     context = {
+        "replay": replay,
+        "where": f"replay {replay}" if replay else "the stream",
+        "obs_url": request.build_absolute_uri(reverse("live:pull_overlay")) + f"?replay={replay}#key=",
         "api_url": settings.APIURL,
         "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css",
                                   "live/js/operator.js", "live/css/operator.css",

@@ -22,6 +22,7 @@ urlpatterns = [
     path('overlay', views.overlay, name="pull_overlay"),
     path('monitor', views.live_monitor, name="monitor"),
     path('overlay/producer', views.overlay_producer, name="overlay_producer"),
+    path('api/replay/<int:n>', views.live_replay, name='api_replay'),
     path('producer/pull', views.producer_pull, name="producer_pull"),
     path('producer/pull/send', views.producer_pull_send, name="producer_pull_send"),
     path('announcer/pull', views.announcer_pull, name="announcer_pull"),

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Overlay | IQS</title>
+  <title>{% if replay %}Replay {{ replay }} overlay{% else %}Overlay{% endif %} | IQS</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="{% static 'live/css/operator.css' %}?v={{ asset_v }}">
@@ -22,42 +22,53 @@
   </header>
   <p id="banner" class="banner" role="alert" hidden></p>
   <main>
+    <nav class="sets" aria-label="Which overlay">
+      <strong>Overlay for</strong>
+      <a class="btn" href="{% url 'live:overlay_producer' %}"{% if not replay %} aria-current="page"{% endif %}>The live stream</a>
+      <a class="btn" href="?replay=1"{% if replay == 1 %} aria-current="page"{% endif %}>Replay 1</a>
+      <a class="btn" href="?replay=2"{% if replay == 2 %} aria-current="page"{% endif %}>Replay 2</a>
+    </nav>
     <div class="sets"><strong>Load a set</strong><span id="sets"></span></div>
 
     <div class="screens">
       <section class="screen preview">
         <div class="screen-head"><h2>Preview</h2><span>Only you see this</span></div>
-        <div class="frame"><iframe id="previewFrame" title="Preview" src="{% url 'live:pull_overlay' %}?embed=preview" tabindex="-1"></iframe></div>
+        <div class="frame"><iframe id="previewFrame" title="Preview" src="{% url 'live:pull_overlay' %}?embed=preview{% if replay %}&amp;replay={{ replay }}{% endif %}" tabindex="-1"></iframe></div>
       </section>
       <section class="screen stream">
-        <div class="screen-head"><h2>On the stream</h2><span>Same for every operator</span></div>
-        <div class="frame"><iframe id="streamFrame" title="On the stream" src="{% url 'live:pull_overlay' %}?embed=stream" tabindex="-1"></iframe></div>
+        <div class="screen-head"><h2>On {{ where }}</h2><span>Same for every operator</span></div>
+        <div class="frame"><iframe id="streamFrame" title="On {{ where }}" src="{% url 'live:pull_overlay' %}?embed=stream{% if replay %}&amp;replay={{ replay }}{% endif %}" tabindex="-1"></iframe></div>
       </section>
     </div>
 
     <div class="take">
       <span id="diff" role="status">Loading&hellip;</span>
       <button type="button" id="undo" class="btn">Undo changes</button>
-      <button type="button" id="clear" class="btn danger">Clear the stream now</button>
-      <button type="button" id="take" class="btn go">Put on stream</button>
+      <button type="button" id="clear" class="btn danger">Clear {{ where }} now</button>
+      <button type="button" id="take" class="btn go">Put on {% if replay %}{{ where }}{% else %}stream{% endif %}</button>
     </div>
 
     <section class="panel">
       <h2>Cards</h2>
-      <p>Press a card to add it to the preview or take it off. The stream doesn't change until you press "Put on stream". The pictures are examples.</p>
+      <p>Press a card to add it to the preview or take it off. Nothing changes on {{ where }} until you press "Put on {% if replay %}{{ where }}{% else %}stream{% endif %}". The pictures are examples.</p>
       <div id="tiles" class="tiles"></div>
     </section>
 
-    <section class="panel">
+    {% if replay %}<section class="panel">
+      <h2>In OBS</h2>
+      <p>The replay's scene needs a browser source with this address, 1920 by 1080, on top of the replay video. Put a <a href="{% url 'admin:devices_devicekey_changelist' %}">device key</a> at the end:</p>
+      <p><code>{{ obs_url }}</code></p>
+    </section>{% else %}<section class="panel">
       <div class="panel-head"><h2>Team cards<span id="teamName"></span></h2><button type="button" id="refresh" class="btn">Refresh</button></div>
       <p>"Show" puts one straight on the stream for 12 seconds, then it leaves by itself.</p>
       <div id="responses" class="responses"></div>
-    </section>
+    </section>{% endif %}
   </main>
   <noscript><p class="banner">This page needs JavaScript.</p></noscript>
 
   <script>
     window.IQS = {
+      replay: {{ replay }},
       apiUrl: "{{ api_url|escapejs }}",
       thumbs: "{% static 'live/img/overlay_cards/' %}",
       loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",

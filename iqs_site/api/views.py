@@ -1164,6 +1164,18 @@ _OVERLAY_TOGGLE_KEYS = {
     # Common cards (shared across all events)
     "tractor_card", "up_next", "reactions", "poll", "preliminary",
 }
+# The cards about one run. A replay has nothing to show on the others.
+_REPLAY_TOGGLE_KEYS = {
+    "pull_hud", "pull_chart", "load_toad", "dur_hud", "dur_chart", "man_hud",
+    "tractor_card", "preliminary",
+}
+# target -> (its cards, Redis key and channel). The replays' must match SSE_app.py in
+# the live API, which keeps them off the public feed.
+_OVERLAY_TARGETS = {
+    "live": (_OVERLAY_TOGGLE_KEYS, "overlay:toggle:latest", "overlay:toggle"),
+    "replay1": (_REPLAY_TOGGLE_KEYS, "replay:1:toggle:latest", "replay:1:toggle"),
+    "replay2": (_REPLAY_TOGGLE_KEYS, "replay:2:toggle:latest", "replay:2:toggle"),
+}
 
 
 @api_view(["GET", "POST"])
@@ -1178,13 +1190,22 @@ def overlay_toggle(request):
                at once (used by the producer's "All Off" button).
            The merged state is persisted in Redis and published so all
            overlay/producer clients sync.
+
+    `target` (in the query for GET, in the body for POST) is which overlay: live, which
+    is the default, replay1 or replay2.
     """
     import redis as redis_lib
     import json as json_lib
     from django.conf import settings as django_settings
 
+    target = (request.query_params if request.method == "GET" else request.data).get("target", "live")
+    if not isinstance(target, str) or target not in _OVERLAY_TARGETS:
+        return Response({"error": f"target must be one of: {', '.join(_OVERLAY_TARGETS)}"},
+                        status=status.HTTP_400_BAD_REQUEST)
+    allowed, latest_key, channel = _OVERLAY_TARGETS[target]
+
     r = redis_lib.Redis.from_url(django_settings.REDIS_URL, decode_responses=True)
-    raw = r.get("overlay:toggle:latest")
+    raw = r.get(latest_key)
     state = {}
     if raw:
         try:
@@ -1202,7 +1223,7 @@ def overlay_toggle(request):
             return Response({"error": "state must be an object"},
                             status=status.HTTP_400_BAD_REQUEST)
         for k, v in bulk.items():
-            if k not in _OVERLAY_TOGGLE_KEYS:
+            if k not in allowed:
                 return Response({"error": f"unknown toggle key: {k}"},
                                 status=status.HTTP_400_BAD_REQUEST)
             if not isinstance(v, bool):
@@ -1212,7 +1233,7 @@ def overlay_toggle(request):
     else:
         key = request.data.get("key")
         value = request.data.get("value")
-        if key not in _OVERLAY_TOGGLE_KEYS:
+        if key not in allowed:
             return Response({"error": f"unknown toggle key: {key}"},
                             status=status.HTTP_400_BAD_REQUEST)
         if not isinstance(value, bool):
@@ -1221,6 +1242,6 @@ def overlay_toggle(request):
         state[key] = value
 
     payload_str = json_lib.dumps(state)
-    r.set("overlay:toggle:latest", payload_str)
-    r.publish("overlay:toggle", payload_str)
+    r.set(latest_key, payload_str)
+    r.publish(channel, payload_str)
     return Response(state)

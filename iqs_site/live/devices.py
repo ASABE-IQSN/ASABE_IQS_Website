@@ -56,3 +56,13 @@ def report():
         "pylons": pylons,
         "engines": engines,
     }
+
+
+def replay(n):
+    """What replay 1 or 2 shows right now, and which overlay cards it has on."""
+    r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
+    clock = _load(r.get(f"replay:{n}:clock:latest"))
+    if clock:
+        # As an age, so the producer's preview is right even if its clock is wrong.
+        clock["age_s"] = round(max(0, time.time() - clock["ts"]), 3)
+    return {"clock": clock, "cards": _load(r.get(f"replay:{n}:toggle:latest")) or {}}

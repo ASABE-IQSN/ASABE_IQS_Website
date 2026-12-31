@@ -7,7 +7,7 @@ from django.test import TransactionTestCase
 from django.utils import timezone
 
 from events.models import (
-    DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, PullData, Team, Tractor)
+    DurabilityRun, Event, Hook, ManeuverabilityRun, Pull, PullData, Team, Tractor, TractorEvent)
 from live.models import StateChange
 from recording.management.commands.record_ingest import Command
 from recording.models import SavedRun
@@ -60,6 +60,10 @@ class ReplayRunTests(TransactionTestCase):
         StateChange.objects.create(seq=1, event_id=self.event.pk, kind=kind, action="start",
                                    run_id=run_id, old={}, new={"started_at": at}, made_by="op")
 
+    def ended(self, kind, run_id, at):
+        StateChange.objects.create(seq=2, event_id=self.event.pk, kind=kind, action="finish",
+                                   run_id=run_id, old={}, new={"ended_at": at}, made_by="op")
+
     def get(self, run_type, run_id, expect=200):
         r = self.client.get(f"/api/v1/replay/{run_type}/{run_id}/")
         self.assertEqual(r.status_code, expect, r.content)
@@ -68,13 +72,15 @@ class ReplayRunTests(TransactionTestCase):
     def test_pull_in_time_order(self):
         self.add_time_column()
         self.started("pull", self.pull.pk, T0 - 1.5)
+        self.ended("pull", self.pull.pk, T0 + 9)
         # The sled can settle back a little, which sorting by distance would hide.
         self.finish(self.sled((0.5, 9.5, 1.1, 300), (0, 1, 0, 100), (0.75, 9.25, None, 50)))
         self.assertEqual(self.get("pull", self.pull.pk), {
             "run_type": "pull", "run_id": self.pull.pk, "event_id": self.event.pk,
             "team_id": self.team.pk, "team_name": "Purdue", "team_number": "103",
-            "tractor_name": "Rusty", "hook_id": self.hook.pk, "hook_name": "Hook 1",
+            "tractor_id": self.pull.tractor_id, "tractor_name": "Rusty", "hook_id": self.hook.pk, "hook_name": "Hook 1",
             "state": "COMPLETED", "complete": True, "started_at": T0 - 1.5,
+            "ended_at": T0 + 9,
             "samples": {"t": [1.5, 2.0, 2.25], "distance": [1, 9.5, 9.25],
                         "speed_mph": [0, 7.5, None], "force": [100, 300, 50]}})
 
@@ -128,7 +134,13 @@ class ReplayRunTests(TransactionTestCase):
         run = ManeuverabilityRun.objects.create(team=self.team, event=self.event, run_order=1,
                                                 state="COMPLETED", updated_at=timezone.now())
         self.started("maneuverability", run.pk, T0)
+        self.ended("maneuverability", run.pk, T0 + 61.5)
         d = self.get("maneuverability", run.pk)
+        self.assertEqual(d["ended_at"], T0 + 61.5)
+        ManeuverabilityRun.objects.update(state="RUNNING")  # reopened
+        TractorEvent.objects.create(event=self.event, team=self.team, tractor=self.pull.tractor)
+        d2 = self.get("maneuverability", run.pk)
+        self.assertEqual((d2["ended_at"], d2["tractor_name"]), (None, "Rusty"))
         self.assertEqual((d["team_name"], d["tractor_name"], d["started_at"], d["samples"]),
                          ("Purdue", None, T0, {"t": []}))
 
