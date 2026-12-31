@@ -283,8 +283,9 @@ function flagBox(kind, flag) {
 function engineLine(kind) {
   const e = engineAt(kind);
   if (!e) return null;
-  return el("p", { class: "muted" }, e.team_name ? `Engine connected: ${e.team_name}`
-    : `Engine ${e.serial} is connected, but it isn't on a team's tractor`);
+  if (e.team_name) return el("p", { class: "muted" }, `Engine connected: ${e.team_name}`);
+  return el("p", { class: "muted" }, `Engine ${e.serial} is connected, but it isn't on a team's tractor. `,
+    el("a", { href: window.IQS.enginesUrl }, "Assign it"));
 }
 
 function autoSwitches(kind) {

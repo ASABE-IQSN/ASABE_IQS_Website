@@ -25,6 +25,7 @@
       apiUrl: "{{ api_url|escapejs }}",
       runsUrl: "{% url 'live:api_state_runs' %}",
       actionUrl: "{% url 'live:api_state_action' %}",
+      enginesUrl: "{% url 'live:engines' %}",
       loginUrl: "{% url 'login' %}?next={{ request.path|urlencode }}",
     };
   </script>
