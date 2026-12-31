@@ -10,6 +10,8 @@ import time
 import redis as redis_lib
 from django.conf import settings
 
+from devices.models import SiteDevice
+
 LOCATIONS = ("pull", "maneuverability", "durability")
 PASSES_TO_CHECK = 200  # enough to find the last pass of each pylon
 
@@ -52,6 +54,25 @@ def check_ins(r):
     return all_in("device:status:latest", "device"), all_in("pylon:status:latest", "pylon_id")
 
 
+def addresses(r):
+    """Where every program and camera is on the venue's network. A fixed address goes before
+    one that was found, as in the live API's reply to a check-in."""
+    said = {name: _aged(place) for name, place in
+            ((name, _load(raw)) for name, raw in r.hgetall("site:addresses").items()) if place}
+    out = [{"name": name, "ip": s.get("ip"), "port": s.get("port"), "camera": False, "fixed": False,
+            "by": None, "age_s": s["age_s"]}
+           for name, s in said.items() if "mac" not in s]
+    for d in SiteDevice.objects.all():
+        s = said.get(d.name, {})
+        if d.mac and s.get("mac") != d.mac:     # it was replaced by another camera
+            s = {}
+        out = [o for o in out if o["name"] != d.name]
+        out.append({"name": d.name, "ip": d.ip or s.get("ip"), "port": s.get("port"), "camera": bool(d.mac),
+                    "fixed": bool(d.ip), "by": None if d.ip else s.get("by"),
+                    "age_s": None if d.ip else s.get("age_s")})
+    return sorted(out, key=lambda o: (not o["camera"], o["name"]))
+
+
 def report():
     r = redis_lib.Redis.from_url(settings.REDIS_URL, decode_responses=True)
 
@@ -70,6 +91,7 @@ def report():
         "devices": found,
         "pylons": pylons,
         "engines": _engines(r),
+        "addresses": addresses(r),
     }
 
 

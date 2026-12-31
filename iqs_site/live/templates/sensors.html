@@ -39,6 +39,16 @@
         <tbody id="others"></tbody>
       </table>
     </section>
+    <section class="panel wide">
+      <h2>Addresses at the event</h2>
+      <p class="muted">The links only work on a device that is on the event's network.
+        Cameras are found by their MAC address, which goes in the
+        <a href="{% url 'admin:devices_sitedevice_changelist' %}">list of cameras</a>.</p>
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Address</th><th scope="col">From</th><th scope="col">Page</th></tr></thead>
+        <tbody id="addresses"></tbody>
+      </table>
+    </section>
   </main>
   <noscript><p class="banner">This page needs JavaScript.</p></noscript>
 
