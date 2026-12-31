@@ -380,7 +380,7 @@ def live_durability(request):
 def overlay(request):
     context = {
         "api_url": settings.APIURL,
-        "asset_v": _asset_version("live/js/live_overlay.js"),
+        "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js"),
     }
     return render(request, "overlay.html", context)
 

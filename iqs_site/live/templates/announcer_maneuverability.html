@@ -10,6 +10,7 @@
 <script>
   window.IQS = { apiUrl: "{{ api_url }}" };
 </script>
+<script defer src="{% static 'live/js/track.js' %}"></script>
 <script defer src="{% static 'live/js/announcer_maneuverability.js' %}"></script>
 
 <div class="live-page">
@@ -20,6 +21,7 @@
     <div class="header-meta">
       <span class="muted">#<span data-field="team_number">&mdash;</span></span>
       <span class="chip chip-class" data-field="team_class" style="display:none"></span>
+      <span class="chip" data-field="track">&mdash;</span>
       <span class="chip" id="sseStatus">SSE</span>
     </div>
   </div>

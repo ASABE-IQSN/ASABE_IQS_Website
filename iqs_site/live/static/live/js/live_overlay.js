@@ -132,6 +132,12 @@ function pushPoint(distance, speed, force) {
 // --- live state ---
 let pull_id = null;
 let pull_active = false;
+let pull_held = false;
+
+const OVERLAY_TRACK = {
+  pull: { running: "LIVE", held: "On hold", stopped: "Standing by" },
+  other: { running: "RUNNING", held: "On hold", stopped: "Standing by" },
+};
 
 // Track last data time to show "stale" if stream stops updating
 let lastDataMs = 0;
@@ -139,7 +145,7 @@ const STALE_AFTER_MS = 2500;
 
 function startStaleMonitor() {
   setInterval(() => {
-    if (!lastDataMs) return;
+    if (!lastDataMs || pull_held) return;
     const age = Date.now() - lastDataMs;
     if (age > STALE_AFTER_MS) {
       setStatus("stale", "Signal paused");
@@ -170,11 +176,15 @@ function startSSE() {
     }
 
     pull_active = s.status === 1;
-
-    // You can use this for UI messaging too
-    if (pull_active) setStatus("live", "LIVE");
-    else setStatus("neutral", "Standing by");
   });
+  watchTrack(es, "pull", (track) => {
+    pull_held = track === "held";
+    setStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.pull[track]);
+  });
+  watchTrack(es, "durability", (track) =>
+    setDurStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.other[track]));
+  watchTrack(es, "maneuverability", (track) =>
+    setManStatus(track === "running" ? "live" : "neutral", OVERLAY_TRACK.other[track]));
 
   es.addEventListener("info", (e) => {
     const info = JSON.parse(e.data);
@@ -259,9 +269,6 @@ function startSSE() {
   });
 
   // ── Maneuverability scene (HUD stub — no telemetry stream) ─────────
-  es.addEventListener("man_status", (e) => {
-    try { handleManStatus(JSON.parse(e.data) || {}); } catch (_) {}
-  });
   es.addEventListener("man_info", (e) => {
     try { handleManInfo(JSON.parse(e.data) || {}); } catch (_) {}
   });
@@ -908,9 +915,6 @@ function handleDurStatus(s) {
     durRunId = s.run_id;
     clearDurChart();
   }
-  if (s.status !== undefined) {
-    setDurStatus(s.status === 1 ? "live" : "neutral", s.status === 1 ? "RUNNING" : "Standing by");
-  }
   if (s.current_lap !== undefined) setDurField("current_lap", s.current_lap);
   if (s.total_laps !== undefined) setDurField("total_laps", s.total_laps);
   if (s.elapsed_time !== undefined) setDurField("elapsed_time", Number(s.elapsed_time), 1);
@@ -973,12 +977,6 @@ function setManStatus(mode, text) {
   if (mode === "live") manStatusPill.classList.add("status-live");
   if (mode === "stale") manStatusPill.classList.add("status-stale");
   if (manStatusText) manStatusText.textContent = text;
-}
-
-function handleManStatus(s) {
-  if (s.status !== undefined) {
-    setManStatus(s.status === 1 ? "live" : "neutral", s.status === 1 ? "RUNNING" : "Standing by");
-  }
 }
 
 function handleManInfo(info) {
