@@ -1,0 +1,261 @@
+import json
+from unittest import mock
+
+import redis
+import requests
+from django.contrib.auth import get_user_model
+
+from events.models import DurabilityRun, Event, Hook, ManeuverabilityRun, Pull
+from live import run_state
+from live.models import StateChange
+from live.tests import LiveTestCase
+
+PULL, MAN, DUR = "pull", "maneuverability", "durability"
+
+
+class RunStateTestCase(LiveTestCase):
+    def setUp(self):
+        super().setUp()
+        p = mock.patch("live.run_state.requests.post")
+        self.post = p.start()
+        self.addCleanup(p.stop)
+        self.staff = get_user_model().objects.create_user("operator", is_staff=True)
+        self.client.force_login(self.staff)
+        self.hook = Hook.objects.create(event=self.event, hook_name="Hook 1")
+        self.pulls = [Pull.objects.create(event=self.event, hook=self.hook, team=t, run_order=i)
+                      for i, t in enumerate(self.teams[:4], 1)]
+        self.mans = self.runs(ManeuverabilityRun, ["SCHEDULED"] * 3)
+        self.durs = self.runs(DurabilityRun, ["SCHEDULED"] * 3)
+
+    def state(self):
+        return self.client.get("/live/api/state").json()
+
+    def press(self, event, action, expect=200, seen_seq=None, **extra):
+        if seen_seq is None:
+            seen_seq = self.state()["seq"]
+        r = self.client.post("/live/api/state/action", {
+            "event": event, "action": action, "seen_seq": seen_seq, **extra,
+        }, content_type="application/json")
+        self.assertEqual(r.status_code, expect, r.content)
+        return r.json()
+
+    def row_state(self, row):
+        return type(row).objects.get(pk=row.pk).state
+
+    def relayed(self):
+        return [(c.args[0].split("/ingest/")[1], c.kwargs["json"]) for c in self.post.call_args_list]
+
+
+class ActionTests(RunStateTestCase):
+    def test_whole_pull(self):
+        a, b = self.pulls[:2]
+        s = self.press(PULL, "select_run", run_id=a.pk)["state"]
+        self.assertEqual(s["seq"], 1)
+        self.assertEqual({k: s[PULL][k] for k in ("run_id", "team_name", "hook_id", "state", "track", "next_run_id")},
+                         {"run_id": a.pk, "team_name": "Team 1", "hook_id": self.hook.pk,
+                          "state": "SCHEDULED", "track": "stopped", "next_run_id": b.pk})
+        self.assertIsNone(s[MAN])
+
+        s = self.press(PULL, "start")["state"][PULL]
+        self.assertEqual((s["state"], s["track"]), ("RUNNING", "running"))
+        started = s["started_at"]
+        for action, track in (("hold", "held"), ("start", "running"), ("stop", "stopped"), ("start", "running")):
+            s = self.press(PULL, action)["state"][PULL]
+            self.assertEqual((s["state"], s["track"], s["started_at"]), ("RUNNING", track, started))
+        s = self.press(PULL, "finish")["state"][PULL]
+        self.assertEqual((s["state"], s["track"]), ("COMPLETED", "stopped"))
+        self.assertGreaterEqual(s["ended_at"], started)
+        row = Pull.objects.get(pk=a.pk)
+        self.assertEqual((row.state, row.start_time, row.end_time, row.updated_by_source),
+                         ("COMPLETED", int(started), int(s["ended_at"]), "website"))
+
+        # Go on to the next run, then reopen the first: it keeps its start.
+        self.press(PULL, "start", expect=400)
+        self.press(PULL, "select_run", run_id=b.pk)
+        s = self.press(PULL, "reopen", run_id=a.pk)["state"][PULL]
+        self.assertEqual((s["run_id"], s["state"], s["track"], s["started_at"], s["ended_at"]),
+                         (a.pk, "RUNNING", "running", started, None))
+
+    def test_start_can_pick_the_run(self):
+        for kind, run in ((MAN, self.mans[1]), (DUR, self.durs[2])):
+            s = self.press(kind, "start", run_id=run.pk)["state"][kind]
+            self.assertEqual((s["run_id"], s["state"]), (run.pk, "RUNNING"))
+
+    def test_pull_is_never_live_with_another_run(self):
+        self.press(MAN, "start", run_id=self.mans[0].pk)
+        self.press(DUR, "start", run_id=self.durs[0].pk)  # these two can overlap
+        r = self.press(PULL, "start", expect=400, run_id=self.pulls[0].pk)
+        self.assertIn("still live", r["error"])
+        self.assertIsNone(r["state"][PULL])
+        self.press(MAN, "finish")
+        self.press(DUR, "stop")  # stopped, but not finished
+        self.press(PULL, "start", expect=400, run_id=self.pulls[0].pk)
+        self.press(DUR, "finish")
+        self.press(PULL, "start", run_id=self.pulls[0].pk)
+        self.press(MAN, "start", expect=400, run_id=self.mans[1].pk)
+        self.press(DUR, "reopen", expect=400)
+
+    def test_live_run_must_end_before_another_is_picked(self):
+        self.press(PULL, "start", run_id=self.pulls[0].pk)
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 2")
+        for action, extra in (("select_run", {"run_id": self.pulls[1].pk}),
+                              ("start", {"run_id": self.pulls[1].pk}),
+                              ("set_hook", {"hook_id": hook.pk})):
+            self.press(PULL, action, expect=400, **extra)
+        self.assertEqual(self.state()["seq"], 1)
+        self.press(PULL, "dnc")
+        s = self.press(PULL, "set_hook", hook_id=hook.pk)["state"][PULL]
+        self.assertEqual((s["hook_id"], s["run_id"], s["next_run_id"]), (hook.pk, None, None))
+
+    def test_dnc_and_scratched(self):
+        self.press(PULL, "select_run", run_id=self.pulls[0].pk)
+        self.press(PULL, "dnc")  # never started
+        self.assertEqual(self.row_state(self.pulls[0]), "DNC")
+        self.press(PULL, "dnc", expect=400)
+        self.press(PULL, "reopen")
+        self.assertEqual(self.row_state(self.pulls[0]), "RUNNING")
+        self.press(PULL, "finish")
+        Pull.objects.filter(pk=self.pulls[1].pk).update(state="SCRATCHED")
+        self.press(PULL, "start", expect=400, run_id=self.pulls[1].pk)
+
+    def test_set_next(self):
+        a, b, c, d = self.pulls
+        self.press(PULL, "select_run", run_id=a.pk)
+        self.assertEqual(self.press(PULL, "set_next", run_id=c.pk)["state"][PULL]["next_run_id"], c.pk)
+        self.assertEqual(self.press(PULL, "set_next", run_id=d.pk)["state"][PULL]["next_run_id"], d.pk)
+        self.assertEqual([self.row_state(p) for p in self.pulls],
+                         ["SCHEDULED", "SCHEDULED", "CHECKED_IN", "ON_DECK"])
+        self.press(PULL, "set_next", expect=400, run_id=a.pk)
+        # Nobody is skipped for good: the earliest run left comes up again.
+        self.assertEqual(self.press(PULL, "start", run_id=d.pk)["state"][PULL]["next_run_id"], a.pk)
+
+    def test_auto_and_flags(self):
+        s = self.press(DUR, "set_auto", item="finish", value=True)["state"][DUR]
+        self.assertEqual(s["auto"], {"team": False, "start_stop": False, "finish": True})
+        self.press(MAN, "set_auto", expect=400, item="start_stop", value=True)
+        self.press(DUR, "set_auto", expect=400, item="finish", value=1)
+
+        state = run_state.LiveState.objects.get()
+        state.runs[DUR]["flags"] = [{"kind": "wrong_team"}]
+        state.save()
+        self.assertEqual(self.state()[DUR]["flags"], [{"kind": "wrong_team"}])
+        run_state.publish()
+        self.assertNotIn("flags", self.redis.published[-1][1][DUR])
+        self.client.logout()
+        self.assertNotIn("flags", self.state()[DUR])
+        self.client.force_login(self.staff)
+        self.assertEqual(self.press(DUR, "clear_flag", kind="wrong_team")["state"][DUR]["flags"], [])
+
+    def test_bad_requests_change_nothing(self):
+        old = Event.objects.create(event_name="2026", event_active=False)
+        other = Pull.objects.create(event=old, team=self.teams[0], run_order=1)
+        for event, action, extra in (
+            ("tug", "start", {}), ([], "start", {}), (PULL, "explode", {}), (PULL, {}, {}),
+            (PULL, "start", {}), (PULL, "hold", {}), (PULL, "finish", {}),
+            (PULL, "select_run", {"run_id": other.pk}), (PULL, "select_run", {"run_id": "1"}),
+            (PULL, "select_run", {"run_id": 99999}), (MAN, "set_hook", {"hook_id": self.hook.pk}),
+            (PULL, "set_hook", {"hook_id": 99999}),
+        ):
+            with self.subTest(event=event, action=action, **extra):
+                self.press(event, action, expect=400, **extra)
+        url = "/live/api/state/action"
+        for body in ("nope", "[]", '{"event": "pull", "action": "start"}'):
+            self.assertEqual(self.client.post(url, body, content_type="application/json").status_code, 400)
+        self.assertEqual((self.state()["seq"], StateChange.objects.count()), (0, 0))
+
+    def test_run_that_performance_manager_left_started(self):
+        Pull.objects.filter(pk=self.pulls[0].pk).update(state="STARTED", start_time=5)
+        s = self.press(PULL, "select_run", run_id=self.pulls[0].pk)["state"][PULL]
+        self.assertEqual((s["track"], s["started_at"]), ("stopped", None))
+        self.assertGreater(self.press(PULL, "start")["state"][PULL]["started_at"], 5)
+
+    def test_new_event_starts_empty(self):
+        self.press(PULL, "start", run_id=self.pulls[0].pk)
+        Event.objects.update(event_active=False)
+        self.assertIsNone(self.state()["event_id"])
+        self.press(PULL, "finish", expect=400)
+        new = Event.objects.create(event_name="2028", event_active=True)
+        run = Pull.objects.create(event=new, team=self.teams[0], run_order=1)
+        self.assertIsNone(self.state()[PULL])
+        self.assertEqual(self.press(PULL, "start", run_id=run.pk)["state"]["event_id"], new.pk)
+
+
+class AccessTests(RunStateTestCase):
+    def test_anyone_reads_only_staff_change(self):
+        self.client.logout()
+        self.press(PULL, "start", expect=403, seen_seq=0, run_id=self.pulls[0].pk)
+        self.client.force_login(get_user_model().objects.create_user("fan"))
+        self.press(PULL, "start", expect=403, seen_seq=0, run_id=self.pulls[0].pk)
+        r = self.client.get("/live/api/state")
+        self.assertEqual((r.json()["seq"], r["Cache-Control"]), (0, "no-store"))
+
+    def test_second_of_two_presses_is_told(self):
+        self.press(PULL, "start", seen_seq=0, run_id=self.pulls[0].pk)
+        r = self.press(PULL, "start", expect=409, seen_seq=0, run_id=self.pulls[1].pk)
+        self.assertEqual((r["state"]["seq"], r["state"][PULL]["run_id"]), (1, self.pulls[0].pk))
+        self.assertEqual(StateChange.objects.count(), 1)
+
+
+class HistoryTests(RunStateTestCase):
+    def test_every_change_is_listed(self):
+        self.press(PULL, "start", run_id=self.pulls[0].pk)
+        self.press(PULL, "hold")
+        run_state.act(PULL, "finish", {}, made_by="can_parse", by_device=True)
+        finish, hold, _ = StateChange.objects.all()
+        self.assertEqual((hold.old, hold.new, hold.made_by, hold.team_name, hold.seq),
+                         ({"track": "running"}, {"track": "held"}, "operator", "Team 1", 2))
+        self.assertEqual((finish.made_by, finish.by_device, finish.new["state"]),
+                         ("can_parse", True, "COMPLETED"))
+
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        page = self.client.get("/admin/live/statechange/")
+        self.assertContains(page, "track: running → held")
+        self.assertContains(page, "can_parse (device)")
+        self.assertEqual(self.client.get("/admin/live/statechange/add/").status_code, 403)
+
+    def test_pressing_what_is_already_so_adds_nothing(self):
+        self.press(PULL, "select_run", run_id=self.pulls[0].pk)
+        self.press(PULL, "select_run", run_id=self.pulls[0].pk)
+        self.press(PULL, "set_next", run_id=self.pulls[1].pk)  # already next in the order
+        self.assertEqual((self.state()["seq"], StateChange.objects.count()), (1, 1))
+
+
+class LiveFeedTests(RunStateTestCase):
+    def test_published_message_is_the_state(self):
+        self.press(PULL, "start", run_id=self.pulls[0].pk)
+        channel, sent = self.redis.published[-1]
+        self.assertEqual(channel, "run:state")
+        self.assertEqual(sent, json.loads(self.redis.kv["run:state:latest"]))
+        self.client.logout()
+        self.assertEqual(sent, self.state())
+
+    def test_older_messages_follow(self):
+        a, m, d = self.pulls[0].pk, self.mans[0].pk, self.durs[0].pk
+        self.press(PULL, "select_run", run_id=a)
+        for action in ("start", "hold", "start", "finish"):
+            self.press(PULL, action)
+        self.press(PULL, "set_next", run_id=self.pulls[2].pk)  # nothing changed for them
+        self.assertEqual(self.relayed(), [
+            ("pull/status", {"pull_id": a, "status": s}) for s in (0, 1, 0, 1, 0)])
+        self.post.reset_mock()
+        self.press(MAN, "start", run_id=m)
+        self.press(MAN, "finish")
+        self.redis.kv["dur:status:latest"] = json.dumps(
+            {"run_id": d, "status": 0, "current_lap": 4, "total_laps": 9, "elapsed_time": 61, "ts": 1})
+        self.press(DUR, "start", run_id=d)
+        self.press(DUR, "hold")  # still live to the older pages
+        self.press(DUR, "finish")
+        laps = {"current_lap": 4, "total_laps": 9, "elapsed_time": 61}
+        self.assertEqual(self.relayed(), [
+            ("maneuverability/status", {"run_id": m, "status": 1}),
+            ("maneuverability/status", {"run_id": m, "status": 0}),
+            ("durability/status", {"run_id": d, "status": 1, **laps}),
+            ("durability/status", {"run_id": d, "status": 0, **laps})])
+
+    def test_change_is_saved_when_the_feed_is_down(self):
+        self.post.side_effect = requests.ConnectionError
+        self.assertFalse(self.press(PULL, "start", run_id=self.pulls[0].pk)["published"])
+        with mock.patch.object(self.redis, "publish", side_effect=redis.ConnectionError):
+            r = self.press(PULL, "hold")
+        self.assertFalse(r["published"])
+        self.assertEqual(r["state"][PULL]["track"], "held")

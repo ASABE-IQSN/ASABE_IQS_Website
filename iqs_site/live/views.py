@@ -16,6 +16,7 @@ from events.models import (
 from events.run_states import ACTIVE, DNC, DONE, SCRATCHED, label
 from techin.models import RuleCategory, EventTractorRuleStatus
 from schedule.models import ScheduleItem
+from . import run_state
 from django.conf import settings
 from compforms.models import OverlayScene
 from django.contrib.staticfiles import finders
@@ -302,6 +303,42 @@ def live_techin_json(request):
     if not event:
         return JsonResponse({"tech_status": []})
     return JsonResponse({"tech_status": _tech_status(event)})
+
+def _state_reply(request, status=200, **extra):
+    state = run_state.message(staff=request.user.is_staff)
+    res = JsonResponse({**extra, "state": state} if extra else state, status=status)
+    res["Cache-Control"] = "no-store"
+    return res
+
+
+def live_state(request):
+    """The current run of each event. Public; only staff see flags."""
+    return _state_reply(request)
+
+
+@require_POST
+def live_state_action(request):
+    """One run control button press. See the mega repo's docs/spec/interfaces.md."""
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Staff login required."}, status=403)
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return JsonResponse({"error": "Expected a JSON object."}, status=400)
+    if type(data.get("seen_seq")) is not int:
+        return JsonResponse({"error": "seen_seq is required."}, status=400)
+    try:
+        published = run_state.act(
+            data.get("event"), data.get("action"), data,
+            made_by=request.user.get_username(), seen_seq=data["seen_seq"])
+    except run_state.OutOfDate as e:
+        return _state_reply(request, 409, error=str(e))
+    except run_state.Refused as e:
+        return _state_reply(request, 400, error=str(e))
+    return _state_reply(request, ok=True, published=published)
+
 
 def live_pull(request):
     context={}
