@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static operator_alerts %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -13,6 +13,7 @@
     <a class="back" href="{% url 'users:admin_tools' %}" aria-label="Back to staff tools">&lsaquo;</a>
     <h1>Cameras</h1>
     <nav aria-label="Stream pages">
+      <a href="{% url 'live:overview' %}">Overview</a>
       <a href="{% url 'live:run_control' %}">Run control</a>
       <a href="{% url 'live:overlay_producer' %}">Overlay</a>
       <a href="{% url 'live:scenes' %}">Scenes</a>
@@ -22,6 +23,7 @@
   </header>
   <p id="banner" class="banner" role="alert" hidden></p>
   <main>
+    {% operator_alerts %}
     <p id="loading">Loading&hellip;</p>
     <section class="panel" id="trackingPanel" hidden>
       <div class="panel-head">

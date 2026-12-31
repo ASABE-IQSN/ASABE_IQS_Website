@@ -10,7 +10,7 @@ const ASK_RUNS_MS = 15000;    // also asked at once when the run state changes
 const ASK_TEAM_MS = 60000;    // also asked when a run starts or ends
 const LATE_S = 30;            // a program checks in every 10 seconds
 const CLOCK_LATE_S = 15;      // a replay sends its clock at least every 5 seconds
-const NEXT_COUNT = 5;
+const NEXT_COUNT = 4;
 
 const EVENTS = {
   pull: { name: "Pull", status: "status", info: "info", id: "pull_id" },
@@ -217,9 +217,9 @@ function drawReplays() {
     return el("li", {}, el("b", {}, name),
       bad && el("span", { class: d ? "bad" : "muted" }, `${bad}. `),
       playing ? `${run?.team_name || `Run ${c.run_id}`}, ${EVENTS[c.run_type]?.name.toLowerCase() || c.run_type}. `
-        + (c.playing ? `Playing${c.speed === 1 ? "" : ` at ${c.speed}×`}, ${clock(c.t + age(c) * c.speed)}` : `Paused at ${clock(c.t)}`)
+        + (c.playing ? `Playing${c.speed === 1 ? "" : ` at ${c.speed}×`}, ${clock(c.t + age(c) * c.speed)}. ` : `Paused at ${clock(c.t)}. `)
         : !bad && "No run loaded. ",
-      holder(`replay_${i + 1}`) && ` ${holder(`replay_${i + 1}`)}`);
+      holder(`replay_${i + 1}`));
   })));
 }
 

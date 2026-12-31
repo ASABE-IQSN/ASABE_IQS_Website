@@ -37,3 +37,4 @@ a { color: var(--navy); }
 .panels li { padding: .2rem 0; border-bottom: 1px solid var(--line); }
 .panels li:last-child { border: 0; }
 .panels li b { display: block; }
+#cameras li b { display: inline; margin-right: .5rem; }
