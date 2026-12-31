@@ -259,3 +259,57 @@ class LiveFeedTests(RunStateTestCase):
             r = self.press(PULL, "hold")
         self.assertFalse(r["published"])
         self.assertEqual(r["state"][PULL]["track"], "held")
+
+
+class RunControlPageTests(RunStateTestCase):
+    def test_page_and_lists_are_for_staff(self):
+        Pull.objects.filter(pk=self.pulls[0].pk).update(state="FINISHED")
+        self.press(PULL, "start", run_id=self.pulls[1].pk)
+        page = self.client.get("/live/control")
+        self.assertContains(page, "live/js/run_control.js")
+        self.assertIn("csrftoken", page.cookies)
+        d = self.client.get("/live/api/state/runs").json()
+        self.assertEqual((d["state"]["seq"], d["state"][PULL]["open"], d["event_name"]), (1, True, "2027 IQS"))
+        self.assertEqual(d["hooks"], [{"hook_id": self.hook.pk, "name": "Hook 1"}])
+        self.assertEqual(d["runs"][PULL][0], {
+            "run_id": self.pulls[0].pk, "state": "COMPLETED", "run_order": 1,
+            "team_name": "Team 1", "team_number": "1", "hook_id": self.hook.pk})
+        self.assertEqual([len(d["runs"][k]) for k in (PULL, MAN, DUR)], [4, 3, 3])
+        self.assertNotIn("open", self.redis.published[-1][1][PULL])
+
+        self.client.logout()
+        self.assertEqual(self.client.get("/live/control").status_code, 302)
+        self.assertEqual(self.client.get("/live/api/state/runs").status_code, 403)
+        self.assertNotIn("open", self.state()[PULL])
+
+    def test_no_active_event(self):
+        Event.objects.update(event_active=False)
+        self.assertEqual(self.client.get("/live/control").status_code, 200)
+        d = self.client.get("/live/api/state/runs").json()
+        self.assertEqual((d["event_name"], d["hooks"], d["runs"][PULL]), (None, [], []))
+
+
+class UpNextTests(RunStateTestCase):
+    """What the overlay's Up Next card is told."""
+
+    def after(self, action, **extra):
+        self.redis.published.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.press(PULL, action, **extra)
+        sent = [body for channel, body in self.redis.published if channel == "pull:schedule"]
+        return sent[-1] if sent else None
+
+    def test_choosing_who_is_next_is_published(self):
+        self.assertEqual(self.after("select_run", run_id=self.pulls[0].pk)["hook_id"], self.hook.pk)
+        self.after("start")
+        self.after("finish")
+        sent = {p["pull_id"]: p for p in self.after("set_next", run_id=self.pulls[3].pk)["pulls"]}
+        chosen = sent.pop(self.pulls[3].pk)
+        self.assertEqual(chosen["state"], "ON_DECK")
+        for later in self.pulls[1:3]:
+            self.assertLess(chosen["expected_start_time"], sent[later.pk]["expected_start_time"])
+
+    def test_choosing_a_hook_shows_its_pulls(self):
+        hook = Hook.objects.create(event=self.event, hook_name="Hook 2")
+        pull = Pull.objects.create(event=self.event, hook=hook, team=self.teams[5], run_order=1)
+        self.assertEqual([p["pull_id"] for p in self.after("set_hook", hook_id=hook.pk)["pulls"]], [pull.pk])
