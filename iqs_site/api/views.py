@@ -1140,6 +1140,10 @@ def overlay_card_trigger(request):
         except OverlayLayout.DoesNotExist:
             pass
 
+    # The producer's preview: what would be sent, without sending it.
+    if request.data.get("preview") is True:
+        return Response({"ok": True, "card": payload})
+
     r = redis_lib.Redis.from_url(django_settings.REDIS_URL, decode_responses=True)
     payload_str = json_lib.dumps(payload)
     r.set("overlay:card:latest", payload_str)

@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 import datetime
@@ -377,9 +378,12 @@ def live_durability(request):
     context["api_url"] = settings.APIURL
     return render(request, "live_durability.html", context)
 
+@xframe_options_sameorigin  # the producer page shows it in frames
 def overlay(request):
     context = {
         "api_url": settings.APIURL,
+        # "preview" or "stream" when shown on the producer page, which then feeds it.
+        "embed": request.GET.get("embed", ""),
         "asset_v": _asset_version("live/js/live_overlay.js", "live/js/track.js"),
     }
     return render(request, "overlay.html", context)
@@ -398,10 +402,11 @@ def live_monitor(request):
 
 
 @staff_member_required
+@ensure_csrf_cookie
 def overlay_producer(request):
     context = {
         "api_url": settings.APIURL,
-        "asset_v": _asset_version("live/js/overlay_producer.js"),
+        "asset_v": _asset_version("live/js/overlay_producer.js", "live/css/overlay_producer.css"),
     }
     return render(request, "overlay_producer.html", context)
 
