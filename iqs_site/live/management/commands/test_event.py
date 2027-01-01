@@ -28,7 +28,7 @@ from recording import models as rec
 
 NAME = "Test event (simulated)"
 MARK = "SIMTEST"  # the abbreviation of its teams
-SERIAL = "SIMULATOR%08d"  # as `python sim.py event` in the Event Simulator
+SERIAL = "SIMULATOR%08d"  # as `python sim.py pull --teams 3` in the Event Simulator
 # Notes in the edit log which events to make active again.
 NOTE = "test_event"
 
