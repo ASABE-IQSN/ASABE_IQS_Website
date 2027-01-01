@@ -607,6 +607,12 @@ def _sled_pulling(state, kind, run, data):
     """The sled went from resetting or stopped to pulling."""
     if kind != "pull" or not _auto(kind, run)["start_stop"] or run["track"] == "running":
         return
+    if not run["open"]:
+        row = _expected(state, kind, run)
+        if row and any(f.get("run_id") == row.pk for f in run["flags"]):
+            # Another team's tractor is pulling before anyone dealt with its flag. It is
+            # recorded under the expected team, which can be changed after, so nothing is lost.
+            _select(kind, run, row)
     if run["run_id"] is None:
         raise Refused("No run is selected.")
     _start(state, kind, run, {})

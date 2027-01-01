@@ -43,7 +43,7 @@ from .pagination import StandardPagination
 @permission_classes([AllowAny])
 def event_list(request):
     events = (
-        Event.objects.all()
+        Event.objects.exclude(enabled=False)
         .order_by("-event_datetime")
     )
     serializer = EventListSerializer(events, many=True)

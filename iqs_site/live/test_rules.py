@@ -276,6 +276,22 @@ class EngineTeamTests(RulesTestCase):
         self.assertEqual((change.run_id, change.old["team"], change.new["team"], change.new["swapped_with_run"]),
                          (self.a.pk, "Team 1", "Team 3", self.c.pk))
 
+    def test_wrong_team_pulling_before_its_flag_is_cleared_is_recorded(self):
+        self.auto(PULL, "start_stop")
+        self.serial("E3")  # nothing was ever selected
+        self.pull()
+        self.assertEqual((self.of(PULL), self.flags()),
+                         ((self.a.pk, "COMPLETED", "stopped"), [self.flag(self.a, 3)]))
+        self.serial("E4")  # the last pull is over, and still selected
+        self.pull()
+        self.assertEqual((self.of(PULL), self.flags()),
+                         ((self.b.pk, "COMPLETED", "stopped"), [self.flag(self.a, 3), self.flag(self.b, 4)]))
+
+    def pull(self):
+        self.sled("resetting")
+        self.sled("pulling", mph=5)
+        self.sled("stopped", 3)
+
     def test_flag_survives_a_new_hook(self):
         self.wrong_team_pulls()
         hook = Hook.objects.create(event=self.event, hook_name="Hook 2")
